@@ -114,7 +114,7 @@ export class BackupValidator {
           typeof value.dataUrl !== 'string' ||
           !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(value.dataUrl) ||
           typeof value.mimeType !== 'string' ||
-          !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(value.mimeType) ||
+          !['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'image/bmp', 'image/avif'].includes(value.mimeType) ||\n          !value.dataUrl.startsWith(`data:${value.mimeType};base64,`) ||
           !this.isFiniteNumber(value.sizeBytes) ||
           value.sizeBytes < 0 || value.sizeBytes > 5 * 1024 * 1024
         ) return false;
