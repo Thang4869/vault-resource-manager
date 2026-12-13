@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { VaultDatabase } from '../infrastructure/db/VaultDatabase';
 import { ServiceContainer } from '../services/ServiceContainer';
 import { ImportExportError } from '../domain/errors';
+import { ChecksumUtils } from '../utils/ChecksumUtils';
 
 describe('BackupService', () => {
   let services: ServiceContainer;
@@ -20,16 +21,9 @@ describe('BackupService', () => {
       collectionId: col.id,
       tags: ['brand']
     });
-
     const exported = await services.backupService.exportBackup();
     const json = JSON.stringify(exported);
-
-    // Add another item locally before merge restore
-    await services.resourceService.create({
-      type: 'text',
-      title: 'Local Note',
-      content: 'Keep me on merge'
-    });
+    await services.resourceService.create({ type: 'text', title: 'Local Note', content: 'Keep me on merge' });
 
     const mergeReport = await services.backupService.restoreBackup(json, 'merge');
     expect(mergeReport.skippedDuplicates).toBeGreaterThanOrEqual(1);
@@ -43,16 +37,51 @@ describe('BackupService', () => {
   it('rejects tampered backup payloads via checksum verification', async () => {
     const exported = await services.backupService.exportBackup();
     exported.data.collections.push({
-      id: 'tampered',
-      name: 'Tampered',
-      icon: 'folder',
-      color: '#000000',
-      createdAt: 1,
-      updatedAt: 1
+      id: 'tampered', name: 'Tampered', icon: 'folder', color: '#000000',
+      createdAt: 1, updatedAt: 1
     });
-
     await expect(
       services.backupService.restoreBackup(JSON.stringify(exported), 'merge')
     ).rejects.toThrow(ImportExportError);
+  });
+
+  it('rejects missing checksums and malformed records before writing', async () => {
+    const exported = await services.backupService.exportBackup();
+    await expect(
+      services.backupService.restoreBackup(JSON.stringify({ ...exported, checksum: '' }), 'replace')
+    ).rejects.toThrow(ImportExportError);
+
+    const malformedData = {
+      ...exported.data,
+      resources: [{ id: 'bad', type: 'link', title: '', tags: [] }]
+    };
+    const malformed = {
+      ...exported,
+      data: malformedData,
+      checksum: ChecksumUtils.compute(malformedData)
+    };
+    await expect(
+      services.backupService.restoreBackup(JSON.stringify(malformed), 'replace')
+    ).rejects.toThrow(ImportExportError);
+    expect(await services.resourceRepo.count()).toBe(0);
+  });
+
+  it('rolls back a replace restore when any table write fails', async () => {
+    await services.resourceService.create({
+      type: 'text', title: 'Existing local data', content: 'Must survive failed restore'
+    });
+    const before = await services.resourceRepo.findAll();
+    const exported = await services.backupService.exportBackup();
+    const originalSaveMany = services.tagRepo.saveMany.bind(services.tagRepo);
+    services.tagRepo.saveMany = async () => {
+      throw new Error('simulated tag write failure');
+    };
+
+    await expect(
+      services.backupService.restoreBackup(JSON.stringify(exported), 'replace')
+    ).rejects.toThrow();
+
+    services.tagRepo.saveMany = originalSaveMany;
+    expect(await services.resourceRepo.findAll()).toEqual(before);
   });
 });
