@@ -1,9 +1,10 @@
-import { CreateResourceInput, UpdateResourceInput, ValidationResult } from '../domain/types';
+import { CreateResourceInput, UpdateResourceInput, ValidationResult, VaultResource } from '../domain/types';
 import { ColorUtils } from '../utils/ColorUtils';
+import { ImageDataUrlValidator } from './ImageDataUrlValidator';
 
 export class ResourceValidator {
   public static readonly MAX_TITLE_LENGTH = 140;
-  public static readonly MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB per image
+  public static readonly MAX_IMAGE_BYTES = ImageDataUrlValidator.MAX_IMAGE_BYTES;
 
   public static sanitizeTags(tags: string[] | undefined): string[] {
     if (!tags || !Array.isArray(tags)) return [];
@@ -49,13 +50,12 @@ export class ResourceValidator {
         break;
       }
       case 'image': {
-        const dataUrl = (input.dataUrl ?? '').trim();
-        if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-          errors.dataUrl = 'Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, WebP, SVG).';
-        }
-        if ((input.sizeBytes ?? 0) > this.MAX_IMAGE_BYTES) {
-          errors.dataUrl = 'Kích thước ảnh vượt quá giới hạn 5 MB.';
-        }
+        const imageError = ImageDataUrlValidator.validate(
+          input.dataUrl,
+          input.mimeType ?? 'image/png',
+          input.sizeBytes ?? 0
+        );
+        if (imageError) errors.dataUrl = imageError;
         break;
       }
       case 'color': {
@@ -86,7 +86,11 @@ export class ResourceValidator {
     return { valid: Object.keys(errors).length === 0, errors };
   }
 
-  public static validateUpdate(type: CreateResourceInput['type'], input: UpdateResourceInput): ValidationResult {
+  public static validateUpdate(
+    type: CreateResourceInput['type'],
+    input: UpdateResourceInput,
+    existingImage?: Pick<Extract<VaultResource, { type: 'image' }>, 'dataUrl' | 'mimeType' | 'sizeBytes'>
+  ): ValidationResult {
     const errors: Record<string, string> = {};
 
     if (input.title !== undefined) {
@@ -100,6 +104,19 @@ export class ResourceValidator {
 
     if (type === 'link' && input.url !== undefined && !this.isValidHttpUrl(input.url)) {
       errors.url = 'URL phải bắt đầu bằng http:// hoặc https:// hợp lệ.';
+    }
+
+    if (type === 'image' && (
+      input.dataUrl !== undefined ||
+      input.mimeType !== undefined ||
+      input.sizeBytes !== undefined
+    )) {
+      const imageError = ImageDataUrlValidator.validate(
+        input.dataUrl ?? existingImage?.dataUrl,
+        input.mimeType ?? existingImage?.mimeType,
+        input.sizeBytes ?? existingImage?.sizeBytes
+      );
+      if (imageError) errors.dataUrl = imageError;
     }
 
     if (type === 'color' && input.colorInput !== undefined && !ColorUtils.parse(input.colorInput)) {

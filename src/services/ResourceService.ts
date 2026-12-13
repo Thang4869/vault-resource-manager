@@ -31,7 +31,10 @@ export class ResourceService {
       throw new NotFoundError('Tài nguyên', id);
     }
 
-    const validation = ResourceValidator.validateUpdate(existing.type, patch);
+    const existingImage = existing.type === 'image'
+      ? { dataUrl: existing.dataUrl, mimeType: existing.mimeType, sizeBytes: existing.sizeBytes }
+      : undefined;
+    const validation = ResourceValidator.validateUpdate(existing.type, patch, existingImage);
     if (!validation.valid) {
       throw new ValidationError('Cập nhật tài nguyên không hợp lệ.', validation.errors);
     }

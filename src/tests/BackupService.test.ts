@@ -45,6 +45,28 @@ describe('BackupService', () => {
     ).rejects.toThrow(ImportExportError);
   });
 
+  it('rejects image backups whose declared byte size does not match decoded data', async () => {
+    await services.resourceService.create({
+      type: 'image',
+      title: 'Tiny PNG',
+      dataUrl: 'data:image/png;base64,aGVsbG8=',
+      mimeType: 'image/png',
+      sizeBytes: 5
+    });
+    const exported = await services.backupService.exportBackup();
+    const imageResource = exported.data.resources[0];
+    if (imageResource.type !== 'image') {
+      throw new Error('Expected exported image resource.');
+    }
+    imageResource.sizeBytes = 4;
+    exported.checksum = ChecksumUtils.compute(exported.data);
+
+    await expect(
+      services.backupService.restoreBackup(JSON.stringify(exported), 'replace')
+    ).rejects.toThrow(ImportExportError);
+    expect(await services.resourceRepo.count()).toBe(1);
+  });
+
   it('rejects missing checksums and malformed records before writing', async () => {
     const exported = await services.backupService.exportBackup();
     await expect(
