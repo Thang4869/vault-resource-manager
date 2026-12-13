@@ -1,0 +1,17 @@
+{
+  "name": "VAULT – Personal Resource Manager",
+  "short_name": "VAULT",
+  "description": "Local-first personal resource manager for links, images, colors, notes, and code snippets.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090D16",
+  "theme_color": "#090D16",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
