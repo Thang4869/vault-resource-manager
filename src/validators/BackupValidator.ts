@@ -1,6 +1,7 @@
 import { ImportExportError } from '../domain/errors';
 import { Collection, Tag, VaultBackupPayload, VaultResource } from '../domain/types';
 import { ChecksumUtils } from '../utils/ChecksumUtils';
+import { ImageDataUrlValidator } from './ImageDataUrlValidator';
 
 export class BackupValidator {
   public static readonly CURRENT_SCHEMA_VERSION = 1;
@@ -110,35 +111,11 @@ export class BackupValidator {
         }
       }
       case 'image': {
-        const allowedMimeTypes = [
-          'image/png',
-          'image/jpeg',
-          'image/webp',
-          'image/gif',
-          'image/svg+xml',
-          'image/bmp',
-          'image/avif'
-        ];
-        if (
-          typeof value.dataUrl !== 'string' ||
-          typeof value.mimeType !== 'string' ||
-          !allowedMimeTypes.includes(value.mimeType) ||
-          !this.isFiniteNumber(value.sizeBytes) ||
-          value.sizeBytes < 0 ||
-          value.sizeBytes > 5 * 1024 * 1024
-        ) return false;
-
-        const dataUrlPrefix = `data:${value.mimeType};base64,`;
-        if (!value.dataUrl.startsWith(dataUrlPrefix)) return false;
-
-        const encoded = value.dataUrl.slice(dataUrlPrefix.length);
-        if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
-          return false;
-        }
-
-        const decodedBytes = Math.floor(encoded.length * 3 / 4) -
-          (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0);
-        return decodedBytes <= 5 * 1024 * 1024;
+        return ImageDataUrlValidator.validate(
+          value.dataUrl,
+          value.mimeType,
+          value.sizeBytes
+        ) === null;
       }
       case 'color':
         return typeof value.hex === 'string' && /^#[0-9a-f]{6}$/i.test(value.hex) &&
