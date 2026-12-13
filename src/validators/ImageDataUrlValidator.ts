@@ -30,15 +30,21 @@ export class ImageDataUrlValidator {
     }
 
     const encoded = dataUrl.slice(prefix.length);
-    if (
-      encoded.length === 0 ||
-      encoded.length % 4 !== 0 ||
-      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)
-    ) {
+    if (encoded.length === 0 || encoded.length % 4 !== 0) {
       return 'Dữ liệu Base64 của ảnh không hợp lệ.';
     }
 
     const paddingBytes = encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0;
+    const body = paddingBytes > 0 ? encoded.slice(0, -paddingBytes) : encoded;
+    const expectedRemainder = paddingBytes === 2 ? 2 : paddingBytes === 1 ? 3 : 0;
+    if (
+      body.length === 0 ||
+      body.length % 4 !== expectedRemainder ||
+      !/^[A-Za-z0-9+/]+$/.test(body)
+    ) {
+      return 'Dữ liệu Base64 của ảnh không hợp lệ.';
+    }
+
     const decodedBytes = (encoded.length / 4) * 3 - paddingBytes;
     if (decodedBytes <= 0 || decodedBytes > this.MAX_IMAGE_BYTES) {
       return 'Kích thước ảnh phải lớn hơn 0 và không vượt quá 5 MB.';

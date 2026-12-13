@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ValidationError } from '../domain/errors';
 import { VaultDatabase } from '../infrastructure/db/VaultDatabase';
 import { ServiceContainer } from '../services/ServiceContainer';
 
@@ -36,5 +37,26 @@ describe('ResourceService', () => {
     await services.collectionService.remove(col.id);
     const afterDelete = await services.resourceRepo.findById(item.id);
     expect(afterDelete?.collectionId).toBeNull();
+  });
+
+  it('rejects an image update with forged size metadata without changing stored data', async () => {
+    const image = await services.resourceService.create({
+      type: 'image',
+      title: 'Tiny PNG',
+      dataUrl: 'data:image/png;base64,aGVsbG8=',
+      mimeType: 'image/png',
+      sizeBytes: 5
+    });
+
+    await expect(
+      services.resourceService.update(image.id, { sizeBytes: 4 })
+    ).rejects.toThrow(ValidationError);
+
+    const stored = await services.resourceRepo.findById(image.id);
+    expect(stored?.type).toBe('image');
+    if (stored?.type === 'image') {
+      expect(stored.sizeBytes).toBe(5);
+      expect(stored.dataUrl).toBe('data:image/png;base64,aGVsbG8=');
+    }
   });
 });
