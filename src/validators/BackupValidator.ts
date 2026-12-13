@@ -110,15 +110,32 @@ export class BackupValidator {
         }
       }
       case 'image': {
+        const allowedMimeTypes = [
+          'image/png',
+          'image/jpeg',
+          'image/webp',
+          'image/gif',
+          'image/svg+xml',
+          'image/bmp',
+          'image/avif'
+        ];
         if (
           typeof value.dataUrl !== 'string' ||
-          !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(value.dataUrl) ||
           typeof value.mimeType !== 'string' ||
-          !['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'image/bmp', 'image/avif'].includes(value.mimeType) ||\n          !value.dataUrl.startsWith(`data:${value.mimeType};base64,`) ||
+          !allowedMimeTypes.includes(value.mimeType) ||
           !this.isFiniteNumber(value.sizeBytes) ||
-          value.sizeBytes < 0 || value.sizeBytes > 5 * 1024 * 1024
+          value.sizeBytes < 0 ||
+          value.sizeBytes > 5 * 1024 * 1024
         ) return false;
-        const encoded = value.dataUrl.slice(value.dataUrl.indexOf(',') + 1);
+
+        const dataUrlPrefix = `data:${value.mimeType};base64,`;
+        if (!value.dataUrl.startsWith(dataUrlPrefix)) return false;
+
+        const encoded = value.dataUrl.slice(dataUrlPrefix.length);
+        if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+          return false;
+        }
+
         const decodedBytes = Math.floor(encoded.length * 3 / 4) -
           (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0);
         return decodedBytes <= 5 * 1024 * 1024;
