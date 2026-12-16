@@ -13,207 +13,104 @@ import { BackupModal } from './components/settings/BackupModal';
 
 function VaultAppContent() {
   const {
-    ready,
-    isOnline,
-    allResources,
-    filteredResources,
-    collections,
-    filter,
-    setFilter,
-    toasts,
-    pushToast,
-    dismissToast,
-    createResource,
-    updateResource,
-    deleteResource,
-    toggleFavorite,
-    togglePin,
-    createCollection,
-    deleteCollection,
-    restoreBackup
+    ready, isOnline, allResources, filteredResources, collections, filter, setFilter,
+    toasts, pushToast, dismissToast, createResource, updateResource, deleteResource,
+    toggleFavorite, togglePin, createCollection, deleteCollection, restoreBackup
   } = useVault();
 
   const [resourceModalOpen, setResourceModalOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<VaultResource | null>(null);
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
 
-  const collectionMap = new Map(collections.map((c) => [c.id, c]));
+  const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 flex">
-      <Sidebar
-        resources={allResources}
-        collections={collections}
-        filter={filter}
-        isOnline={isOnline}
-        onFilterChange={(next) => setFilter((prev) => ({ ...prev, ...next }))}
-        onOpenNewCollection={() => setCollectionModalOpen(true)}
-        onDeleteCollection={deleteCollection}
-        onOpenBackup={() => setBackupModalOpen(true)}
-      />
+    <div className="min-h-screen flex bg-[#f5f1e8] text-[#38362f]">
+      <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
+        onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
+        onOpenNewCollection={() => setCollectionModalOpen(true)} onDeleteCollection={deleteCollection}
+        onOpenBackup={() => setBackupModalOpen(true)} />
 
-      <main className="flex-1 min-w-0 pb-24 md:pb-8">
-        <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090D16]/90 backdrop-blur-xl px-4 md:px-8 py-4 safe-pt">
-          <div className="max-w-7xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3 md:hidden">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 font-bold text-white">
-                V
-              </div>
-              <div>
-                <h1 className="text-base font-bold tracking-wider text-white">VAULT</h1>
-                <p className="text-[11px] text-slate-400">
-                  {allResources.length} tài nguyên • {isOnline ? 'Local-first' : 'Offline'}
-                </p>
+      <main className="min-w-0 flex-1 pb-24 md:pb-10">
+        <header className="safe-pt sticky top-0 z-30 border-b border-[#e7e0d4]/80 bg-[#f5f1e8]/90 px-4 py-4 backdrop-blur-xl md:px-9">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center justify-between gap-3 md:justify-start">
+              <div className="md:hidden"><p className="font-serif text-xl font-semibold tracking-tight text-[#494235]">VAULT</p><p className="text-[11px] text-[#9a9183]">{allResources.length} mảnh ý tưởng của bạn</p></div>
+              <div className="relative min-w-0 flex-1 sm:max-w-xl">
+                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39a8c]" />
+                <input type="search" value={filter.query ?? ''} onChange={(event) => setFilter((previous) => ({ ...previous, query: event.target.value }))}
+                  placeholder="Tìm một ý tưởng, đường dẫn, màu sắc..." aria-label="Tìm kiếm ghi chú" className="paper-control w-full rounded-2xl py-3 pl-10 pr-4 text-sm" />
               </div>
             </div>
-
-            <div className="flex-1 max-w-xl relative">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="search"
-                value={filter.query ?? ''}
-                onChange={(e) => setFilter((prev) => ({ ...prev, query: e.target.value }))}
-                placeholder="Tìm kiếm link, mã màu, code, tag..."
-                className="w-full rounded-xl border border-slate-800 bg-[#111827] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-[#111827] px-3 py-2">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
-                <select
-                  value={filter.sortBy ?? 'pinned_newest'}
-                  onChange={(e) =>
-                    setFilter((prev) => ({ ...prev, sortBy: e.target.value as SortOption }))
-                  }
-                  className="bg-transparent text-xs text-slate-200 focus:outline-none"
-                >
-                  <option value="pinned_newest" className="bg-[#111827]">Ghim & Mới nhất</option>
-                  <option value="favorites_first" className="bg-[#111827]">Yêu thích trước</option>
-                  <option value="newest" className="bg-[#111827]">Mới nhất</option>
-                  <option value="oldest" className="bg-[#111827]">Cũ nhất</option>
-                  <option value="title_asc" className="bg-[#111827]">Tên A–Z</option>
+            <div className="flex items-center gap-2">
+              <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 sm:flex-none">
+                <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#938a7d]" />
+                <select value={filter.sortBy ?? 'pinned_newest'} onChange={(event) => setFilter((previous) => ({ ...previous, sortBy: event.target.value as SortOption }))}
+                  aria-label="Sắp xếp ghi chú" className="min-w-0 flex-1 bg-transparent text-xs text-[#625a4f] outline-none">
+                  <option value="pinned_newest">Ghim & mới nhất</option><option value="favorites_first">Yêu thích trước</option>
+                  <option value="newest">Mới cập nhật</option><option value="oldest">Cũ nhất</option><option value="title_asc">Tên A–Z</option>
                 </select>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingResource(null);
-                  setResourceModalOpen(true);
-                }}
-                className="hidden md:inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20 transition"
-              >
-                <Plus className="h-4 w-4" />
-                Thêm tài nguyên
+              </label>
+              <button type="button" onClick={openNewResource} className="paper-button hidden items-center gap-2 rounded-xl bg-[#76634b] px-4 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#62513d] sm:inline-flex">
+                <Plus className="h-4 w-4" /> Ghi chú mới
               </button>
             </div>
           </div>
-
-          {filter.tag && (
-            <div className="max-w-7xl mx-auto mt-3 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-1 text-xs text-indigo-200">
-                <TagIcon className="h-3 w-3" />
-                Đang lọc theo #{filter.tag}
-                <button
-                  type="button"
-                  onClick={() => setFilter((prev) => ({ ...prev, tag: null }))}
-                  className="ml-1 hover:text-white"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </span>
-            </div>
-          )}
+          {filter.tag && <div className="mx-auto mt-3 flex max-w-7xl items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#eee7da] px-3 py-1.5 text-xs text-[#6c604f]">
+              <TagIcon className="h-3 w-3" />#{filter.tag}
+              <button type="button" onClick={() => setFilter((previous) => ({ ...previous, tag: null }))} className="rounded-full p-0.5 hover:bg-[#e2d8c7]" aria-label="Bỏ lọc tag"><X className="h-3.5 w-3.5" /></button>
+            </span>
+          </div>}
         </header>
 
-        <section className="max-w-7xl mx-auto px-4 md:px-8 py-6">
-          {!ready ? (
-            <div className="py-20 text-center text-sm text-slate-400">Đang khởi tạo VAULT...</div>
-          ) : filteredResources.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-800 bg-[#111827]/50 py-16 px-6 text-center">
-              <p className="text-base font-medium text-slate-200">Chưa có tài nguyên phù hợp</p>
-              <p className="mt-1 text-sm text-slate-400">
-                Thử thay đổi bộ lọc hoặc nhấn nút thêm mới để lưu tài nguyên đầu tiên.
-              </p>
+        <section className="mx-auto max-w-7xl px-4 py-7 md:px-9 md:py-9">
+          <div className="mb-6 flex items-end justify-between gap-3">
+            <div>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a79b89]">Góc nhỏ của bạn</p>
+              <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#484237] md:text-3xl">
+                {filter.favoritesOnly ? 'Những điều yêu thích' : filter.pinnedOnly ? 'Ghi chú đã ghim' : 'Tất cả ghi chú'}
+              </h2>
+              <p className="mt-1 text-xs text-[#92897b]">{filteredResources.length} ghi chú</p>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredResources.map((item) => (
-                <ResourceCard
-                  key={item.id}
-                  resource={item}
-                  collection={item.collectionId ? collectionMap.get(item.collectionId) : undefined}
-                  onToggleFavorite={toggleFavorite}
-                  onTogglePin={togglePin}
-                  onEdit={(res) => {
-                    setEditingResource(res);
-                    setResourceModalOpen(true);
-                  }}
-                  onDelete={deleteResource}
-                  onTagClick={(tag) => setFilter((prev) => ({ ...prev, tag }))}
-                  onNotify={(msg) => pushToast('success', msg)}
-                />
-              ))}
-            </div>
-          )}
+            <span className="hidden rounded-full border border-[#e5ddcf] bg-[#fffdf8]/70 px-3 py-1.5 text-[11px] text-[#958b7c] sm:inline-flex">{isOnline ? 'Được lưu trên thiết bị' : 'Đang ngoại tuyến'}</span>
+          </div>
+
+          {!ready ? <div className="paper-surface rounded-3xl px-6 py-20 text-center text-sm text-[#8e8578]">Đang chuẩn bị góc ghi chú...</div>
+            : filteredResources.length === 0 ? <div className="paper-surface rounded-3xl border-dashed px-6 py-16 text-center md:py-20">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eee7da] text-[#8a775d]"><Plus className="h-6 w-6" /></div>
+              <h3 className="font-serif text-xl font-semibold text-[#514838]">{allResources.length === 0 ? 'Bắt đầu từ một tờ giấy trắng' : 'Chưa tìm thấy ghi chú'}</h3>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#918779]">{allResources.length === 0 ? 'Lưu lại một ý tưởng, đường dẫn, màu sắc hoặc đoạn mã mà bạn muốn giữ bên mình.' : 'Thử từ khóa khác hoặc thay đổi bộ lọc để tìm lại nội dung.'}</p>
+              {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-6 inline-flex items-center gap-2 rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]"><Plus className="h-4 w-4" />Tạo ghi chú đầu tiên</button>}
+            </div> : <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredResources.map((resource) => <ResourceCard key={resource.id} resource={resource}
+                collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
+                onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
+                onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
+                onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
+                onNotify={(message) => pushToast('success', message)} />)}
+            </div>}
         </section>
       </main>
 
-      <MobileNav
-        filter={filter}
-        onFilterChange={(next) => setFilter((prev) => ({ ...prev, ...next }))}
-        onOpenNewResource={() => {
-          setEditingResource(null);
-          setResourceModalOpen(true);
-        }}
-        onOpenNewCollection={() => setCollectionModalOpen(true)}
-        onOpenBackup={() => setBackupModalOpen(true)}
-      />
-
-      <ResourceModal
-        open={resourceModalOpen}
-        editing={editingResource}
-        collections={collections}
-        defaultCollectionId={
-          filter.collectionId && filter.collectionId !== 'all' && filter.collectionId !== 'uncategorized'
-            ? filter.collectionId
-            : null
-        }
+      <MobileNav filter={filter} onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
+        onOpenNewResource={openNewResource} onOpenNewCollection={() => setCollectionModalOpen(true)}
+        onOpenBackup={() => setBackupModalOpen(true)} />
+      <ResourceModal open={resourceModalOpen} editing={editingResource} collections={collections}
+        defaultCollectionId={filter.collectionId && filter.collectionId !== 'all' && filter.collectionId !== 'uncategorized' ? filter.collectionId : null}
         onClose={() => setResourceModalOpen(false)}
-        onCreate={async (input) => {
-          await createResource(input);
-        }}
-        onUpdate={async (id, patch) => {
-          await updateResource(id, patch);
-        }}
-      />
-
-      <CollectionModal
-        open={collectionModalOpen}
-        onClose={() => setCollectionModalOpen(false)}
-        onCreate={async (name, icon, color, desc) => {
-          await createCollection(name, icon, color, desc);
-        }}
-      />
-
-      <BackupModal
-        open={backupModalOpen}
-        onClose={() => setBackupModalOpen(false)}
-        onRestore={restoreBackup}
-        onNotify={pushToast}
-      />
-
+        onCreate={async (input) => { await createResource(input); }}
+        onUpdate={async (id, patch) => { await updateResource(id, patch); }} />
+      <CollectionModal open={collectionModalOpen} onClose={() => setCollectionModalOpen(false)}
+        onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }} />
+      <BackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }
 
 export default function App() {
-  return (
-    <ErrorBoundary>
-      <VaultAppContent />
-    </ErrorBoundary>
-  );
+  return <ErrorBoundary><VaultAppContent /></ErrorBoundary>;
 }

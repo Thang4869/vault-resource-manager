@@ -1,281 +1,103 @@
-import {
-  Check,
-  Code2,
-  Copy,
-  ExternalLink,
-  FileText,
-  Heart,
-  Image as ImageIcon,
-  Link2,
-  Palette,
-  Pencil,
-  Pin,
-  Trash2
-} from 'lucide-react';
+import { Check, Code2, Copy, ExternalLink, FileText, Heart, Image as ImageIcon, Link2, Palette, Pencil, Pin, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
 import { ColorUtils } from '../../utils/ColorUtils';
+import { getPaperTone } from '../../constants/paperTones';
 
 interface ResourceCardProps {
-  resource: VaultResource;
-  collection?: Collection;
-  onToggleFavorite: (id: string) => void;
-  onTogglePin: (id: string) => void;
-  onEdit: (resource: VaultResource) => void;
-  onDelete: (id: string) => void;
-  onTagClick: (tag: string) => void;
-  onNotify: (msg: string) => void;
+  resource: VaultResource; collection?: Collection;
+  onToggleFavorite: (id: string) => void; onTogglePin: (id: string) => void;
+  onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void;
+  onTagClick: (tag: string) => void; onNotify: (msg: string) => void;
 }
 
-export function ResourceCard({
-  resource,
-  collection,
-  onToggleFavorite,
-  onTogglePin,
-  onEdit,
-  onDelete,
-  onTagClick,
-  onNotify
-}: ResourceCardProps) {
+const TYPE_META = {
+  link: { label: 'Liên kết', icon: Link2, color: '#66849a' },
+  image: { label: 'Hình ảnh', icon: ImageIcon, color: '#8a739c' },
+  color: { label: 'Màu sắc', icon: Palette, color: '#b16e78' },
+  text: { label: 'Ghi chú', icon: FileText, color: '#6d927b' },
+  code: { label: 'Đoạn mã', icon: Code2, color: '#a07c50' }
+};
+
+export function ResourceCard({ resource, collection, onToggleFavorite, onTogglePin, onEdit, onDelete, onTagClick, onNotify }: ResourceCardProps) {
   const [copied, setCopied] = useState(false);
+  const tone = getPaperTone(resource.paperTone);
+  const typeMeta = TYPE_META[resource.type];
+  const TypeIcon = typeMeta.icon;
 
   const handleCopy = async (text: string, label: string) => {
     const ok = await ClipboardService.copyText(text);
-    if (ok) {
-      setCopied(true);
-      onNotify(`Đã sao chép ${label}`);
-      setTimeout(() => setCopied(false), 1600);
-    }
-  };
-
-  const renderTypeBadge = () => {
-    const map = {
-      link: { label: 'Link', icon: Link2, cls: 'bg-sky-500/10 text-sky-300 border-sky-500/20' },
-      image: { label: 'Image', icon: ImageIcon, cls: 'bg-purple-500/10 text-purple-300 border-purple-500/20' },
-      color: { label: 'Color', icon: Palette, cls: 'bg-pink-500/10 text-pink-300 border-pink-500/20' },
-      text: { label: 'Text', icon: FileText, cls: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' },
-      code: { label: resource.type === 'code' ? resource.language : 'Code', icon: Code2, cls: 'bg-amber-500/10 text-amber-300 border-amber-500/20' }
-    };
-    const cfg = map[resource.type];
-    const Icon = cfg.icon;
-    return (
-      <span className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-medium ${cfg.cls}`}>
-        <Icon className="h-3 w-3" />
-        {cfg.label}
-      </span>
-    );
+    if (!ok) return;
+    setCopied(true);
+    onNotify(`Đã sao chép ${label}`);
+    window.setTimeout(() => setCopied(false), 1600);
   };
 
   const renderBody = () => {
     switch (resource.type) {
       case 'link':
-        return (
-          <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-indigo-300 truncate">{resource.domain}</p>
-              <p className="text-[11px] text-slate-400 truncate">{resource.url}</p>
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleCopy(resource.url, 'URL')}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
-                title="Sao chép URL"
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-              </button>
-              <a
-                href={resource.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
-                title="Mở liên kết"
-              >
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
+        return <div className="mt-4 flex min-w-0 items-center justify-between gap-3 rounded-xl border border-black/5 bg-white/35 p-3">
+          <div className="min-w-0"><p className="truncate text-xs font-semibold">{resource.domain}</p><p className="mt-0.5 truncate text-[11px] opacity-65">{resource.url}</p></div>
+          <div className="flex shrink-0 items-center gap-1">
+            <button type="button" onClick={() => handleCopy(resource.url, 'đường dẫn')} className="paper-button rounded-lg p-2 opacity-65 hover:bg-white/60 hover:opacity-100" title="Sao chép URL" aria-label="Sao chép URL">{copied ? <Check className="h-4 w-4 text-emerald-700" /> : <Copy className="h-4 w-4" />}</button>
+            <a href={resource.url} target="_blank" rel="noopener noreferrer" className="paper-button rounded-lg p-2 opacity-65 hover:bg-white/60 hover:opacity-100" title="Mở liên kết" aria-label="Mở liên kết"><ExternalLink className="h-4 w-4" /></a>
           </div>
-        );
-
+        </div>;
       case 'image':
-        return (
-          <div className="mt-3 overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-            <img
-              src={resource.dataUrl}
-              alt={resource.title}
-              className="h-40 w-full object-cover"
-              loading="lazy"
-            />
-          </div>
-        );
-
+        return <div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white/35"><img src={resource.dataUrl} alt={resource.title} className="h-44 w-full object-cover" loading="lazy" /></div>;
       case 'color': {
         const textColor = ColorUtils.getContrastTextColor(resource.hex);
-        return (
-          <div className="mt-3 space-y-2">
-            <button
-              type="button"
-              onClick={() => handleCopy(resource.hex, resource.hex)}
-              style={{ backgroundColor: resource.hex, color: textColor }}
-              className="w-full h-24 rounded-xl flex flex-col items-center justify-center shadow-inner transition active:scale-[0.99]"
-              title="Nhấn để sao chép HEX"
-            >
-              <span className="font-mono text-base font-bold tracking-wider">{resource.hex}</span>
-              <span className="text-[11px] opacity-80">Nhấn để sao chép HEX</span>
-            </button>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleCopy(resource.rgb, 'RGB')}
-                className="rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-[11px] font-mono text-slate-300 hover:border-slate-700 hover:text-white truncate transition"
-              >
-                {resource.rgb}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCopy(resource.hsl, 'HSL')}
-                className="rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-[11px] font-mono text-slate-300 hover:border-slate-700 hover:text-white truncate transition"
-              >
-                {resource.hsl}
-              </button>
-            </div>
+        return <div className="mt-4 space-y-2">
+          <button type="button" onClick={() => handleCopy(resource.hex, resource.hex)} style={{ backgroundColor: resource.hex, color: textColor }} className="paper-button flex h-24 w-full flex-col items-center justify-center rounded-xl shadow-inner" title="Nhấn để sao chép HEX">
+            <span className="font-mono text-base font-semibold tracking-wider">{resource.hex}</span><span className="mt-1 text-[11px] opacity-75">Chạm để sao chép màu</span>
+          </button>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <button type="button" onClick={() => handleCopy(resource.rgb, 'RGB')} className="rounded-lg bg-white/40 px-2.5 py-2 font-mono opacity-75 hover:opacity-100">{resource.rgb}</button>
+            <button type="button" onClick={() => handleCopy(resource.hsl, 'HSL')} className="rounded-lg bg-white/40 px-2.5 py-2 font-mono opacity-75 hover:opacity-100">{resource.hsl}</button>
           </div>
-        );
+        </div>;
       }
-
       case 'text':
-        return (
-          <div className="mt-3 rounded-xl border border-slate-800/80 bg-slate-900/50 p-3">
-            <p className="text-xs text-slate-300 whitespace-pre-line line-clamp-4 leading-relaxed">
-              {resource.content}
-            </p>
-            <div className="mt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => handleCopy(resource.content, 'văn bản')}
-                className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white transition"
-              >
-                <Copy className="h-3 w-3" /> Sao chép
-              </button>
-            </div>
-          </div>
-        );
-
+        return <div className="mt-4 rounded-xl border border-black/5 bg-white/35 p-3.5">
+          <p className="line-clamp-5 whitespace-pre-line text-[13px] leading-6">{resource.content}</p>
+          <div className="mt-2 flex justify-end"><button type="button" onClick={() => handleCopy(resource.content, 'văn bản')} className="paper-button inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] opacity-65 hover:bg-white/60 hover:opacity-100"><Copy className="h-3 w-3" /> Sao chép</button></div>
+        </div>;
       case 'code':
-        return (
-          <div className="mt-3 rounded-xl border border-slate-800 bg-[#070B12] p-3 relative group">
-            <pre className="text-[11px] font-mono text-cyan-200/90 overflow-x-auto max-h-32 leading-relaxed">
-              <code>{resource.code}</code>
-            </pre>
-            <button
-              type="button"
-              onClick={() => handleCopy(resource.code, 'code snippet')}
-              className="mt-2 inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:text-white transition"
-            >
-              {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-              Copy code
-            </button>
-          </div>
-        );
+        return <div className="mt-4 rounded-xl border border-black/10 bg-[#f4f0e8] p-3">
+          <pre className="max-h-32 overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-5 text-[#514b42]"><code>{resource.code}</code></pre>
+          <button type="button" onClick={() => handleCopy(resource.code, 'đoạn mã')} className="paper-button mt-2 inline-flex items-center gap-1.5 rounded-lg bg-white/65 px-2.5 py-1.5 text-[11px] text-[#655b4d] hover:bg-white">{copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />} Sao chép mã</button>
+        </div>;
     }
   };
 
-  return (
-    <article
-      className={`group flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 ${
-        resource.isPinned
-          ? 'border-amber-500/35 bg-[#121A2B] shadow-lg shadow-amber-500/5'
-          : 'border-slate-800/80 bg-[#111827]/90 hover:border-slate-700'
-      }`}
-    >
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            {renderTypeBadge()}
-            {collection && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300">
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: collection.color }}
-                />
-                {collection.name}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => onTogglePin(resource.id)}
-              className={`rounded-lg p-1.5 transition ${
-                resource.isPinned
-                  ? 'text-amber-400 bg-amber-500/10'
-                  : 'text-slate-500 hover:text-amber-300 hover:bg-slate-800'
-              }`}
-              title={resource.isPinned ? 'Bỏ ghim' : 'Ghim lên đầu'}
-            >
-              <Pin className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleFavorite(resource.id)}
-              className={`rounded-lg p-1.5 transition ${
-                resource.isFavorite
-                  ? 'text-rose-400 bg-rose-500/10'
-                  : 'text-slate-500 hover:text-rose-300 hover:bg-slate-800'
-              }`}
-              title={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
-            >
-              <Heart className={`h-4 w-4 ${resource.isFavorite ? 'fill-current' : ''}`} />
-            </button>
-          </div>
+  return <article className={`paper-card group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] border p-4 sm:p-5 ${resource.isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
+    style={{ backgroundColor: tone.color, borderColor: tone.border, color: tone.ink }}>
+    <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-black/[0.035]" />
+    <div className="relative">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/45 px-2.5 py-1 text-[10px] font-semibold tracking-wide" style={{ color: typeMeta.color }}><TypeIcon className="h-3 w-3" />{resource.type === 'code' ? resource.language : typeMeta.label}</span>
+          {collection && <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/40 px-2.5 py-1 text-[10px] opacity-80"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} /><span className="truncate">{collection.name}</span></span>}
         </div>
-
-        <h3 className="mt-2.5 text-sm font-semibold text-white line-clamp-1">{resource.title}</h3>
-        {resource.description && (
-          <p className="mt-1 text-xs text-slate-400 line-clamp-2">{resource.description}</p>
-        )}
-
-        {renderBody()}
-      </div>
-
-      <div className="mt-4 pt-3 border-t border-slate-800/70 flex items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1 min-w-0">
-          {resource.tags.slice(0, 3).map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => onTagClick(tag)}
-              className="rounded-md bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-indigo-500/20 hover:text-indigo-300 transition"
-            >
-              #{tag}
-            </button>
-          ))}
-          {resource.tags.length > 3 && (
-            <span className="text-[11px] text-slate-500 px-1">+{resource.tags.length - 3}</span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => onEdit(resource)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
-            title="Chỉnh sửa"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onDelete(resource.id)}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 transition"
-            title="Xóa"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button type="button" onClick={() => onTogglePin(resource.id)} className={`paper-button rounded-lg p-2 hover:bg-white/55 ${resource.isPinned ? 'text-[#98723b]' : 'opacity-50 hover:opacity-100'}`} title={resource.isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'} aria-label={resource.isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'}><Pin className={`h-4 w-4 ${resource.isPinned ? 'fill-current' : ''}`} /></button>
+          <button type="button" onClick={() => onToggleFavorite(resource.id)} className={`paper-button rounded-lg p-2 hover:bg-white/55 ${resource.isFavorite ? 'text-[#b45f68]' : 'opacity-50 hover:opacity-100'}`} title={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} aria-label={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}><Heart className={`h-4 w-4 ${resource.isFavorite ? 'fill-current' : ''}`} /></button>
         </div>
       </div>
-    </article>
-  );
+      <h3 className="mt-3 font-serif text-[17px] font-semibold leading-snug tracking-tight">{resource.title}</h3>
+      {resource.description && <p className="mt-1.5 line-clamp-2 text-xs leading-5 opacity-70">{resource.description}</p>}
+      {renderBody()}
+    </div>
+    <div className="relative mt-4 flex items-end justify-between gap-2 border-t border-black/[0.08] pt-3">
+      <div className="flex min-w-0 flex-wrap gap-1.5">
+        {resource.tags.slice(0, 3).map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)} className="paper-button rounded-md bg-white/40 px-2 py-1 text-[10px] opacity-75 hover:bg-white/70 hover:opacity-100">#{tag}</button>)}
+        {resource.tags.length > 3 && <span className="px-1 py-1 text-[10px] opacity-55">+{resource.tags.length - 3}</span>}
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <button type="button" onClick={() => onEdit(resource)} className="paper-button rounded-lg p-2 opacity-60 hover:bg-white/60 hover:opacity-100" title="Chỉnh sửa" aria-label="Chỉnh sửa"><Pencil className="h-3.5 w-3.5" /></button>
+        <button type="button" onClick={() => onDelete(resource.id)} className="paper-button rounded-lg p-2 opacity-55 hover:bg-[#f5dede] hover:text-[#a34e55] hover:opacity-100" title="Xóa" aria-label="Xóa"><Trash2 className="h-3.5 w-3.5" /></button>
+      </div>
+    </div>
+  </article>;
 }

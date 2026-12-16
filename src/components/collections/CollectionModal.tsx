@@ -8,7 +8,7 @@ interface CollectionModalProps {
   onCreate: (name: string, icon: string, color: string, description?: string) => Promise<void>;
 }
 
-const PRESET_COLORS = ['#6366F1', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
+const PRESET_COLORS = ['#d9b96f', '#d68d91', '#83aa91', '#8da9c0', '#aa96c5', '#d49b70'];
 
 export function CollectionModal({ open, onClose, onCreate }: CollectionModalProps) {
   const [name, setName] = useState('');
@@ -18,8 +18,8 @@ export function CollectionModal({ open, onClose, onCreate }: CollectionModalProp
 
   if (!open) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError('');
     try {
       await onCreate(name, 'folder', color, description);
@@ -27,86 +27,23 @@ export function CollectionModal({ open, onClose, onCreate }: CollectionModalProp
       setDescription('');
       onClose();
     } catch (err) {
-      if (err instanceof ValidationError) {
-        setError(err.fieldErrors.name || err.message);
-      } else {
-        setError('Không thể tạo collection.');
-      }
+      if (err instanceof ValidationError) setError(err.fieldErrors.name || err.message);
+      else setError('Không thể tạo bộ sưu tập.');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm p-0 md:p-4">
-      <div className="w-full max-w-md rounded-t-3xl md:rounded-2xl border border-slate-800 bg-[#111827] p-5 md:p-6 shadow-2xl safe-pb">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-          <h2 className="text-base font-semibold text-white">Tạo Collection mới</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#302b24]/35 p-0 backdrop-blur-[3px] md:items-center md:p-4">
+      <div className="w-full max-w-md rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-6 shadow-2xl safe-pb md:rounded-[28px]">
+        <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Sắp xếp ý tưởng</p><h2 className="mt-1 font-serif text-xl font-semibold text-[#494235]">Bộ sưu tập mới</h2></div>
+          <button type="button" onClick={onClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
         </div>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Tên Collection *
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ví dụ: UI Inspiration, Swift Snippets..."
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-            />
-            {error && <p className="mt-1 text-xs text-rose-400">{error}</p>}
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Màu nhận diện</label>
-            <div className="flex items-center gap-2.5">
-              {PRESET_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setColor(c)}
-                  style={{ backgroundColor: c }}
-                  className={`h-8 w-8 rounded-full transition ${
-                    color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111827]' : ''
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Mô tả</label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Mô tả ngắn..."
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-500"
-            >
-              Tạo
-            </button>
-          </div>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div><label className="mb-1.5 block text-xs font-medium text-[#756b5d]">Tên bộ sưu tập *</label><input autoFocus type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ví dụ: Cảm hứng giao diện..." className="paper-control w-full rounded-xl px-3.5 py-3 text-sm" />{error && <p role="alert" className="mt-1 text-xs text-[#b45e62]">{error}</p>}</div>
+          <fieldset><legend className="mb-2 block text-xs font-medium text-[#756b5d]">Màu nhận diện</legend><div className="flex flex-wrap gap-3">{PRESET_COLORS.map((preset) => <button key={preset} type="button" onClick={() => setColor(preset)} aria-label={`Chọn màu ${preset}`} aria-pressed={color === preset} style={{ backgroundColor: preset }} className={`h-9 w-9 rounded-full border border-black/5 transition ${color === preset ? 'ring-2 ring-[#77634a] ring-offset-2 ring-offset-[#fffdf8]' : ''}`} />)}</div></fieldset>
+          <div><label className="mb-1.5 block text-xs font-medium text-[#756b5d]">Mô tả · tùy chọn</label><input type="text" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Một vài từ về bộ sưu tập..." className="paper-control w-full rounded-xl px-3.5 py-3 text-sm" /></div>
+          <div className="flex justify-end gap-2 border-t border-[#eee8dd] pt-4"><button type="button" onClick={onClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button><button type="submit" className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]">Tạo bộ sưu tập</button></div>
         </form>
       </div>
     </div>

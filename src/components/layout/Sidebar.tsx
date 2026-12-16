@@ -1,19 +1,4 @@
-import {
-  Bookmark,
-  Code2,
-  Database,
-  FileText,
-  FolderPlus,
-  Heart,
-  Image as ImageIcon,
-  Layers,
-  Link2,
-  Palette,
-  Pin,
-  Trash2,
-  Wifi,
-  WifiOff
-} from 'lucide-react';
+import { Bookmark, Code2, Database, FileText, FolderPlus, Heart, Image as ImageIcon, Layers, Link2, Palette, Pin, Trash2 } from 'lucide-react';
 import { Collection, ResourceFilter, ResourceType, VaultResource } from '../../domain/types';
 
 interface SidebarProps {
@@ -28,204 +13,86 @@ interface SidebarProps {
 }
 
 const TYPE_ITEMS: { id: ResourceType | 'all'; label: string; icon: typeof Layers }[] = [
-  { id: 'all', label: 'Tất cả tài nguyên', icon: Layers },
-  { id: 'link', label: 'Links', icon: Link2 },
+  { id: 'all', label: 'Tất cả ghi chú', icon: Layers },
+  { id: 'link', label: 'Liên kết', icon: Link2 },
   { id: 'image', label: 'Hình ảnh', icon: ImageIcon },
-  { id: 'color', label: 'Mã màu HEX/RGB', icon: Palette },
+  { id: 'color', label: 'Bảng màu', icon: Palette },
   { id: 'text', label: 'Văn bản', icon: FileText },
-  { id: 'code', label: 'Code Snippets', icon: Code2 }
+  { id: 'code', label: 'Đoạn mã', icon: Code2 }
 ];
 
-export function Sidebar({
-  resources,
-  collections,
-  filter,
-  isOnline,
-  onFilterChange,
-  onOpenNewCollection,
-  onDeleteCollection,
-  onOpenBackup
-}: SidebarProps) {
-  const countByType = (type: ResourceType | 'all') =>
-    type === 'all' ? resources.length : resources.filter((r) => r.type === type).length;
-
-  const favCount = resources.filter((r) => r.isFavorite).length;
-  const pinCount = resources.filter((r) => r.isPinned).length;
+export function Sidebar({ resources, collections, filter, isOnline, onFilterChange, onOpenNewCollection, onDeleteCollection, onOpenBackup }: SidebarProps) {
+  const countByType = (type: ResourceType | 'all') => type === 'all' ? resources.length : resources.filter((resource) => resource.type === type).length;
+  const isAllActive = (filter.type ?? 'all') === 'all' && !filter.favoritesOnly && !filter.pinnedOnly;
 
   return (
-    <aside className="hidden md:flex md:w-72 md:flex-col border-r border-slate-800/80 bg-[#0D1320]/95 backdrop-blur-xl h-screen sticky top-0 select-none">
-      <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800/70">
+    <aside className="hidden md:flex md:w-64 md:flex-col border-r border-[#e7e0d4] bg-[#fbf8f1]/90 h-screen sticky top-0 select-none">
+      <div className="px-6 pt-7 pb-6 border-b border-[#e7e0d4]">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg shadow-indigo-500/25">
-            <span className="text-lg font-bold text-white tracking-tight">V</span>
-          </div>
-          <div>
-            <h1 className="text-base font-bold tracking-wider text-white">VAULT</h1>
-            <p className="text-[11px] text-slate-400">Personal Resource Manager</p>
-          </div>
+          <div className="h-10 w-10 rounded-2xl bg-[#e9dfcc] flex items-center justify-center text-[#5f503e] font-serif text-xl shadow-sm">v.</div>
+          <div><h1 className="text-lg font-semibold tracking-tight text-[#38362f]">VAULT</h1><p className="text-[11px] text-[#948b7d]">your little idea desk</p></div>
         </div>
-        <span
-          title={isOnline ? 'Trực tuyến (Local-first)' : 'Đang hoạt động Offline'}
-          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
-            isOnline
-              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-              : 'bg-amber-500/10 text-amber-300 border border-amber-500/20'
-          }`}
-        >
-          {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-          {isOnline ? 'Local' : 'Offline'}
-        </span>
+        <div className="mt-5 inline-flex items-center gap-2 text-xs text-[#8c8478]">
+          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#86a88f]' : 'bg-[#d5a35f]'}`} />
+          {isOnline ? 'Lưu trữ trên thiết bị' : 'Đang ngoại tuyến'}
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        <div className="space-y-1">
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Loại tài nguyên
-          </p>
+      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-7">
+        <section className="space-y-1">
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Không gian của bạn</p>
           {TYPE_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = (filter.type ?? 'all') === item.id && !filter.favoritesOnly && !filter.pinnedOnly;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() =>
-                  onFilterChange({ type: item.id, favoritesOnly: false, pinnedOnly: false })
-                }
-                className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-sm transition ${
-                  active
-                    ? 'bg-indigo-500/15 text-indigo-300 font-medium border border-indigo-500/25'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white border border-transparent'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 opacity-80" />
-                  {item.label}
-                </span>
-                <span className="text-xs text-slate-500 font-mono">{countByType(item.id)}</span>
-              </button>
-            );
+            const active = item.id === 'all' ? isAllActive : filter.type === item.id && !filter.favoritesOnly && !filter.pinnedOnly;
+            return <button key={item.id} type="button" onClick={() => onFilterChange({ type: item.id, favoritesOnly: false, pinnedOnly: false })}
+              className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition-colors ${active ? 'bg-[#eee7da] text-[#554936] font-semibold' : 'text-[#777064] hover:bg-[#f0ece4] hover:text-[#39362f]'}`}>
+              <span className="flex items-center gap-3"><Icon className="h-4 w-4 opacity-75" />{item.label}</span>
+              <span className="text-[11px] tabular-nums text-[#aaa092]">{countByType(item.id)}</span>
+            </button>;
           })}
-        </div>
+        </section>
 
-        <div className="space-y-1">
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Đánh dấu nhanh
-          </p>
-          <button
-            type="button"
-            onClick={() =>
-              onFilterChange({ favoritesOnly: !filter.favoritesOnly, pinnedOnly: false, type: 'all' })
-            }
-            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-sm transition ${
-              filter.favoritesOnly
-                ? 'bg-rose-500/15 text-rose-300 font-medium border border-rose-500/25'
-                : 'text-slate-300 hover:bg-slate-800/60 border border-transparent'
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Heart className="h-4 w-4 text-rose-400" />
-              Yêu thích
-            </span>
-            <span className="text-xs text-slate-500 font-mono">{favCount}</span>
+        <section className="space-y-1">
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Đánh dấu</p>
+          <button type="button" onClick={() => onFilterChange({ favoritesOnly: !filter.favoritesOnly, pinnedOnly: false, type: 'all' })}
+            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors ${filter.favoritesOnly ? 'bg-[#f7e6e5] text-[#9c5c60]' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
+            <Heart className="h-4 w-4" /> Yêu thích
+            <span className="ml-auto text-[11px] tabular-nums text-[#aaa092]">{resources.filter((resource) => resource.isFavorite).length}</span>
           </button>
-          <button
-            type="button"
-            onClick={() =>
-              onFilterChange({ pinnedOnly: !filter.pinnedOnly, favoritesOnly: false, type: 'all' })
-            }
-            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-sm transition ${
-              filter.pinnedOnly
-                ? 'bg-amber-500/15 text-amber-300 font-medium border border-amber-500/25'
-                : 'text-slate-300 hover:bg-slate-800/60 border border-transparent'
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Pin className="h-4 w-4 text-amber-400" />
-              Đã ghim
-            </span>
-            <span className="text-xs text-slate-500 font-mono">{pinCount}</span>
+          <button type="button" onClick={() => onFilterChange({ pinnedOnly: !filter.pinnedOnly, favoritesOnly: false, type: 'all' })}
+            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors ${filter.pinnedOnly ? 'bg-[#f8efd9] text-[#94733b]' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
+            <Pin className="h-4 w-4" /> Đã ghim
+            <span className="ml-auto text-[11px] tabular-nums text-[#aaa092]">{resources.filter((resource) => resource.isPinned).length}</span>
           </button>
-        </div>
+        </section>
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between px-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Collections
-            </p>
-            <button
-              type="button"
-              onClick={onOpenNewCollection}
-              className="text-slate-400 hover:text-indigo-400 transition p-1 rounded-lg hover:bg-slate-800"
-              title="Tạo Collection mới"
-            >
-              <FolderPlus className="h-4 w-4" />
-            </button>
+        <section className="space-y-1">
+          <div className="flex items-center justify-between px-3 mb-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Bộ sưu tập</p>
+            <button type="button" onClick={onOpenNewCollection} className="paper-button rounded-lg p-1.5 text-[#8b806f] hover:bg-[#eee7da]" title="Tạo bộ sưu tập" aria-label="Tạo bộ sưu tập"><FolderPlus className="h-4 w-4" /></button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onFilterChange({ collectionId: 'all' })}
-            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-sm transition ${
-              (filter.collectionId ?? 'all') === 'all'
-                ? 'bg-slate-800 text-white font-medium'
-                : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Bookmark className="h-4 w-4" />
-              Mọi Collection
-            </span>
+          <button type="button" onClick={() => onFilterChange({ collectionId: 'all' })}
+            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] ${(filter.collectionId ?? 'all') === 'all' ? 'bg-[#eee7da] text-[#554936] font-semibold' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
+            <Bookmark className="h-4 w-4" /> Tất cả bộ sưu tập
           </button>
-
-          {collections.map((col) => {
-            const count = resources.filter((r) => r.collectionId === col.id).length;
-            const active = filter.collectionId === col.id;
-            return (
-              <div
-                key={col.id}
-                className={`group flex items-center justify-between rounded-xl px-3 py-2 text-sm transition ${
-                  active
-                    ? 'bg-slate-800 text-white font-medium'
-                    : 'text-slate-300 hover:bg-slate-800/50'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onFilterChange({ collectionId: col.id })}
-                  className="flex-1 flex items-center gap-2.5 text-left truncate"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: col.color }}
-                  />
-                  <span className="truncate">{col.name}</span>
-                </button>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-slate-500 font-mono">{count}</span>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteCollection(col.id)}
-                    className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 transition p-0.5"
-                    title="Xóa collection"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            );
+          {collections.map((collection) => {
+            const count = resources.filter((resource) => resource.collectionId === collection.id).length;
+            const active = filter.collectionId === collection.id;
+            return <div key={collection.id} className={`group flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] ${active ? 'bg-[#eee7da] text-[#554936]' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
+              <button type="button" onClick={() => onFilterChange({ collectionId: collection.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: collection.color }} />
+                <span className="truncate">{collection.name}</span>
+              </button>
+              <span className="text-[11px] tabular-nums text-[#aaa092]">{count}</span>
+              <button type="button" onClick={() => onDeleteCollection(collection.id)} className="rounded-md p-1 text-[#b0a798] opacity-0 transition hover:text-[#b66a6a] group-hover:opacity-100 focus:opacity-100" title="Xóa bộ sưu tập" aria-label={`Xóa bộ sưu tập ${collection.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+            </div>;
           })}
-        </div>
+        </section>
       </div>
 
-      <div className="p-3 border-t border-slate-800/70">
-        <button
-          type="button"
-          onClick={onOpenBackup}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-slate-800/50 px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 hover:border-indigo-500/40 transition"
-        >
-          <Database className="h-4 w-4 text-indigo-400" />
-          Backup & Restore
+      <div className="p-4 border-t border-[#e7e0d4]">
+        <button type="button" onClick={onOpenBackup} className="paper-button w-full flex items-center justify-center gap-2 rounded-xl border border-[#e3dacb] bg-[#fffdf8] px-3 py-3 text-[13px] font-medium text-[#6c604f] hover:bg-white hover:shadow-sm">
+          <Database className="h-4 w-4" /> Sao lưu & khôi phục
         </button>
       </div>
     </aside>

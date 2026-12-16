@@ -59,4 +59,35 @@ describe('ResourceService', () => {
       expect(stored.dataUrl).toBe('data:image/png;base64,aGVsbG8=');
     }
   });
+ 
+  it('persists a selected paper tone and allows changing it', async () => {
+    const item = await services.resourceService.create({
+      type: 'text',
+      title: 'Design inspiration',
+      content: 'Warm paper UI',
+      paperTone: 'mint'
+    });
+
+    expect(item.paperTone).toBe('mint');
+
+    const updated = await services.resourceService.update(item.id, { paperTone: 'blush' });
+    expect(updated.paperTone).toBe('blush');
+
+    const stored = await services.resourceRepo.findById(item.id);
+    expect(stored?.paperTone).toBe('blush');
+  });
+
+  it('assigns the default paper tone when updating a legacy record without one', async () => {
+    const item = await services.resourceService.create({
+      type: 'text',
+      title: 'Legacy note',
+      content: 'Created before paper colors'
+    });
+    const legacyItem = { ...item };
+    delete legacyItem.paperTone;
+    await services.resourceRepo.save(legacyItem);
+
+    const updated = await services.resourceService.update(item.id, { title: 'Updated legacy note' });
+    expect(updated.paperTone).toBe('paper');
+  });
 });
