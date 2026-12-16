@@ -100,8 +100,11 @@ function VaultAppContent() {
         onOpenBackup={() => setBackupModalOpen(true)} />
       <ResourceModal open={resourceModalOpen} editing={editingResource} collections={collections}
         defaultCollectionId={filter.collectionId && filter.collectionId !== 'all' && filter.collectionId !== 'uncategorized' ? filter.collectionId : null}
-        onClose={() => setResourceModalOpen(false)} onCreate={createResource} onUpdate={updateResource} />
-      <CollectionModal open={collectionModalOpen} onClose={() => setCollectionModalOpen(false)} onCreate={createCollection} />
+        onClose={() => setResourceModalOpen(false)}
+        onCreate={async (input) => { await createResource(input); }}
+        onUpdate={async (id, patch) => { await updateResource(id, patch); }} />
+      <CollectionModal open={collectionModalOpen} onClose={() => setCollectionModalOpen(false)}
+        onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }} />
       <BackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
