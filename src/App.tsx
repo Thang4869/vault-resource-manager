@@ -1,6 +1,6 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { ChevronRight, Moon, Plus, Search, Sun, Tag as TagIcon, X } from 'lucide-react';
-import { Collection, ResourceViewMode, SortOption, VaultResource } from './domain/types';
+import { Collection, ResourceViewMode, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
 import { useVault } from './hooks/useVault';
@@ -350,57 +350,7 @@ function VaultAppContent() {
                 className="paper-button rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2.5 text-[var(--vault-ink)]">
                 <Search className="h-4 w-4" />
               </button>
-              <details className="vault-options relative">
-                <summary className="paper-button flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] px-3 py-2.5 text-xs font-medium text-[var(--vault-ink)]">
-                  <SlidersHorizontal className="h-4 w-4" /> Tùy chọn
-                </summary>
-                <div className="vault-options-menu glass-panel absolute right-0 top-full z-[70] mt-2 w-[min(19rem,calc(100vw-1.5rem))] rounded-2xl p-3 shadow-xl">
-                  <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[var(--vault-muted)]">Bố cục hiển thị</p>
-                  <div className="grid grid-cols-2 gap-1">
-                    {viewOptions.map((option) => <button key={option.id} type="button"
-                      onClick={(event) => { updateViewMode(option.id); event.currentTarget.closest('details')?.removeAttribute('open'); }}
-                      aria-pressed={effectiveViewMode === option.id}
-                      className={effectiveViewMode === option.id ? 'paper-button rounded-lg bg-[var(--vault-accent)] px-2.5 py-2 text-left text-xs font-semibold text-white' : 'paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5'}>
-                      {option.label}
-                    </button>)}
-                  </div>
-                  <div className="my-3 border-t border-[var(--vault-line)]" />
-                  <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[var(--vault-muted)]">Thao tác workspace</p>
-                  <div className="grid grid-cols-2 gap-1">
-                    <button type="button" onClick={(event) => { updateDensity(effectiveDensity === 'compact' ? 'comfortable' : 'compact'); event.currentTarget.closest('details')?.removeAttribute('open'); }}
-                      className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{effectiveDensity === 'compact' ? 'Mật độ thoáng' : 'Mật độ gọn'}</button>
-                    <button type="button" onClick={(event) => { void setArrangeMode(!preferences.arrangeMode); event.currentTarget.closest('details')?.removeAttribute('open'); }}
-                      aria-pressed={preferences.arrangeMode}
-                      className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{preferences.arrangeMode ? 'Kết thúc sắp xếp' : 'Sắp xếp tự do'}</button>
-                    {previousLayout && <button type="button" onClick={(event) => { undoLayout(); event.currentTarget.closest('details')?.removeAttribute('open'); }}
-                      className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Hoàn tác bố cục</button>}
-                    <button type="button" onClick={(event) => { setBackupModalOpen(true); event.currentTarget.closest('details')?.removeAttribute('open'); }}
-                      className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Sao lưu & khôi phục</button>
-                    <button type="button" onClick={(event) => { setEditingCollection(null); setCollectionModalOpen(true); event.currentTarget.closest('details')?.removeAttribute('open'); }}
-                      className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Bộ sưu tập mới</button>
-                  </div>
-                  <label className="mt-2 flex items-center gap-2 rounded-lg bg-[var(--vault-surface)] px-2.5 py-2 text-xs text-[var(--vault-ink)]">
-                    <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[var(--vault-muted)]" />
-                    <span className="shrink-0">Sắp xếp theo</span>
-                    <select value={filter.sortBy ?? 'pinned_newest'} onChange={(event) => setFilter((previous) => ({ ...previous, sortBy: event.target.value as SortOption }))}
-                      aria-label="Sắp xếp ghi chú" className="min-w-0 flex-1 bg-transparent text-right outline-none">
-                      <option value="pinned_newest">Ghim & mới</option><option value="favorites_first">Yêu thích trước</option>
-                      <option value="newest">Mới cập nhật</option><option value="oldest">Cũ nhất</option><option value="title_asc">Tên A–Z</option>
-                    </select>
-                  </label>
-                  {(windowControls.isDesktop || windowControls.isBrowserSimulation) && <div className="mt-3 border-t border-[var(--vault-line)] pt-3">
-                    <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[var(--vault-muted)]">{windowControls.isDesktop ? 'Cửa sổ desktop' : 'Mô phỏng Flyout trên trình duyệt'}</p>
-                    <div className="grid grid-cols-2 gap-1">
-                      <button type="button" onClick={() => void runWindowAction(() => windowControls.setPinned(!windowControls.isPinnedWindow))}
-                        aria-pressed={windowControls.isPinnedWindow} className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.isPinnedWindow ? 'Bỏ ghim nổi' : 'Ghim nổi'}</button>
-                      <button type="button" onClick={() => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))}
-                        className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.mode === 'flyout' ? 'Mở rộng · Alt + V' : 'Thu về Flyout · Alt + V'}</button>
-                      {windowControls.isDesktop && <button type="button" onClick={() => void runWindowAction(windowControls.hideWindow)}
-                        className="paper-button col-span-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Ẩn cửa sổ</button>}
-                    </div>
-                  </div>}
-                </div>
-              </details>
+              
               <button type="button" onClick={openNewResource} aria-label="Ghi chú mới"
                 className="paper-button inline-flex items-center gap-2 rounded-xl bg-[var(--vault-accent)] px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-95">
                 <Plus className="h-4 w-4" /><span className="hidden sm:inline">Thêm mới</span>
