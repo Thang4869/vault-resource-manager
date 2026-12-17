@@ -53,3 +53,16 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 9999px; background: #cfc5b5; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: #b7aa97; background-clip: padding-box; }
+
+
+/* Compact workspace density and responsive view layouts. */
+.vault-app[data-density='compact'] main > section { padding-top: 1rem; padding-bottom: 1rem; }
+.vault-app[data-density='compact'] main > section > div:first-child { margin-bottom: .75rem; }
+.vault-app[data-density='compact'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
+.vault-app[data-view-mode='compact-list'] .paper-card { min-height: 0; padding: .65rem .85rem; border-radius: .85rem; }
+.vault-app[data-view-mode='tiles'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
+.vault-app .vault-masonry .vault-resource-item { display: inline-flex; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
+.vault-app[data-density='compact'] header { padding-top: .65rem; padding-bottom: .65rem; }
+@media (max-width: 639px) {
+  .vault-app[data-density='compact'] main > section { padding-left: .75rem; padding-right: .75rem; }
+}
