@@ -566,3 +566,32 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vault-options-menu { animation: none; }
 }
+
+/* Browser-only flyout simulation mirrors the compact desktop window footprint. */
+@media (min-width: 640px) {
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] {
+    position: fixed;
+    z-index: 100;
+    right: 1rem;
+    bottom: 1rem;
+    width: min(410px, calc(100vw - 2rem));
+    height: min(620px, calc(100dvh - 2rem));
+    overflow: auto;
+    border: 1px solid var(--vault-line);
+    border-radius: 1.25rem;
+    background: var(--vault-paper) !important;
+    box-shadow: 0 24px 70px rgba(35, 29, 21, .28);
+  }
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] aside,
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] nav {
+    display: none;
+  }
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] main {
+    width: 100%;
+    padding-bottom: 1rem;
+  }
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] main > header {
+    position: sticky;
+    top: 0;
+  }
+}
