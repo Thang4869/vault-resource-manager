@@ -717,8 +717,10 @@ body {
 .vault-modal-overlay {
   inset: auto 0 auto;
   top: var(--vault-visual-offset-top, 0px);
-  height: var(--vault-visual-height, 100dvh);
+  height: min(var(--vault-visual-height, 100dvh), 100dvh);
+  max-height: 100dvh;
   min-height: 0;
+  box-sizing: border-box;
   overscroll-behavior: contain;
 }
 .vault-modal-panel--sheet {
