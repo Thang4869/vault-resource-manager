@@ -55,7 +55,7 @@ export interface RestoreReport {
 
 
 export type WorkspaceDensity = 'comfortable' | 'compact';
-export type ResourceViewMode = 'list' | 'compact-list' | 'grid' | 'cards' | 'masonry' | 'tiles';
+export type ResourceViewMode = 'list' | 'compact-list' | 'grid' | 'cards' | 'masonry' | 'tiles' | 'table' | 'strip';
 
 export interface WorkspacePreferences {
   key: 'workspace';
