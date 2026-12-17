@@ -611,7 +611,8 @@ function VaultAppContent() {
         onAction={latestToast?.onAction ? async () => {
           await latestToast.onAction?.();
           dismissToast(latestToast.id);
-        } : undefined} />
+        } : undefined}
+        onDismiss={latestToast ? () => dismissToast(latestToast.id) : undefined} />
     </div>
   );
 }
