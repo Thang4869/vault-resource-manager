@@ -229,6 +229,7 @@ function VaultAppContent() {
                       <button type="button" onClick={() => void toggleFavorite(resource.id)} className="mr-2 rounded-md px-2 py-1 text-[#8b7250] hover:bg-[#eee7da]" aria-label={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}>{resource.isFavorite ? '♥' : '♡'}</button>
                       <button type="button" onClick={() => void togglePin(resource.id)} className="mr-2 rounded-md px-2 py-1 text-[#8b7250] hover:bg-[#eee7da]">{resource.isPinned ? 'Bỏ ghim' : 'Ghim'}</button>
                       <button type="button" onClick={() => { setEditingResource(resource); setResourceModalOpen(true); }} className="rounded-md px-2 py-1 text-[#75634b] hover:bg-[#eee7da]">Sửa</button>
+                      <button type="button" onClick={() => void deleteResource(resource.id)} className="rounded-md px-2 py-1 text-[#a35f5f] hover:bg-[#f6e5e2]">Xóa</button>
                     </td>
                   </tr>)}
                 </tbody>
