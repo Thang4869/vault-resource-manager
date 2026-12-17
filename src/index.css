@@ -161,7 +161,6 @@
   --vault-paper: #EAE0CC;
   --vault-menu-surface: rgba(250, 246, 237, .98);
   --vault-menu-ink: #3A3025;
-  --vault-overlay-opacity: .98;
   --vault-surface: rgba(251, 246, 235, .44);
   --vault-glass: rgba(251, 246, 235, .44);
   --vault-ink: #3A3025;
@@ -238,7 +237,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
 /* Glass is decorative; interactive overlays must remain visually isolated. */
-.vault-app .glass-panel {
+.glass-panel {
   --vault-overlay-opacity: .98;
   position: relative;
   isolation: isolate;
@@ -374,12 +373,14 @@ body {
   border-color: var(--vault-line) !important;
 }
 :root[data-theme='dark'] .vault-app .paper-control { background-color: rgba(38,33,27,.96) !important; }
+:root[data-theme='dark'] .glass-panel { background-color: var(--vault-menu-surface) !important; color: var(--vault-menu-ink) !important; border-color: var(--vault-line) !important; }
 :root[data-theme='dark'] .vault-app .paper-surface { background-color: rgba(38,33,27,.96) !important; }
 :root[data-theme='dark'] .vault-app [class*="bg-[#"] { color: var(--vault-ink); }
 :root[data-theme='dark'] .vault-app [class*="text-[#"] { color: var(--vault-muted); }
 :root[data-theme='dark'] .vault-app .paper-card [style*="background-color"] { color: var(--vault-ink); }
 @supports not ((backdrop-filter: blur(1px))) {
-  .vault-app .glass-panel { background-color: #FAF6ED !important; }
+  .glass-panel { background-color: #FAF6ED !important; }
+  :root[data-theme='dark'] .glass-panel { background-color: #26211B !important; }
   .vault-app .paper-surface, .vault-app .paper-control { background-color: #FBF6EB !important; }
   .vault-app .paper-card { background-color: #FBF6EB; }
   :root[data-theme='dark'] .vault-app .glass-panel,
@@ -422,7 +423,7 @@ body {
 .vault-app .vault-popover-panel {
   z-index: 60;
 }
-.vault-app .glass-panel [role="menuitem"] {
+.glass-panel [role="menuitem"] {
   min-height: 2.5rem;
   border-radius: .55rem;
   white-space: normal;
