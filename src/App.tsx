@@ -587,7 +587,7 @@ function VaultAppContent() {
         onClose={() => { setCollectionModalOpen(false); setEditingCollection(null); }}
         onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }}
         onUpdate={async (id, patch) => { await updateCollection(id, patch); }} />
-      <BackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
+      <BackupModal key={backupModalOpen ? 'open' : 'closed'} open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
       <CommandPalette
         key={`${commandPaletteOpen ? 'open' : 'closed'}-${filter.query ?? ''}`}
         open={commandPaletteOpen}
