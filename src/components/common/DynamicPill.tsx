@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 interface DynamicPillProps {
@@ -6,37 +5,11 @@ interface DynamicPillProps {
   actionLabel?: string;
   onAction?: () => void | Promise<void>;
   onDismiss?: () => void;
+  isExiting?: boolean;
 }
 
-const EXIT_DURATION_MS = 160;
-
-export function DynamicPill({ message, actionLabel, onAction, onDismiss }: DynamicPillProps) {
-  const [displayedMessage, setDisplayedMessage] = useState(message);
-  const [isExiting, setIsExiting] = useState(false);
-
-  useEffect(() => {
-    if (message) {
-      setDisplayedMessage(message);
-      setIsExiting(false);
-      return;
-    }
-    if (!displayedMessage) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDisplayedMessage('');
-      setIsExiting(false);
-      return;
-    }
-
-    setIsExiting(true);
-    const timeoutId = window.setTimeout(() => {
-      setDisplayedMessage('');
-      setIsExiting(false);
-    }, EXIT_DURATION_MS);
-    return () => window.clearTimeout(timeoutId);
-  }, [message, displayedMessage]);
-
-  if (!displayedMessage) return null;
+export function DynamicPill({ message, actionLabel, onAction, onDismiss, isExiting = false }: DynamicPillProps) {
+  if (!message) return null;
 
   return (
     <div
@@ -44,7 +17,7 @@ export function DynamicPill({ message, actionLabel, onAction, onDismiss }: Dynam
       aria-live="polite"
       className={`glass-panel vault-dynamic-pill fixed left-1/2 top-3 z-[60] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2 text-xs shadow-lg safe-pt ${isExiting ? 'vault-pill-exit' : 'vault-pill-enter'}`}
     >
-      <span className="max-w-[65vw] truncate">{displayedMessage}</span>
+      <span className="max-w-[65vw] truncate">{message}</span>
       {!isExiting && actionLabel && onAction && (
         <button type="button" onClick={() => void onAction()} className="shrink-0 font-semibold underline underline-offset-2">
           {actionLabel}
