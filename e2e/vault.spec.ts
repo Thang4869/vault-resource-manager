@@ -137,3 +137,51 @@ test('mobile users can create and edit a local note with touch controls', async 
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.getByText('Mobile touch workflow updated', { exact: true })).toBeVisible();
 });
+
+test('all remaining resource types can be created and persisted locally', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop resource-type acceptance workflow');
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Link', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Link Resource');
+  await page.getByPlaceholder('https://example.com').fill('https://example.com/docs');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Link Resource', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Màu', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Color Resource');
+  await page.getByPlaceholder('#6366F1 hoặc rgb(99, 102, 241)').fill('#1A2B3C');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Color Resource', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Code Resource');
+  await page.getByPlaceholder('Dán đoạn mã tại đây...').fill('export const answer = 42;');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Code Resource', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Ảnh', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Image Resource');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'tiny.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47])
+  });
+  await expect(page.getByAltText('Xem trước ảnh')).toBeVisible();
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Image Resource', exact: true })).toBeVisible();
+
+  await page.reload();
+  for (const title of [
+    'E2E Link Resource',
+    'E2E Color Resource',
+    'E2E Code Resource',
+    'E2E Image Resource'
+  ]) {
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
+});
