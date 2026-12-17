@@ -431,3 +431,138 @@ body {
 .glass-panel [role="menuitem"]:focus-visible {
   background-color: rgba(126, 103, 72, .12);
 }
+
+
+/* Progressive disclosure: keep the primary workspace toolbar quiet. */
+.vault-options > summary::-webkit-details-marker { display: none; }
+.vault-options > summary::marker { content: ''; }
+.vault-options[open] > summary {
+  border-color: var(--vault-accent);
+  background: var(--vault-menu-surface);
+}
+.vault-options-menu {
+  color: var(--vault-ink);
+  transform-origin: top right;
+  animation: vault-options-enter 150ms var(--motion-ease) both;
+}
+.vault-options-menu button { min-width: 0; }
+.vault-options-menu button:focus-visible,
+.vault-options-menu select:focus-visible { outline-offset: 1px; }
+@keyframes vault-options-enter {
+  from { opacity: 0; transform: translateY(-4px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Resource-type layouts adapt content instead of shrinking one generic card. */
+.vault-app[data-grid-density='spacious'] .vault-resource-item { min-height: 15rem; padding: 1rem; }
+.vault-app[data-grid-density='spacious'] .vault-card-body--image img { height: 12rem; object-fit: contain; }
+.vault-app[data-grid-density='spacious'] .vault-card-body--color > div > button:first-child { height: 6rem; }
+.vault-app[data-grid-density='balanced'] .vault-resource-item { min-height: 11rem; padding: .75rem; }
+.vault-app[data-grid-density='balanced'] .vault-card-body--image img { height: 8rem; object-fit: cover; }
+.vault-app[data-grid-density='balanced'] .vault-card-body--color > div > button:first-child { height: 4.5rem; }
+.vault-app[data-grid-density='balanced'] .vault-card-body--text p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.vault-app[data-grid-density='balanced'] .vault-card-body--code pre { max-height: 4.5rem; overflow: hidden; }
+.vault-app[data-grid-density='balanced'] .vault-card-body--color .grid > button:last-child { display: none; }
+
+.vault-app[data-grid-density='micro'] .vault-resource-item {
+  min-height: 7.5rem;
+  padding: .55rem;
+  border-radius: .85rem;
+}
+.vault-app[data-grid-density='micro'] .vault-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: .78rem;
+  line-height: 1.25;
+}
+.vault-app[data-grid-density='micro'] .vault-card-description,
+.vault-app[data-grid-density='micro'] .vault-card-tags { display: none; }
+.vault-app[data-grid-density='micro'] .vault-card-body { margin-top: .35rem; font-size: .7rem; }
+.vault-app[data-grid-density='micro'] .vault-card-body--image img { height: 6rem; object-fit: cover; }
+.vault-app[data-grid-density='micro'] .vault-card-body--color > div > button:first-child { height: 3.5rem; }
+.vault-app[data-grid-density='micro'] .vault-card-body--color .grid { display: none; }
+.vault-app[data-grid-density='micro'] .vault-card-body--text { margin-top: .3rem; }
+.vault-app[data-grid-density='micro'] .vault-card-body--text p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: .68rem;
+  line-height: 1.4;
+}
+.vault-app[data-grid-density='micro'] .vault-card-body--text button,
+.vault-app[data-grid-density='micro'] .vault-card-body--code button { display: none; }
+.vault-app[data-grid-density='micro'] .vault-card-body--code pre {
+  display: -webkit-box;
+  max-height: 2.8rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: .62rem;
+  line-height: 1.35;
+}
+.vault-app[data-grid-density='micro'] .vault-card-body--link { margin-top: .35rem; padding: .4rem; }
+.vault-app[data-grid-density='micro'] .vault-card-body--link p:last-child { display: none; }
+.vault-app[data-grid-density='micro'] .vault-card-body--link button { padding: .3rem; }
+.vault-app[data-grid-density='micro'] .vault-card-actions { display: none; }
+
+/* Ultra density (9–10 columns/rows) is an index-first view, not a miniature document. */
+.vault-app[data-grid-density='ultra'] .vault-resource-item {
+  min-height: 5.25rem;
+  padding: .35rem;
+  border-radius: .7rem;
+  box-shadow: 0 2px 8px var(--vault-shadow);
+}
+.vault-app[data-grid-density='ultra'] .vault-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  margin-top: .25rem;
+  font-size: .66rem;
+  line-height: 1.2;
+}
+.vault-app[data-grid-density='ultra'] .vault-card-description,
+.vault-app[data-grid-density='ultra'] .vault-card-tags,
+.vault-app[data-grid-density='ultra'] .vault-card-actions,
+.vault-app[data-grid-density='ultra'] .vault-resource-item > .relative > .flex.items-start > div > span:nth-of-type(2) { display: none; }
+.vault-app[data-grid-density='ultra'] .vault-card-body { margin-top: .2rem; font-size: .62rem; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--image { margin-top: .25rem; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--image img { height: 3.4rem; object-fit: cover; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--color > div > button:first-child { height: 2.8rem; border-radius: .5rem; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--color > div > button:first-child span:first-child { font-size: .65rem; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--color .grid,
+.vault-app[data-grid-density='ultra'] .vault-card-body--text button,
+.vault-app[data-grid-density='ultra'] .vault-card-body--code button { display: none; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--text p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: .6rem;
+  line-height: 1.25;
+}
+.vault-app[data-grid-density='ultra'] .vault-card-body--code pre {
+  max-height: 1.7rem;
+  overflow: hidden;
+  font-size: .56rem;
+  line-height: 1.2;
+}
+.vault-app[data-grid-density='ultra'] .vault-card-body--link { margin-top: .2rem; padding: .25rem; border: 0; background: transparent; }
+.vault-app[data-grid-density='ultra'] .vault-card-body--link p:last-child,
+.vault-app[data-grid-density='ultra'] .vault-card-body--link button { display: none; }
+
+/* Keep motion restrained and avoid decorative rotation while browsing dense collections. */
+@media (hover: hover) and (pointer: fine) {
+  .vault-app .paper-card:hover { transform: translateY(-2px); }
+}
+@media (max-width: 639px) {
+  .vault-options-menu { right: 0; max-height: min(72dvh, 34rem); overflow-y: auto; }
+  .vault-app main > header > div { align-items: stretch; }
+  .vault-app main > header > div > div:last-child { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-options-menu { animation: none; }
+}
