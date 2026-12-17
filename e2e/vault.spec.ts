@@ -283,6 +283,11 @@ test('quick capture saves a note without opening the full editor', async ({ page
   await quickCapture.press('Enter');
   await expect(page.getByRole('heading', { name: 'E2E quick capture note', exact: true })).toBeVisible();
   await expect(page.locator('.vault-quick-capture')).not.toHaveAttribute('open', '');
+
+  const toast = page.locator('.vault-dynamic-pill');
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'Đóng thông báo' }).click();
+  await expect(toast).toHaveCount(0);
 });
 
 test('resource action menu supports keyboard navigation and escape', async ({ page }) => {
@@ -366,4 +371,16 @@ test('resource modal traps keyboard focus and restores the opener', async ({ pag
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(addButton).toBeFocused();
+});
+
+
+test('grid popover closes with Escape and restores trigger focus', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await trigger.click();
+  const popover = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+  await expect(popover).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 });
