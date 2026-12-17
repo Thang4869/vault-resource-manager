@@ -51,10 +51,11 @@ export function ModalShell({
     const syncVisualViewport = () => {
       if (!overlay) return;
 
-      // The visual viewport can temporarily report stale dimensions during
-      // desktop/mobile emulation resizes. Never let the overlay exceed layout viewport.
+      // Use the document's current layout viewport as the hard limit. During
+      // mobile keyboard/viewport transitions, visualViewport and innerHeight can
+      // temporarily retain the previous size after the CSS viewport has resized.
       const offsetTop = Math.max(0, visualViewport?.offsetTop ?? 0);
-      const layoutHeight = Math.max(0, window.innerHeight - offsetTop);
+      const layoutHeight = Math.max(0, document.documentElement.clientHeight - offsetTop);
       const visualHeight = Math.max(0, visualViewport?.height ?? layoutHeight);
       const availableHeight = Math.min(visualHeight, layoutHeight);
 
