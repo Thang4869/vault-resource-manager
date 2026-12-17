@@ -783,3 +783,23 @@ body {
   .vault-pill-exit,
   .vault-popover-panel--exiting { animation: none; }
 }
+
+
+/* Dialogs close with the same restrained motion used by their entrance. */
+.vault-modal-overlay--exiting {
+  animation: vault-modal-overlay-exit 160ms var(--motion-ease) both;
+  pointer-events: none;
+}
+.vault-modal-panel--exiting {
+  animation: vault-modal-exit 160ms var(--motion-ease) both;
+}
+@keyframes vault-modal-overlay-exit {
+  to { opacity: 0; }
+}
+@keyframes vault-modal-exit {
+  to { opacity: 0; transform: translateY(12px) scale(.99); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-modal-overlay--exiting,
+  .vault-modal-panel--exiting { animation: none; }
+}
