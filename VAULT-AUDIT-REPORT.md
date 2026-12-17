@@ -787,3 +787,39 @@ VAULT should become a compact, immediate, local-first personal workspace for Win
 ## Audit status
 
 The audit is complete. No implementation changes were performed.
+
+## Post-PR #16 implementation status
+
+### Issue #7 — UX interaction
+
+- Duplicate resource operations are implemented at service and UI level.
+- Bulk favorite and bulk tag operations are implemented.
+- Bulk move and bulk delete are implemented.
+- Context menus are available on resource cards.
+- Collection editing and safe collection deletion are implemented.
+- Uncategorized navigation and collapsible desktop sidebar are implemented.
+- Gallery view is implemented as a distinct image-forward layout.
+- Keyboard command palette supports search and collection navigation.
+
+### Issue #8 — Motion
+
+- Shared fast/base duration tokens and easing are used by the CSS motion layer.
+- Modal and toast entry motion are implemented.
+- Reduced-motion overrides are present.
+- Context-menu, card and button motion remain transform/opacity-oriented.
+
+### Issue #9 — Mobile
+
+- Mobile Chromium Playwright verification covers 390 px viewport overflow.
+- Safe-area, touch target and modal styles are present.
+- Offline create/reload is covered by desktop Chromium E2E.
+- iPhone Safari real-device verification remains an external manual test.
+
+### Issue #10 — Quality
+
+- Seed idempotency and Strict Mode concurrency tests pass.
+- Backup merge/replace and rollback tests pass.
+- Delete/undo and duplicate/bulk lifecycle tests pass in Playwright.
+- A 10,000-resource search/sort benchmark is included in the unit suite.
+- Production build, lint, typecheck and Playwright gates are present.
+- Windows Tauri packaging is included in CI and has passed locally.

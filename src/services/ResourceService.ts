@@ -85,6 +85,46 @@ export class ResourceService {
     return this.resourceRepo.save({ ...existing, isPinned: !existing.isPinned, updatedAt: Date.now() });
   }
 
+  public async duplicate(id: string): Promise<VaultResource> {
+    const existing = await this.resourceRepo.findById(id);
+    if (!existing) throw new NotFoundError('Tài nguyên', id);
+    const now = Date.now();
+    const duplicate: VaultResource = {
+      ...existing,
+      id: ResourceFactory.generateId(),
+      title: `${existing.title} — Copy`,
+      isFavorite: false,
+      isPinned: false,
+      createdAt: now,
+      updatedAt: now
+    };
+    await this.resourceRepo.save(duplicate);
+    await this.syncTags(duplicate.tags);
+    return duplicate;
+  }
+
+  public async setFavoriteMany(ids: string[], isFavorite: boolean): Promise<VaultResource[]> {
+    const uniqueIds = [...new Set(ids)];
+    const existing = await Promise.all(uniqueIds.map((id) => this.resourceRepo.findById(id)));
+    const found = existing.filter((item): item is VaultResource => item !== undefined);
+    const now = Date.now();
+    const updated = found.map((item) => ({ ...item, isFavorite, updatedAt: now }));
+    await this.resourceRepo.saveMany(updated);
+    return updated;
+  }
+
+  public async setTagsMany(ids: string[], tags: string[]): Promise<VaultResource[]> {
+    const uniqueIds = [...new Set(ids)];
+    const cleanTags = ResourceValidator.sanitizeTags(tags);
+    const existing = await Promise.all(uniqueIds.map((id) => this.resourceRepo.findById(id)));
+    const found = existing.filter((item): item is VaultResource => item !== undefined);
+    const now = Date.now();
+    const updated = found.map((item) => ({ ...item, tags: cleanTags, updatedAt: now }));
+    await this.resourceRepo.saveMany(updated);
+    await this.syncTags(cleanTags);
+    return updated;
+  }
+
   public async remove(id: string): Promise<void> {
     const existing = await this.resourceRepo.findById(id);
     if (!existing) throw new NotFoundError('Tài nguyên', id);

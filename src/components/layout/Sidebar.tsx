@@ -1,4 +1,5 @@
-import { Bookmark, Code2, Database, FileText, FolderPlus, Heart, Image as ImageIcon, Layers, Link2, Palette, Pin, Trash2 } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, Code2, Database, FileText, FolderPlus, Heart, Image as ImageIcon, Layers, Link2, Palette, Pencil, Pin, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { Collection, ResourceFilter, ResourceType, VaultResource } from '../../domain/types';
 
 interface SidebarProps {
@@ -8,6 +9,7 @@ interface SidebarProps {
   isOnline: boolean;
   onFilterChange: (next: Partial<ResourceFilter>) => void;
   onOpenNewCollection: () => void;
+  onEditCollection: (collection: Collection) => void;
   onDeleteCollection: (id: string) => void;
   onOpenBackup: () => void;
 }
@@ -21,21 +23,27 @@ const TYPE_ITEMS: { id: ResourceType | 'all'; label: string; icon: typeof Layers
   { id: 'code', label: 'Đoạn mã', icon: Code2 }
 ];
 
-export function Sidebar({ resources, collections, filter, isOnline, onFilterChange, onOpenNewCollection, onDeleteCollection, onOpenBackup }: SidebarProps) {
+export function Sidebar({ resources, collections, filter, isOnline, onFilterChange, onOpenNewCollection, onEditCollection, onDeleteCollection, onOpenBackup }: SidebarProps) {
+  const [collapsed, setCollapsed] = useState(false);
   const countByType = (type: ResourceType | 'all') => type === 'all' ? resources.length : resources.filter((resource) => resource.type === type).length;
   const isAllActive = (filter.type ?? 'all') === 'all' && !filter.favoritesOnly && !filter.pinnedOnly;
 
   return (
-    <aside className="hidden md:flex md:w-64 md:flex-col border-r border-[#e7e0d4] bg-[#fbf8f1]/90 h-screen sticky top-0 select-none">
-      <div className="px-6 pt-7 pb-6 border-b border-[#e7e0d4]">
+    <aside className={`hidden md:flex md:flex-col border-r border-[#e7e0d4] bg-[#fbf8f1]/90 h-screen sticky top-0 select-none transition-[width] duration-200 ${collapsed ? 'md:w-16' : 'md:w-64'}`}>
+      <div className={`pt-7 pb-6 border-b border-[#e7e0d4] ${collapsed ? 'px-3' : 'px-6'}`}>
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-2xl bg-[#e9dfcc] flex items-center justify-center text-[#5f503e] font-serif text-xl shadow-sm">v.</div>
-          <div><h1 className="text-lg font-semibold tracking-tight text-[#38362f]">VAULT</h1><p className="text-[11px] text-[#948b7d]">your little idea desk</p></div>
+          {!collapsed && <div><h1 className="text-lg font-semibold tracking-tight text-[#38362f]">VAULT</h1><p className="text-[11px] text-[#948b7d]">your little idea desk</p></div>}
         </div>
-        <div className="mt-5 inline-flex items-center gap-2 text-xs text-[#8c8478]">
+        {!collapsed && <div className="mt-5 inline-flex items-center gap-2 text-xs text-[#8c8478]">
           <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#86a88f]' : 'bg-[#d5a35f]'}`} />
           {isOnline ? 'Lưu trữ trên thiết bị' : 'Đang ngoại tuyến'}
-        </div>
+        </div>}
+        <button type="button" onClick={() => setCollapsed((current) => !current)}
+          className="paper-button mt-3 hidden rounded-lg border border-[#e4dccf] bg-[#fffdf8] p-1.5 text-[#8b806f] md:block"
+          aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}>
+          {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-7">
@@ -75,6 +83,11 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
             className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] ${(filter.collectionId ?? 'all') === 'all' ? 'bg-[#eee7da] text-[#554936] font-semibold' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
             <Bookmark className="h-4 w-4" /> Tất cả bộ sưu tập
           </button>
+          <button type="button" onClick={() => onFilterChange({ collectionId: 'uncategorized' })}
+            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] ${filter.collectionId === 'uncategorized' ? 'bg-[#eee7da] text-[#554936] font-semibold' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
+            <FileText className="h-4 w-4" /> Chưa phân loại
+            <span className="ml-auto text-[11px] tabular-nums text-[#aaa092]">{resources.filter((resource) => resource.collectionId === null).length}</span>
+          </button>
           {collections.map((collection) => {
             const count = resources.filter((resource) => resource.collectionId === collection.id).length;
             const active = filter.collectionId === collection.id;
@@ -84,6 +97,7 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
                 <span className="truncate">{collection.name}</span>
               </button>
               <span className="text-[11px] tabular-nums text-[#aaa092]">{count}</span>
+              <button type="button" onClick={() => onEditCollection(collection)} className="rounded-md p-1 text-[#b0a798] opacity-0 transition hover:text-[#75634b] group-hover:opacity-100 focus:opacity-100" title="Sửa bộ sưu tập" aria-label={`Sửa bộ sưu tập ${collection.name}`}><Pencil className="h-3.5 w-3.5" /></button>
               <button type="button" onClick={() => onDeleteCollection(collection.id)} className="rounded-md p-1 text-[#b0a798] opacity-0 transition hover:text-[#b66a6a] group-hover:opacity-100 focus:opacity-100" title="Xóa bộ sưu tập" aria-label={`Xóa bộ sưu tập ${collection.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
             </div>;
           })}

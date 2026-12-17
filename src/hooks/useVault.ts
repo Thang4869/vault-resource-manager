@@ -131,12 +131,31 @@ export function useVault() {
   const togglePin = useCallback(async (id: string) => {
     await vaultServices.resourceService.togglePin(id);
   }, []);
+  const duplicateResource = useCallback(async (id: string) => {
+    const duplicated = await vaultServices.resourceService.duplicate(id);
+    pushToast('success', `Đã nhân đôi "${duplicated.title}".`);
+    return duplicated;
+  }, [pushToast]);
+  const setFavoriteMany = useCallback(async (ids: string[], isFavorite: boolean) => {
+    await vaultServices.resourceService.setFavoriteMany(ids, isFavorite);
+  }, []);
+  const setTagsMany = useCallback(async (ids: string[], tags: string[]) => {
+    await vaultServices.resourceService.setTagsMany(ids, tags);
+  }, []);
 
   const createCollection = useCallback(
     async (name: string, icon: string, color: string, description?: string) => {
       const col = await vaultServices.collectionService.create(name, icon, color, description);
       pushToast('success', `Đã tạo collection "${col.name}".`);
       return col;
+    },
+    [pushToast]
+  );
+  const updateCollection = useCallback(
+    async (id: string, patch: Parameters<typeof vaultServices.collectionService.update>[1]) => {
+      const updated = await vaultServices.collectionService.update(id, patch);
+      pushToast('success', `Đã cập nhật collection "${updated.name}".`);
+      return updated;
     },
     [pushToast]
   );
@@ -191,7 +210,11 @@ export function useVault() {
     deleteResource,
     toggleFavorite,
     togglePin,
+    duplicateResource,
+    setFavoriteMany,
+    setTagsMany,
     createCollection,
+    updateCollection,
     deleteCollection,
     restoreBackup
   };

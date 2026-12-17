@@ -90,4 +90,58 @@ describe('ResourceService', () => {
     const updated = await services.resourceService.update(item.id, { title: 'Updated legacy note' });
     expect(updated.paperTone).toBe('paper');
   });
+
+  it('duplicates a resource and applies bulk favorite/tag operations', async () => {
+    const first = await services.resourceService.create({
+      type: 'text',
+      title: 'Reusable note',
+      content: 'Bulk operation note',
+      tags: ['one']
+    });
+    const second = await services.resourceService.create({
+      type: 'color',
+      title: 'Brand color',
+      colorInput: '#3B82F6',
+      tags: ['brand']
+    });
+
+    const duplicated = await services.resourceService.duplicate(first.id);
+    expect(duplicated.id).not.toBe(first.id);
+    expect(duplicated.title).toBe('Reusable note — Copy');
+    expect(duplicated.isFavorite).toBe(false);
+
+    await services.resourceService.setFavoriteMany([first.id, second.id], true);
+    await services.resourceService.setTagsMany([first.id, second.id], ['bulk', 'important']);
+
+    const updated = await services.resourceRepo.findAll();
+    const selected = updated.filter((item) => item.id === first.id || item.id === second.id);
+    expect(selected).toHaveLength(2);
+    expect(selected.every((item) => item.isFavorite)).toBe(true);
+    expect(selected.every((item) => item.tags.includes('bulk'))).toBe(true);
+  });
+
+  it('filters and sorts a 10,000-resource dataset within the initial search target', () => {
+    const items = Array.from({ length: 10_000 }, (_, index) => ({
+      id: `resource-${index}`,
+      type: 'text' as const,
+      title: `Resource ${index}`,
+      content: index % 2 === 0 ? 'Needle in an offline vault' : 'Other content',
+      collectionId: null,
+      tags: index % 10 === 0 ? ['benchmark'] : ['standard'],
+      isFavorite: index % 5 === 0,
+      isPinned: index % 20 === 0,
+      createdAt: index,
+      updatedAt: 10_000 - index
+    }));
+
+    const started = performance.now();
+    const results = services.resourceService.filterAndSort(items, {
+      query: 'needle',
+      sortBy: 'pinned_newest'
+    });
+    const elapsed = performance.now() - started;
+
+    expect(results.length).toBeGreaterThan(0);
+    expect(elapsed).toBeLessThan(300);
+  });
 });

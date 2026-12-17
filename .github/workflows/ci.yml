@@ -33,6 +33,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
       - name: Unit tests
         run: npm run test
 
@@ -44,3 +47,22 @@ jobs:
 
       - name: E2E browser tests
         run: npm run test:e2e
+
+  windows-desktop:
+    name: Windows Tauri build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build unsigned Windows desktop bundles
+        run: npm run desktop:build

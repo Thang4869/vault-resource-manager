@@ -31,6 +31,53 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Resource Updated');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toBeVisible();
+
+  const updatedArticle = page.getByRole('heading', { name: 'E2E Resource Updated', exact: true }).locator('xpath=ancestor::article');
+  await updatedArticle.getByRole('button', { name: 'Xóa' }).click();
+  await expect(page.getByText('E2E Resource Updated', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hoàn tác' }).click();
+  await expect(page.getByText('E2E Resource Updated', { exact: true })).toBeVisible();
+});
+
+test('duplicates resources and supports bulk selection', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop bulk workflow');
+  await page.goto('/');
+
+  const firstArticle = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true }).locator('xpath=ancestor::article').first();
+  await firstArticle.getByRole('button', { name: 'Nhân đôi' }).click();
+  await expect(page.getByText('Dexie.js Transaction Pattern — Copy', { exact: true })).toBeVisible();
+
+  const checkboxes = page.getByRole('checkbox');
+  await checkboxes.nth(0).check();
+  await checkboxes.nth(1).check();
+  await expect(page.getByText(/Đã chọn 2/)).toBeVisible();
+  await page.getByRole('button', { name: 'Yêu thích đã chọn' }).click();
+
+  await page.getByRole('button', { name: 'Gallery' }).click();
+  await expect(page.getByRole('button', { name: 'Gallery' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('offline create and reload remains usable', async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'Desktop offline workflow');
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Offline E2E');
+  await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Created without a network');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByText('Offline E2E', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Offline E2E', { exact: true })).toBeVisible();
 });
 
 test('mobile viewport has no horizontal overflow', async ({ page, isMobile }) => {
