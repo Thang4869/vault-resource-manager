@@ -25,6 +25,7 @@ function VaultAppContent() {
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode } = useWorkspacePreferences();
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
+  const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
   const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
@@ -60,7 +61,8 @@ function VaultAppContent() {
   };
   const moveCanvasItem = (resourceId: string, x: number, y: number) => {
     setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
-    void setCanvasPosition(resourceId, { x: Math.max(0, x), y: Math.max(0, y) });
+    const maxX = boardRef.current ? Math.max(0, boardRef.current.clientWidth - 300) : x;
+    void setCanvasPosition(resourceId, { x: Math.max(0, Math.min(x, maxX)), y: Math.max(0, y) });
   };
   const undoLayout = () => {
     if (!previousLayout) return;
@@ -172,7 +174,24 @@ function VaultAppContent() {
                     tabIndex={preferences.arrangeMode ? 0 : -1}
                     aria-label={preferences.arrangeMode ? resource.title + ', dùng Alt và phím mũi tên để di chuyển' : resource.title}
                     className="absolute w-[280px] cursor-grab active:cursor-grabbing"
-                    style={{ left: position.x, top: position.y }}>
+                    style={{ left: canvasPointerDrag?.resourceId === resource.id ? canvasPointerDrag.x : position.x, top: canvasPointerDrag?.resourceId === resource.id ? canvasPointerDrag.y : position.y }}>
+                    {preferences.arrangeMode && <button type="button" aria-label={`Di chuyển ${resource.title}`}
+                      className="vault-canvas-drag-handle mb-1 rounded-md border border-[#d8cdbb] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]"
+                      onPointerDown={(event) => {
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        setCanvasPointerDrag({ resourceId: resource.id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: position.x, originY: position.y, x: position.x, y: position.y });
+                      }}
+                      onPointerMove={(event) => setCanvasPointerDrag((current) => current && current.resourceId === resource.id && current.pointerId === event.pointerId
+                        ? { ...current, x: current.originX + event.clientX - current.startX, y: current.originY + event.clientY - current.startY }
+                        : current)}
+                      onPointerUp={(event) => {
+                        setCanvasPointerDrag((current) => {
+                          if (!current || current.resourceId !== resource.id || current.pointerId !== event.pointerId) return current;
+                          moveCanvasItem(resource.id, current.x, current.y);
+                          return null;
+                        });
+                      }}
+                      onPointerCancel={() => setCanvasPointerDrag(null)}>Kéo để di chuyển</button>}
                     <ResourceCard resource={resource} collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
                       onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
                       onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
@@ -221,6 +240,18 @@ function VaultAppContent() {
                 }}
                 tabIndex={preferences.arrangeMode ? 0 : -1}
                 aria-label={preferences.arrangeMode ? resource.title + ', dùng Alt và phím mũi tên để sắp xếp' : undefined}>
+                {preferences.arrangeMode && <div className="mb-1 flex items-center gap-1">
+                  <button type="button" onClick={() => {
+                    const index = orderedResources.findIndex((item) => item.id === resource.id);
+                    const target = orderedResources[index - 1];
+                    if (target) moveResource(resource.id, target.id);
+                  }} className="rounded-md border border-[#e4dccf] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]" aria-label={`Di chuyển ${resource.title} lên`}>↑</button>
+                  <button type="button" onClick={() => {
+                    const index = orderedResources.findIndex((item) => item.id === resource.id);
+                    const target = orderedResources[index + 1];
+                    if (target) moveResource(resource.id, target.id);
+                  }} className="rounded-md border border-[#e4dccf] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]" aria-label={`Di chuyển ${resource.title} xuống`}>↓</button>
+                </div>}
                 <ResourceCard key={resource.id} resource={resource}
                 collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
                 onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
