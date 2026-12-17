@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 
 interface ModalShellProps {
   open: boolean;
+  closing?: boolean;
   onClose: () => void;
   children: React.ReactNode;
   panelClassName: string;
@@ -12,6 +13,7 @@ interface ModalShellProps {
 
 export function ModalShell({
   open,
+  closing = false,
   onClose,
   children,
   panelClassName,
@@ -144,9 +146,9 @@ export function ModalShell({
   return (
     <div
       ref={overlayRef}
-      className="vault-modal-overlay fixed inset-0 z-50 flex items-end justify-center bg-[#302b24]/35 p-0 backdrop-blur-[3px] md:items-center md:p-4"
+      className={`vault-modal-overlay fixed inset-0 z-50 flex items-end justify-center bg-[#302b24]/35 p-0 backdrop-blur-[3px] md:items-center md:p-4 ${closing ? "vault-modal-overlay--exiting" : ""}`}
       onMouseDown={(event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) onClose();
+        if (!closing && closeOnBackdrop && event.target === event.currentTarget) onClose();
       }}
     >
       <div
@@ -156,7 +158,7 @@ export function ModalShell({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className={`vault-modal-panel ${panelClassName}`}
+        className={`vault-modal-panel ${closing ? "vault-modal-panel--exiting" : ""} ${panelClassName}`}
       >
         {children}
       </div>
