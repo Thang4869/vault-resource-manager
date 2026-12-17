@@ -83,7 +83,7 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
       closing={isClosing}
       closeOnBackdrop={!busy}
       titleId="backup-modal-title"
-      panelClassName="max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
+      panelClassName="vault-modal-panel--sheet max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
     >
       <section>
         <header className="flex items-center justify-between border-b border-[#eee8dd] pb-4">

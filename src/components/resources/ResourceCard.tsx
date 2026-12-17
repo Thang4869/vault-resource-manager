@@ -17,11 +17,11 @@ interface ResourceCardProps {
 }
 
 const TYPE_META = {
-  link: { label: 'Liên kết', icon: Link2, color: '#6E5B45' },
-  image: { label: 'Hình ảnh', icon: ImageIcon, color: '#6E5B45' },
-  color: { label: 'Màu sắc', icon: Palette, color: '#6E5B45' },
-  text: { label: 'Ghi chú', icon: FileText, color: '#6E5B45' },
-  code: { label: 'Đoạn mã', icon: Code2, color: '#6E5B45' }
+  link: { label: 'Liên kết', icon: Link2, color: 'var(--vault-card-link)' },
+  image: { label: 'Hình ảnh', icon: ImageIcon, color: 'var(--vault-card-image)' },
+  color: { label: 'Màu sắc', icon: Palette, color: 'var(--vault-card-color)' },
+  text: { label: 'Ghi chú', icon: FileText, color: 'var(--vault-card-text)' },
+  code: { label: 'Đoạn mã', icon: Code2, color: 'var(--vault-card-code)' }
 };
 export function ResourceCard({
   resource,
@@ -265,15 +265,15 @@ export function ResourceCard({
       <div ref={contextMenuRef} className={`glass-panel fixed z-[100] w-40 rounded-xl p-1.5 shadow-xl ${contextMenuClosing ? "vault-resource-menu--exiting" : ""}`}
         style={{ left: contextMenuPosition.x, top: contextMenuPosition.y }}
         role="menu" aria-label={`Thao tác cho ${resource.title}`}>
-        {onDuplicate && <button type="button" role="menuitem" onClick={() => { onDuplicate(resource.id); setContextMenuOpen(false); }}
+        {onDuplicate && <button type="button" role="menuitem" onClick={() => { onDuplicate(resource.id); closeContextMenu(); }}
           className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><CopyPlus className="h-3.5 w-3.5" />Nhân đôi</button>}
-        <button type="button" role="menuitem" onClick={() => { void toggleFavorite(); setContextMenuOpen(false); }}
+        <button type="button" role="menuitem" onClick={() => { void toggleFavorite(); closeContextMenu(); }}
           className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Heart className="h-3.5 w-3.5" />{isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}</button>
-        <button type="button" role="menuitem" onClick={() => { void togglePin(); setContextMenuOpen(false); }}
+        <button type="button" role="menuitem" onClick={() => { void togglePin(); closeContextMenu(); }}
           className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Pin className="h-3.5 w-3.5" />{isPinned ? 'Bỏ ghim' : 'Ghim'}</button>
-        <button type="button" role="menuitem" onClick={() => { onEdit(resource); setContextMenuOpen(false); }}
+        <button type="button" role="menuitem" onClick={() => { onEdit(resource); closeContextMenu(); }}
           className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Pencil className="h-3.5 w-3.5" />Chỉnh sửa</button>
-        <button type="button" role="menuitem" onClick={() => { void deleteOptimistically(); setContextMenuOpen(false); }}
+        <button type="button" role="menuitem" onClick={() => { void deleteOptimistically(); closeContextMenu(); }}
           className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Trash2 className="h-3.5 w-3.5" />Xóa</button>
       </div>,
       document.body

@@ -717,8 +717,10 @@ body {
 .vault-modal-overlay {
   inset: auto 0 auto;
   top: var(--vault-visual-offset-top, 0px);
-  height: var(--vault-visual-height, 100dvh);
+  height: min(var(--vault-visual-height, 100dvh), 100dvh);
+  max-height: 100dvh;
   min-height: 0;
+  box-sizing: border-box;
   overscroll-behavior: contain;
 }
 .vault-modal-panel--sheet {
@@ -749,11 +751,21 @@ body {
   }
   .vault-modal-panel--sheet {
     width: 100%;
-    max-height: calc(
-      var(--vault-visual-height, 100dvh) -
-      env(safe-area-inset-top, 0px) -
-      env(safe-area-inset-bottom, 0px) -
-      .5rem
+    /* The JS visual-viewport value may lag during a keyboard/resize transition.
+       Keep the CSS dynamic viewport as an independent hard ceiling. */
+    max-height: min(
+      calc(
+        var(--vault-visual-height, 100dvh) -
+        env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px) -
+        .5rem
+      ),
+      calc(
+        100dvh -
+        env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px) -
+        .5rem
+      )
     ) !important;
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;
@@ -813,3 +825,189 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vault-resource-menu--exiting { animation: none; }
 }
+
+/* Final interaction system: shared motion, focus, touch and mobile navigation rules. */
+:root {
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 190ms;
+  --motion-slow: 280ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
+  --motion-ease-emphasized: cubic-bezier(.2, .85, .25, 1);
+  --motion-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --motion-distance-xs: 3px;
+  --motion-distance-sm: 6px;
+  --motion-distance-md: 10px;
+  --vault-focus-ring: 0 0 0 3px color-mix(in srgb, var(--vault-accent) 24%, transparent);
+  --vault-touch-target: 44px;
+}
+:root[data-theme='dark'] {
+  --vault-focus-ring: 0 0 0 3px color-mix(in srgb, var(--vault-accent) 38%, transparent);
+}
+
+/* Predictable feedback across controls without animating layout or geometry. */
+.vault-app .paper-button,
+.vault-app button,
+.vault-app a,
+.vault-app .paper-control {
+  -webkit-tap-highlight-color: transparent;
+}
+.vault-app .paper-button {
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    opacity var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+.vault-app .paper-button:active:not(:disabled) {
+  transform: scale(.975);
+}
+.vault-app :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--vault-accent);
+  outline-offset: 2px;
+  box-shadow: var(--vault-focus-ring);
+}
+.vault-app :where(input, select, textarea).paper-control {
+  min-height: var(--vault-touch-target);
+  transition:
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+.vault-app :where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+/* Resource cards keep a calm resting state and provide clear pointer feedback. */
+.vault-app .vault-resource-item {
+  transition:
+    transform var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    opacity var(--motion-fast) var(--motion-ease);
+}
+.vault-app .vault-resource-item:focus-within {
+  border-color: color-mix(in srgb, var(--vault-card-accent, var(--vault-accent)) 55%, var(--vault-line));
+}
+.vault-app .vault-resource-item [aria-haspopup='menu'] {
+  min-width: var(--vault-touch-target);
+  min-height: var(--vault-touch-target);
+}
+.vault-app .vault-resource-item [role='menuitem'] {
+  min-height: var(--vault-touch-target);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vault-app .vault-resource-item:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .vault-app .vault-resource-item:active {
+    border-color: color-mix(in srgb, var(--vault-card-accent, var(--vault-accent)) 45%, var(--vault-line));
+  }
+}
+
+/* Mobile navigation is a stable thumb zone with safe-area-aware spacing. */
+.vault-app nav[aria-label='Điều hướng chính'] {
+  padding-bottom: max(.25rem, env(safe-area-inset-bottom));
+  border-color: var(--vault-line) !important;
+  background: var(--vault-menu-surface) !important;
+  box-shadow: 0 -8px 24px var(--vault-shadow);
+}
+.vault-app nav[aria-label='Điều hướng chính'] > div > button {
+  min-width: 0;
+  min-height: 48px;
+  border-radius: .9rem;
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+.vault-app nav[aria-label='Điều hướng chính'] > div > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--vault-accent) 10%, transparent);
+}
+.vault-app nav[aria-label='Điều hướng chính'] > div > div > button {
+  min-width: 52px;
+  min-height: 52px;
+  border: 3px solid var(--vault-menu-surface);
+}
+.vault-app nav[aria-label='Điều hướng chính'] button:active:not(:disabled) {
+  transform: scale(.96);
+}
+
+/* Sheets and sticky actions remain legible in both themes and above the iOS home bar. */
+.vault-app .vault-modal-actions {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--vault-menu-surface) 82%, transparent), var(--vault-menu-surface) 30%);
+}
+.vault-app[data-theme='dark'] .vault-modal-actions {
+  background: linear-gradient(to bottom, rgba(38,33,27,.9), rgba(38,33,27,.99) 30%);
+}
+.vault-app .vault-modal-panel--sheet {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.vault-app .vault-toast,
+.vault-app .vault-dynamic-pill {
+  max-width: min(28rem, calc(100vw - 1.5rem));
+}
+@media (max-width: 639px) {
+  .vault-app nav[aria-label='Điều hướng chính'] > div {
+    padding-left: max(.5rem, env(safe-area-inset-left));
+    padding-right: max(.5rem, env(safe-area-inset-right));
+  }
+  .vault-app .vault-modal-actions {
+    gap: .625rem;
+  }
+  .vault-app .vault-modal-actions > button {
+    min-width: 6rem;
+    min-height: 48px;
+  }
+  .vault-app .vault-resource-item [aria-haspopup='menu'] {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+/* Reduced motion removes non-essential movement while preserving state feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .vault-app .paper-button,
+  .vault-app button,
+  .vault-app a,
+  .vault-app .paper-control,
+  .vault-app .vault-resource-item {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+  .vault-app .paper-button:active:not(:disabled),
+  .vault-app nav[aria-label='Điều hướng chính'] button:active:not(:disabled) {
+    transform: none;
+  }
+}
+/* VAULT — Paper Note & Liquid Glass visual system */
+:root{color-scheme:light;--spring:cubic-bezier(.32,.72,0,1);--spring-bounce:cubic-bezier(.22,1.32,.36,1);--vault-paper:#E6DAC3;--vault-wallpaper:radial-gradient(circle at 12% 18%,rgba(168,146,114,.42),transparent 38%),radial-gradient(circle at 86% 14%,rgba(139,126,108,.30),transparent 36%),radial-gradient(circle at 74% 82%,rgba(182,160,125,.45),transparent 40%),radial-gradient(circle at 26% 78%,rgba(154,145,126,.32),transparent 38%),linear-gradient(145deg,#EAE0CC,#DFD1B7 48%,#E7DAC2);--vault-glass:rgba(248,241,227,.46);--vault-glass-strong:rgba(250,244,231,.72);--vault-glass-border:rgba(92,74,52,.14);--vault-glass-rim:inset 0 1px 0 rgba(255,252,244,.88),inset 0 -1px 0 rgba(92,74,52,.08),inset 1px 0 0 rgba(255,250,240,.45);--vault-surface:rgba(251,246,235,.44);--vault-ink:#3A3025;--vault-muted:#8A7A66;--vault-line:rgba(92,74,52,.14);--vault-accent:#6E5B45;--vault-accent-soft:rgba(110,91,69,.14);--vault-shadow:rgba(72,57,39,.10);--motion-fast:180ms;--motion-base:260ms;--motion-slow:380ms;--motion-ease:var(--spring)}
+:root[data-theme='dark']{color-scheme:dark;--vault-paper:#1B1713;--vault-wallpaper:radial-gradient(circle at 14% 18%,rgba(124,102,76,.30),transparent 40%),radial-gradient(circle at 86% 20%,rgba(92,82,69,.32),transparent 38%),radial-gradient(circle at 70% 84%,rgba(138,114,86,.24),transparent 42%),linear-gradient(145deg,#1E1A15,#171410 52%,#201B16);--vault-glass:rgba(40,34,28,.44);--vault-glass-strong:rgba(42,36,29,.72);--vault-glass-border:rgba(226,210,184,.14);--vault-glass-rim:inset 0 1px 0 rgba(242,229,206,.22),inset 0 -1px 0 rgba(0,0,0,.32),inset 1px 0 0 rgba(242,229,206,.08);--vault-surface:rgba(44,38,31,.42);--vault-ink:#EAE0CE;--vault-muted:#8E806A;--vault-line:rgba(226,210,184,.14);--vault-accent:#C7B293;--vault-accent-soft:rgba(199,178,147,.17);--vault-shadow:rgba(0,0,0,.32)}
+html,body,#root{min-height:100%;background:var(--vault-paper)}body{min-height:100vh;overflow-x:hidden;color:var(--vault-ink);background:var(--vault-wallpaper);background-attachment:fixed}:root[data-theme='dark'] body{background:var(--vault-wallpaper);background-attachment:fixed}#root{position:relative;isolation:isolate}
+#root:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.52;background-image:radial-gradient(var(--vault-accent-soft) 1px,transparent 1px),url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.065'/%3E%3C/svg%3E");background-size:24px 24px,180px 180px}
+#root:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 320px 260px at 22% 28%,rgba(138,110,78,.18),transparent 70%),radial-gradient(ellipse 380px 300px at 78% 42%,rgba(124,128,110,.14),transparent 72%),radial-gradient(ellipse 300px 260px at 48% 82%,rgba(164,134,98,.18),transparent 70%)}
+.vault-app{isolation:isolate;background:transparent!important;color:var(--vault-ink)!important}
+.vault-app aside,.vault-app nav,.vault-app .glass-header{border-color:var(--vault-glass-border)!important;background:var(--vault-glass)!important;color:var(--vault-ink)!important;-webkit-backdrop-filter:blur(28px) saturate(145%);backdrop-filter:blur(28px) saturate(145%);box-shadow:var(--vault-glass-rim),0 8px 24px var(--vault-shadow)}
+.vault-app aside{width:244px;flex:0 0 244px;transition:width .38s var(--spring),flex-basis .38s var(--spring),opacity .26s var(--spring),transform .38s var(--spring)}.vault-app aside[aria-hidden='true']{width:0;flex-basis:0}
+.vault-app .glass-header{background:var(--vault-glass)!important;-webkit-backdrop-filter:blur(28px) saturate(145%);backdrop-filter:blur(28px) saturate(145%);box-shadow:var(--vault-glass-rim)}
+.vault-app .glass-panel,.vault-app .vault-options-menu,.vault-app .vault-quick-capture-panel,.vault-app .vault-popover-panel,.vault-app [role='menu']{border:1px solid var(--vault-glass-border)!important;background:var(--vault-glass-strong)!important;color:var(--vault-ink)!important;-webkit-backdrop-filter:blur(36px) saturate(155%);backdrop-filter:blur(36px) saturate(155%);box-shadow:var(--vault-glass-rim),0 24px 60px var(--vault-shadow)}
+.vault-app .paper-surface{border:1px solid var(--vault-glass-border)!important;background:var(--vault-glass)!important;color:var(--vault-ink)!important;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:var(--vault-glass-rim),0 8px 24px var(--vault-shadow)}
+.vault-app .paper-control{border:1px solid var(--vault-glass-border)!important;background:rgba(250,244,231,.48)!important;color:var(--vault-ink)!important;box-shadow:inset 0 1px 0 rgba(255,252,245,.34)}:root[data-theme='dark'] .vault-app .paper-control{background:rgba(20,17,14,.30)!important}.vault-app .paper-control::placeholder{color:var(--vault-muted)!important;opacity:.82}.vault-app .paper-control:focus{border-color:var(--vault-accent)!important;box-shadow:0 0 0 3px var(--vault-accent-soft)!important}
+.vault-app .paper-card,.vault-app .vault-resource-item{border:1px solid var(--vault-glass-border)!important;background:var(--vault-surface)!important;color:var(--vault-ink)!important;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:var(--vault-glass-rim),0 8px 24px var(--vault-shadow);border-radius:14px;transition:transform .26s var(--spring),box-shadow .26s var(--spring),background-color .25s var(--spring),border-color .25s var(--spring)}.vault-app .vault-resource-item:before{display:none!important}.vault-app .vault-resource-item[style]{background:var(--vault-surface)!important;border-color:var(--vault-glass-border)!important}
+@media(hover:hover) and (pointer:fine){.vault-app .paper-card:hover,.vault-app .vault-resource-item:hover{background:var(--vault-glass-strong)!important;box-shadow:var(--vault-glass-rim),0 14px 34px var(--vault-shadow);transform:translateY(-2px)}}
+.vault-app .paper-button{border-radius:12px;transition:transform .22s var(--spring-bounce),background-color .18s var(--spring),color .18s var(--spring),box-shadow .18s var(--spring),border-color .18s var(--spring)}.vault-app .paper-button:active:not(:disabled){transform:scale(.96)}.vault-app :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--vault-accent);outline-offset:2px}
+.vault-app .vault-resource-item .vault-card-actions{border:1px solid var(--vault-glass-border);background:var(--vault-glass-strong);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);box-shadow:var(--vault-glass-rim),0 4px 14px var(--vault-shadow)}.vault-app .vault-resource-item .vault-card-title{color:var(--vault-ink)!important}.vault-app .vault-collection-dot{filter:saturate(.62) sepia(.22)}
+.vault-app .vault-modal-panel,.vault-app .vault-modal-panel--sheet{border-color:var(--vault-glass-border)!important;background:var(--vault-glass-strong)!important;color:var(--vault-ink)!important;-webkit-backdrop-filter:blur(36px) saturate(155%);backdrop-filter:blur(36px) saturate(155%);box-shadow:var(--vault-glass-rim),0 24px 60px var(--vault-shadow)}
+.vault-app .vault-modal-actions{border-color:var(--vault-glass-border)!important;background:linear-gradient(to bottom,rgba(250,244,231,.78),rgba(250,244,231,.96) 30%)!important}:root[data-theme='dark'] .vault-app .vault-modal-actions{background:linear-gradient(to bottom,rgba(42,36,29,.78),rgba(42,36,29,.96) 30%)!important}
+.vault-app nav[aria-label='Điều hướng chính']{border-top:1px solid var(--vault-glass-border)!important;background:var(--vault-glass-strong)!important;-webkit-backdrop-filter:blur(30px) saturate(155%);backdrop-filter:blur(30px) saturate(155%);box-shadow:var(--vault-glass-rim),0 -8px 26px var(--vault-shadow)}.vault-app nav[aria-label='Điều hướng chính'] button{min-height:48px}
+.vault-app .vault-dynamic-pill,.vault-app .vault-toast{border:1px solid var(--vault-glass-border);background:var(--vault-glass-strong);color:var(--vault-ink);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:var(--vault-glass-rim),0 12px 30px var(--vault-shadow)}
+.vault-app .vault-board{background-image:radial-gradient(var(--vault-line) 1px,transparent 1px);background-size:24px 24px}.vault-app .vault-table-view{background:var(--vault-glass)!important;border-color:var(--vault-glass-border)!important}.vault-app .vault-table-view thead{background:var(--vault-glass-strong)!important}.vault-app .vault-table-view tbody tr:hover{background:var(--vault-accent-soft)!important}
+.vault-app .vault-quick-capture>summary{color:var(--vault-muted)!important}.vault-app .vault-quick-capture[open]>summary{background:var(--vault-accent-soft)!important;color:var(--vault-ink)!important}
+@media(max-width:639px){.vault-app .glass-header{padding-left:.65rem;padding-right:.65rem}.vault-app .vault-resource-item{border-radius:14px}.vault-app nav[aria-label='Điều hướng chính']{padding-bottom:max(.6rem,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.vault-app .paper-button:active:not(:disabled),.vault-app .paper-card:hover,.vault-app .vault-resource-item:hover{transform:none!important}}

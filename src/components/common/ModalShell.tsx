@@ -50,8 +50,17 @@ export function ModalShell({
 
     const syncVisualViewport = () => {
       if (!overlay) return;
-      overlay.style.setProperty('--vault-visual-height', `${visualViewport?.height ?? window.innerHeight}px`);
-      overlay.style.setProperty('--vault-visual-offset-top', `${visualViewport?.offsetTop ?? 0}px`);
+
+      // Use the document's current layout viewport as the hard limit. During
+      // mobile keyboard/viewport transitions, visualViewport and innerHeight can
+      // temporarily retain the previous size after the CSS viewport has resized.
+      const offsetTop = Math.max(0, visualViewport?.offsetTop ?? 0);
+      const layoutHeight = Math.max(0, document.documentElement.clientHeight - offsetTop);
+      const visualHeight = Math.max(0, visualViewport?.height ?? layoutHeight);
+      const availableHeight = Math.min(visualHeight, layoutHeight);
+
+      overlay.style.setProperty('--vault-visual-height', `${availableHeight}px`);
+      overlay.style.setProperty('--vault-visual-offset-top', `${offsetTop}px`);
     };
 
     syncVisualViewport();
