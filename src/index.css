@@ -76,3 +76,8 @@
 
 .vault-app .vault-canvas-drag-handle { touch-action: none; user-select: none; cursor: grab; }
 .vault-app .vault-canvas-drag-handle:active { cursor: grabbing; }
+
+.vault-app[data-view-mode='compact-list'] .paper-card { display: flex; flex-direction: row; align-items: center; gap: .75rem; }
+.vault-app[data-view-mode='compact-list'] .paper-card .mt-4 { display: none; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:first-of-type { min-width: 0; flex: 1; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:last-child { margin-top: 0; border-top: 0; padding-top: 0; }
