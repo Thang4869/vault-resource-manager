@@ -238,8 +238,6 @@ body {
 }
 /* Glass is decorative; interactive overlays must remain visually isolated. */
 .glass-panel {
-  --vault-overlay-opacity: .98;
-  position: relative;
   isolation: isolate;
   max-width: calc(100vw - 1rem);
   max-height: calc(100dvh - 1rem);
@@ -429,7 +427,7 @@ body {
   white-space: normal;
   text-align: left;
 }
-.vault-app .glass-panel [role="menuitem"]:hover,
-.vault-app .glass-panel [role="menuitem"]:focus-visible {
+.glass-panel [role="menuitem"]:hover,
+.glass-panel [role="menuitem"]:focus-visible {
   background-color: rgba(126, 103, 72, .12);
 }
