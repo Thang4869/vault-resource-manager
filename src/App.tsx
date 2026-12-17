@@ -42,7 +42,7 @@ function VaultAppContent() {
   const [systemDark, setSystemDark] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
-  const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout, setTheme } = useWorkspacePreferences();
+  const { preferences, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setTheme } = useWorkspacePreferences();
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
   const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
   const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
@@ -54,20 +54,6 @@ function VaultAppContent() {
   const collectionLayout = preferences.collectionLayouts?.[layoutKey];
   const effectiveDensity = collectionLayout?.density ?? preferences.density;
   const effectiveViewMode = collectionLayout?.viewMode ?? preferences.viewMode;
-  const updateViewMode = (viewMode: typeof effectiveViewMode) => {
-    if (layoutKey === 'global') {
-      void setViewMode(viewMode);
-    } else {
-      void setCollectionLayout(layoutKey, { density: effectiveDensity, viewMode });
-    }
-  };
-  const updateDensity = (density: typeof effectiveDensity) => {
-    if (layoutKey === 'global') {
-      void setDensity(density);
-    } else {
-      void setCollectionLayout(layoutKey, { density, viewMode: effectiveViewMode });
-    }
-  };
   useEffect(() => {
     const handleCommandShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -137,12 +123,6 @@ function VaultAppContent() {
   useEffect(() => {
     document.documentElement.dataset.theme = effectiveTheme;
   }, [effectiveTheme]);
-  const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
-    { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
-    { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
-    { id: 'masonry', label: 'Masonry' }, { id: 'gallery', label: 'Gallery' }, { id: 'tiles', label: 'Tiles' },
-    { id: 'table', label: 'Table' }, { id: 'strip', label: 'Strip' }, { id: 'board', label: 'Board' }
-  ];
   const viewClasses: Record<ResourceViewMode, string> = {
     list: 'grid grid-cols-1 gap-3', 'compact-list': 'grid grid-cols-1 gap-1.5',
     grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3',
@@ -222,12 +202,6 @@ function VaultAppContent() {
     { id: 'create', label: 'Tạo tài nguyên mới', hint: 'Mở biểu mẫu tạo ghi chú', run: openNewResource },
     { id: 'theme', label: `Chuyển sang giao diện ${effectiveTheme === 'dark' ? 'sáng' : 'tối'}`, hint: 'Light Paper / Dark Paper', run: () => void setTheme(effectiveTheme === 'dark' ? 'light' : 'dark') },
     { id: 'sidebar', label: `${sidebarCollapsed ? 'Hiện' : 'Ẩn'} thanh bên`, hint: 'Ctrl + \\', run: () => setSidebarCollapsed((value) => !value) },
-    ...viewOptions.map((option) => ({
-      id: `view-${option.id}`,
-      label: `Chuyển sang chế độ xem · ${option.label}`,
-      hint: 'Đổi bố cục workspace',
-      run: () => updateViewMode(option.id)
-    })),
     ...(['3x3', '5x5', '7x7', '9x9'] as const).map((preset) => ({
       id: `grid-${preset}`, label: `Lưới ${preset.replace('x', '×')}`, hint: 'Đổi mật độ hiển thị',
       run: () => gridPrefs.setPreset(preset)
