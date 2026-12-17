@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Search, SlidersHorizontal, Tag as TagIcon, X } from 'lucide-react';
-import { SortOption, VaultResource } from './domain/types';
+import { ResourceViewMode, SortOption, VaultResource } from './domain/types';
+import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { useVault } from './hooks/useVault';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastContainer } from './components/common/ToastContainer';
@@ -22,12 +23,25 @@ function VaultAppContent() {
   const [editingResource, setEditingResource] = useState<VaultResource | null>(null);
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const { preferences, setDensity, setViewMode } = useWorkspacePreferences();
+  const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
+    { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
+    { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
+    { id: 'masonry', label: 'Masonry' }, { id: 'tiles', label: 'Tiles' }
+  ];
+  const viewClasses: Record<ResourceViewMode, string> = {
+    list: 'grid grid-cols-1 gap-3', 'compact-list': 'grid grid-cols-1 gap-1.5',
+    grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3',
+    cards: 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3',
+    masonry: 'vault-masonry columns-1 gap-4 sm:columns-2 xl:columns-3',
+    tiles: 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5'
+  };
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
 
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
 
   return (
-    <div className="min-h-screen flex bg-[#f5f1e8] text-[#38362f]">
+    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={preferences.density} data-view-mode={preferences.viewMode}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => setCollectionModalOpen(true)} onDeleteCollection={deleteCollection}
@@ -44,7 +58,19 @@ function VaultAppContent() {
                   placeholder="Tìm một ý tưởng, đường dẫn, màu sắc..." aria-label="Tìm kiếm ghi chú" className="paper-control w-full rounded-2xl py-3 pl-10 pr-4 text-sm" />
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e4dccf] bg-[#fffdf8]/75 p-1" role="group" aria-label="Chế độ xem ghi chú">
+                {viewOptions.map((option) => <button key={option.id} type="button" onClick={() => void setViewMode(option.id)}
+                  aria-pressed={preferences.viewMode === option.id}
+                  className={preferences.viewMode === option.id ? 'paper-button shrink-0 rounded-lg bg-[#eae1d2] px-2.5 py-2 text-[11px] font-medium text-[#51432f] shadow-sm' : 'paper-button shrink-0 rounded-lg px-2.5 py-2 text-[11px] font-medium text-[#8c8171] hover:bg-[#f3eee5]'}>
+                  {option.label}
+                </button>)}
+              </div>
+              <button type="button" onClick={() => void setDensity(preferences.density === 'compact' ? 'comfortable' : 'compact')}
+                aria-pressed={preferences.density === 'compact'} aria-label="Đổi mật độ giao diện"
+                className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]">
+                {preferences.density === 'compact' ? 'Thoáng' : 'Gọn'}
+              </button>
               <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 sm:flex-none">
                 <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#938a7d]" />
                 <select value={filter.sortBy ?? 'pinned_newest'} onChange={(event) => setFilter((previous) => ({ ...previous, sortBy: event.target.value as SortOption }))}
@@ -84,7 +110,7 @@ function VaultAppContent() {
               <h3 className="font-serif text-xl font-semibold text-[#514838]">{allResources.length === 0 ? 'Bắt đầu từ một tờ giấy trắng' : 'Chưa tìm thấy ghi chú'}</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#918779]">{allResources.length === 0 ? 'Lưu lại một ý tưởng, đường dẫn, màu sắc hoặc đoạn mã mà bạn muốn giữ bên mình.' : 'Thử từ khóa khác hoặc thay đổi bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-6 inline-flex items-center gap-2 rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]"><Plus className="h-4 w-4" />Tạo ghi chú đầu tiên</button>}
-            </div> : <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            </div> : <div className={viewClasses[preferences.viewMode]}>
               {filteredResources.map((resource) => <ResourceCard key={resource.id} resource={resource}
                 collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
                 onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
