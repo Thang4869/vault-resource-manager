@@ -1,5 +1,6 @@
-import { Check, Code2, Copy, CopyPlus, ExternalLink, FileText, Heart, Image as ImageIcon, Link2, Palette, Pencil, Pin, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Code2, Copy, CopyPlus, ExternalLink, FileText, Heart, Image as ImageIcon, Link2, MoreVertical, Palette, Pencil, Pin, Trash2 } from 'lucide-react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
 import { ColorUtils } from '../../utils/ColorUtils';
@@ -7,22 +8,21 @@ import { getPaperTone } from '../../constants/paperTones';
 
 interface ResourceCardProps {
   resource: VaultResource; collection?: Collection;
-  onToggleFavorite: (id: string) => void; onTogglePin: (id: string) => void;
-  onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void;
-  onTagClick: (tag: string) => void; onNotify: (msg: string) => void;
+  onToggleFavorite: (id: string) => void | Promise<unknown>; onTogglePin: (id: string) => void | Promise<unknown>;
+  onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void | Promise<void>;
+  onTagClick: (tag: string) => void; onNotify: (msg: string, type?: 'success' | 'error') => void;
   onDuplicate?: (id: string) => void;
   selected?: boolean;
   onSelectionChange?: (id: string, selected: boolean) => void;
 }
 
 const TYPE_META = {
-  link: { label: 'Liên kết', icon: Link2, color: '#66849a' },
-  image: { label: 'Hình ảnh', icon: ImageIcon, color: '#8a739c' },
-  color: { label: 'Màu sắc', icon: Palette, color: '#b16e78' },
-  text: { label: 'Ghi chú', icon: FileText, color: '#6d927b' },
-  code: { label: 'Đoạn mã', icon: Code2, color: '#a07c50' }
+  link: { label: 'Liên kết', icon: Link2, color: '#6E5B45' },
+  image: { label: 'Hình ảnh', icon: ImageIcon, color: '#6E5B45' },
+  color: { label: 'Màu sắc', icon: Palette, color: '#6E5B45' },
+  text: { label: 'Ghi chú', icon: FileText, color: '#6E5B45' },
+  code: { label: 'Đoạn mã', icon: Code2, color: '#6E5B45' }
 };
-
 export function ResourceCard({
   resource,
   collection,
@@ -38,13 +38,80 @@ export function ResourceCard({
 }: ResourceCardProps) {
   const [copied, setCopied] = useState(false);
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
+  const contextMenuRef = useRef<HTMLDivElement | null>(null);
+  const [favoriteOverride, setFavoriteOverride] = useState<{ baseline: boolean; value: boolean } | null>(null);
+  const [pinOverride, setPinOverride] = useState<{ baseline: boolean; value: boolean } | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const isFavorite = favoriteOverride?.baseline === resource.isFavorite ? favoriteOverride.value : resource.isFavorite;
+  const isPinned = pinOverride?.baseline === resource.isPinned ? pinOverride.value : resource.isPinned;
   const tone = getPaperTone(resource.paperTone);
   const typeMeta = TYPE_META[resource.type];
   const TypeIcon = typeMeta.icon;
 
+  const openContextMenu = (event: MouseEvent<HTMLElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setContextMenuPosition({
+      x: Math.max(8, Math.min(bounds.right - 160, window.innerWidth - 168)),
+      y: Math.max(8, Math.min(bounds.bottom, window.innerHeight - 230))
+    });
+    setContextMenuOpen(true);
+  };
+
+  useEffect(() => {
+    if (!contextMenuOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !contextMenuRef.current?.contains(event.target)) {
+        setContextMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setContextMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [contextMenuOpen]);
+
+  const toggleFavorite = async () => {
+    const next = !isFavorite;
+    setFavoriteOverride({ baseline: resource.isFavorite, value: next });
+    try {
+      await onToggleFavorite(resource.id);
+    } catch (error) {
+      setFavoriteOverride(null);
+      onNotify(error instanceof Error ? error.message : 'Không thể cập nhật yêu thích.', 'error');
+    }
+  };
+  const togglePin = async () => {
+    const next = !isPinned;
+    setPinOverride({ baseline: resource.isPinned, value: next });
+    try {
+      await onTogglePin(resource.id);
+    } catch (error) {
+      setPinOverride(null);
+      onNotify(error instanceof Error ? error.message : 'Không thể cập nhật ghim.', 'error');
+    }
+  };
+  const deleteOptimistically = async () => {
+    setIsRemoving(true);
+    try {
+      await onDelete(resource.id);
+    } catch (error) {
+      setIsRemoving(false);
+      onNotify(error instanceof Error ? error.message : 'Không thể xóa tài nguyên.', 'error');
+    }
+  };
+
   const handleCopy = async (text: string, label: string) => {
     const ok = await ClipboardService.copyText(text);
-    if (!ok) return;
+    if (!ok) {
+      onNotify(`Không thể sao chép ${label}.`, 'error');
+      return;
+    }
     setCopied(true);
     onNotify(`Đã sao chép ${label}`);
     window.setTimeout(() => setCopied(false), 1600);
@@ -87,27 +154,26 @@ export function ResourceCard({
     }
   };
 
-  return <article
+  return <>
+    <article
     onContextMenu={(event) => {
       event.preventDefault();
-      setContextMenuOpen(true);
+      openContextMenu(event);
     }}
-    className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] border p-4 sm:p-5 ${resource.isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
-    style={{ backgroundColor: tone.color, borderColor: tone.border, color: tone.ink }}>
-    {contextMenuOpen && (
-      <div className="absolute right-3 top-12 z-20 w-40 rounded-xl border border-[#dcd3c3] bg-[#fffdf8]/95 p-1.5 shadow-xl backdrop-blur-md"
-        role="menu" aria-label={`Thao tác cho ${resource.title}`}>
-        {onDuplicate && <button type="button" role="menuitem" onClick={() => { onDuplicate(resource.id); setContextMenuOpen(false); }}
-          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-[#625744] hover:bg-[#f1ece3]"><CopyPlus className="h-3.5 w-3.5" />Nhân đôi</button>}
-        <button type="button" role="menuitem" onClick={() => { onToggleFavorite(resource.id); setContextMenuOpen(false); }}
-          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-[#625744] hover:bg-[#f1ece3]"><Heart className="h-3.5 w-3.5" />{resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}</button>
-        <button type="button" role="menuitem" onClick={() => { onEdit(resource); setContextMenuOpen(false); }}
-          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-[#625744] hover:bg-[#f1ece3]"><Pencil className="h-3.5 w-3.5" />Chỉnh sửa</button>
-        <button type="button" role="menuitem" onClick={() => { onDelete(resource.id); setContextMenuOpen(false); }}
-          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-[#a34e55] hover:bg-[#f7e6e3]"><Trash2 className="h-3.5 w-3.5" />Xóa</button>
-      </div>
-    )}
+    className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col overflow-hidden rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
+    style={{ backgroundColor: tone.color, borderColor: tone.border }}>
     <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-black/[0.035]" />
+    <div className="vault-card-actions absolute right-3 top-12 z-10 flex items-center gap-1 rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass)] p-1 shadow-sm backdrop-blur-xl">
+      <button type="button" onClick={() => void togglePin()} className="paper-button rounded-full p-1.5" title={isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'} aria-label={isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'}>
+        <Pin className={`h-3.5 w-3.5 ${isPinned ? 'fill-current' : ''}`} />
+      </button>
+      <button type="button" onClick={() => void toggleFavorite()} className="paper-button rounded-full p-1.5" title={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}>
+        <Heart className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`} />
+      </button>
+      {onDuplicate && <button type="button" onClick={() => onDuplicate(resource.id)} className="paper-button rounded-full p-1.5" title="Nhân đôi" aria-label="Nhân đôi"><CopyPlus className="h-3.5 w-3.5" /></button>}
+      <button type="button" onClick={() => onEdit(resource)} className="paper-button rounded-full p-1.5" title="Chỉnh sửa" aria-label="Chỉnh sửa"><Pencil className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={() => void deleteOptimistically()} className="paper-button rounded-full p-1.5" title="Xóa" aria-label="Xóa"><Trash2 className="h-3.5 w-3.5" /></button>
+    </div>
     <div className="relative">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -121,27 +187,41 @@ export function ResourceCard({
             />
           )}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/45 px-2.5 py-1 text-[10px] font-semibold tracking-wide" style={{ color: typeMeta.color }}><TypeIcon className="h-3 w-3" />{resource.type === 'code' ? resource.language : typeMeta.label}</span>
-          {collection && <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/40 px-2.5 py-1 text-[10px] opacity-80"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} /><span className="truncate">{collection.name}</span></span>}
+          {collection && <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/40 px-2.5 py-1 text-[10px] opacity-80"><span className="vault-collection-dot h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} /><span className="truncate">{collection.name}</span></span>}
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          <button type="button" onClick={() => onTogglePin(resource.id)} className={`paper-button rounded-lg p-2 hover:bg-white/55 ${resource.isPinned ? 'text-[#98723b]' : 'opacity-50 hover:opacity-100'}`} title={resource.isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'} aria-label={resource.isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'}><Pin className={`h-4 w-4 ${resource.isPinned ? 'fill-current' : ''}`} /></button>
-          <button type="button" onClick={() => onToggleFavorite(resource.id)} className={`paper-button rounded-lg p-2 hover:bg-white/55 ${resource.isFavorite ? 'text-[#b45f68]' : 'opacity-50 hover:opacity-100'}`} title={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} aria-label={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}><Heart className={`h-4 w-4 ${resource.isFavorite ? 'fill-current' : ''}`} /></button>
-        </div>
+        <button type="button" onClick={(event) => {
+          if (contextMenuOpen) setContextMenuOpen(false);
+          else openContextMenu(event);
+        }}
+          className="paper-button rounded-lg p-2 opacity-70 hover:bg-white/55" title="Thao tác" aria-label="Thao tác">
+          <MoreVertical className="h-4 w-4" />
+        </button>
       </div>
-      <h3 className="mt-3 font-serif text-[17px] font-semibold leading-snug tracking-tight">{resource.title}</h3>
-      {resource.description && <p className="mt-1.5 line-clamp-2 text-xs leading-5 opacity-70">{resource.description}</p>}
-      {renderBody()}
-    </div>
-    <div className="relative mt-4 flex items-end justify-between gap-2 border-t border-black/[0.08] pt-3">
-      <div className="flex min-w-0 flex-wrap gap-1.5">
-        {resource.tags.slice(0, 3).map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)} className="paper-button rounded-md bg-white/40 px-2 py-1 text-[10px] opacity-75 hover:bg-white/70 hover:opacity-100">#{tag}</button>)}
+      <h3 className="vault-card-title mt-3 min-w-0 break-words font-serif text-[17px] font-semibold leading-snug tracking-tight">{resource.title}</h3>
+      {resource.description && <p className="vault-card-description mt-1.5 line-clamp-2 text-xs leading-5 opacity-70">{resource.description}</p>}
+      <div className="vault-card-body min-w-0 overflow-hidden">{renderBody()}</div>
+      {resource.tags.length > 0 && <div className="vault-card-tags mt-3 flex min-w-0 flex-wrap gap-1.5">
+        {resource.tags.slice(0, 3).map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)} className="paper-button max-w-full truncate rounded-md bg-white/40 px-2 py-1 text-[10px] opacity-75 hover:bg-white/70 hover:opacity-100">#{tag}</button>)}
         {resource.tags.length > 3 && <span className="px-1 py-1 text-[10px] opacity-55">+{resource.tags.length - 3}</span>}
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {onDuplicate && <button type="button" onClick={() => onDuplicate(resource.id)} className="paper-button rounded-lg p-2 opacity-60 hover:bg-white/60 hover:opacity-100" title="Nhân đôi" aria-label="Nhân đôi"><CopyPlus className="h-3.5 w-3.5" /></button>}
-        <button type="button" onClick={() => onEdit(resource)} className="paper-button rounded-lg p-2 opacity-60 hover:bg-white/60 hover:opacity-100" title="Chỉnh sửa" aria-label="Chỉnh sửa"><Pencil className="h-3.5 w-3.5" /></button>
-        <button type="button" onClick={() => onDelete(resource.id)} className="paper-button rounded-lg p-2 opacity-55 hover:bg-[#f5dede] hover:text-[#a34e55] hover:opacity-100" title="Xóa" aria-label="Xóa"><Trash2 className="h-3.5 w-3.5" /></button>
-      </div>
+      </div>}
     </div>
-  </article>;
+    </article>
+    {contextMenuOpen && contextMenuPosition && createPortal(
+      <div ref={contextMenuRef} className="glass-panel fixed z-[100] w-40 rounded-xl p-1.5 shadow-xl"
+        style={{ left: contextMenuPosition.x, top: contextMenuPosition.y }}
+        role="menu" aria-label={`Thao tác cho ${resource.title}`}>
+        {onDuplicate && <button type="button" role="menuitem" onClick={() => { onDuplicate(resource.id); setContextMenuOpen(false); }}
+          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><CopyPlus className="h-3.5 w-3.5" />Nhân đôi</button>}
+        <button type="button" role="menuitem" onClick={() => { void toggleFavorite(); setContextMenuOpen(false); }}
+          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Heart className="h-3.5 w-3.5" />{isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}</button>
+        <button type="button" role="menuitem" onClick={() => { void togglePin(); setContextMenuOpen(false); }}
+          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Pin className="h-3.5 w-3.5" />{isPinned ? 'Bỏ ghim' : 'Ghim'}</button>
+        <button type="button" role="menuitem" onClick={() => { onEdit(resource); setContextMenuOpen(false); }}
+          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Pencil className="h-3.5 w-3.5" />Chỉnh sửa</button>
+        <button type="button" role="menuitem" onClick={() => { void deleteOptimistically(); setContextMenuOpen(false); }}
+          className="paper-button flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs"><Trash2 className="h-3.5 w-3.5" />Xóa</button>
+      </div>,
+      document.body
+    )}
+  </>;
 }

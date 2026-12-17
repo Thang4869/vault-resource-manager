@@ -90,3 +90,148 @@ test('mobile viewport has no horizontal overflow', async ({ page, isMobile }) =>
   expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
   await expect(page.getByRole('button', { name: 'Thêm ghi chú' })).toBeVisible();
 });
+
+test('paper workspace stays within iPhone, flyout, desktop and wide viewports at every grid density', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Viewport matrix runs in desktop Chromium');
+  await page.goto('/');
+  const viewports = [
+    { width: 390, height: 844 },
+    { width: 410, height: 620 },
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 }
+  ];
+  const presets = ['3×3', '5×5', '7×7', '9×9'];
+  const gridButton = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await gridButton.click();
+
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') {
+      await page.getByRole('button', { name: 'Chuyển sang giao diện tối' }).click();
+      await expect(page.locator('.vault-app')).toHaveAttribute('data-theme', 'dark');
+    }
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      for (const preset of presets) {
+        await page.getByRole('button', { name: preset, exact: true }).click();
+        const popover = await page.getByRole('dialog', { name: 'Tùy chỉnh lưới' }).boundingBox();
+        expect(popover, `${theme} ${viewport.width}×${viewport.height} popover bounds`).not.toBeNull();
+        if (popover) {
+          expect(popover.x).toBeGreaterThanOrEqual(0);
+          expect(popover.x + popover.width).toBeLessThanOrEqual(viewport.width + 1);
+          expect(popover.y + popover.height).toBeLessThanOrEqual(viewport.height + 1);
+        }
+        const dimensions = await page.evaluate(() => ({
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+          cardsOutOfBounds: Array.from(document.querySelectorAll<HTMLElement>('.vault-resource-item'))
+            .filter((card) => {
+              const bounds = card.getBoundingClientRect();
+              return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
+                card.clientWidth === 0 || getComputedStyle(card).overflowX !== 'hidden';
+            })
+            .map((card) => card.querySelector('h3')?.textContent)
+        }));
+        expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
+          .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+        expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
+          .toEqual([]);
+      }
+    }
+  }
+});
+
+test('resource modal resets drafts when switching between create and edit sessions', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop modal lifecycle workflow');
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Modal lifecycle resource');
+  await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Original content');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+
+  const created = page.getByRole('heading', { name: 'Modal lifecycle resource', exact: true })
+    .locator('xpath=ancestor::article');
+  await created.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Unsaved draft must not leak');
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('');
+  await expect(page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...')).toHaveValue('');
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+
+  const seeded = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
+    .locator('xpath=ancestor::article').first();
+  await seeded.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('Dexie.js Transaction Pattern');
+});
+
+test('mobile users can create and edit a local note with touch controls', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile-only touch workflow');
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Thêm ghi chú' }).click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Mobile touch workflow');
+  await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Created on a mobile viewport');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByText('Mobile touch workflow', { exact: true })).toBeVisible();
+
+  const article = page.getByRole('heading', { name: 'Mobile touch workflow', exact: true })
+    .locator('xpath=ancestor::article');
+  await article.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Mobile touch workflow updated');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.getByText('Mobile touch workflow updated', { exact: true })).toBeVisible();
+});
+
+test('all remaining resource types can be created and persisted locally', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop resource-type acceptance workflow');
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Link', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Link Resource');
+  await page.getByPlaceholder('https://example.com').fill('https://example.com/docs');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Link Resource', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Màu', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Color Resource');
+  await page.getByPlaceholder('#6E5B45 hoặc rgb(110, 91, 69)').fill('#1A2B3C');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Color Resource', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Code Resource');
+  await page.getByPlaceholder('Dán đoạn mã tại đây...').fill('export const answer = 42;');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Code Resource', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Ảnh', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Image Resource');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'tiny.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47])
+  });
+  await expect(page.getByAltText('Xem trước ảnh')).toBeVisible();
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E Image Resource', exact: true })).toBeVisible();
+
+  await page.reload();
+  for (const title of [
+    'E2E Link Resource',
+    'E2E Color Resource',
+    'E2E Code Resource',
+    'E2E Image Resource'
+  ]) {
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
+});

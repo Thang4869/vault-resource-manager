@@ -12,7 +12,7 @@ interface CollectionModalProps {
   onUpdate?: (id: string, patch: Partial<Pick<Collection, 'name' | 'icon' | 'color' | 'description'>>) => Promise<void>;
 }
 
-const PRESET_COLORS = ['#d9b96f', '#d68d91', '#83aa91', '#8da9c0', '#aa96c5', '#d49b70'];
+const PRESET_COLORS = ['#8C775D', '#9C8B74', '#7F8472', '#A08270', '#7B776F', '#B29B7B'];
 
 export function CollectionModal({ open, onClose, onCreate, editing = null, onUpdate }: CollectionModalProps) {
   const [name, setName] = useState(editing?.name ?? '');

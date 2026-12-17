@@ -61,7 +61,7 @@ export class ResourceValidator {
       case 'color': {
         const colorInput = (input.colorInput ?? '').trim();
         if (!colorInput) {
-          errors.colorInput = 'Vui lòng nhập mã màu HEX (#6366F1) hoặc RGB (rgb(99, 102, 241)).';
+          errors.colorInput = 'Vui lòng nhập mã màu HEX (#6E5B45) hoặc RGB (rgb(110, 91, 69)).';
         } else if (!ColorUtils.parse(colorInput)) {
           errors.colorInput = 'Mã màu không hợp lệ. Hỗ trợ #RGB, #RRGGBB hoặc rgb(r, g, b).';
         }

@@ -14,12 +14,17 @@
       {
         "label": "main",
         "title": "VAULT",
-        "width": 1280,
-        "height": 800,
-        "minWidth": 720,
-        "minHeight": 560,
+        "width": 410,
+        "height": 620,
+        "minWidth": 280,
+        "minHeight": 360,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false
       }
     ],
     "security": {

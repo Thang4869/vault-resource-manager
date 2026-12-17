@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Moon, Plus, Search, SlidersHorizontal, Sun, Tag as TagIcon, X } from 'lucide-react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
+import { ChevronRight, EyeOff, Maximize2, Minimize2, Moon, Pin, Plus, Search, SlidersHorizontal, Sun, Tag as TagIcon, X } from 'lucide-react';
 import { Collection, ResourceViewMode, SortOption, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
 import { useVault } from './hooks/useVault';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { ToastContainer } from './components/common/ToastContainer';
+import { DynamicPill } from './components/common/DynamicPill';
+import { GridPopover } from './components/common/GridPopover';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileNav } from './components/layout/MobileNav';
 import { ResourceCard } from './components/resources/ResourceCard';
@@ -13,10 +14,13 @@ import { ResourceModal } from './components/resources/ResourceModal';
 import { CollectionModal } from './components/collections/CollectionModal';
 import { BackupModal } from './components/settings/BackupModal';
 import { CommandPalette } from './components/common/CommandPalette';
-import { useDesktopWindow } from './hooks/useDesktopWindow';
+import { useGridPrefs } from './hooks/useGridPrefs';
+import { useWindowControls } from './hooks/useWindowControls';
+import { ClipboardSmartParser } from './utils/ClipboardSmartParser';
 
 function VaultAppContent() {
-  useDesktopWindow();
+  const windowControls = useWindowControls();
+  const gridPrefs = useGridPrefs();
   const {
     ready, isOnline, allResources, filteredResources, collections, filter, setFilter,
     toasts, pushToast, dismissToast, createResource, updateResource, deleteResource,
@@ -33,6 +37,8 @@ function VaultAppContent() {
   const [selectedResourceIds, setSelectedResourceIds] = useState<Set<string>>(new Set());
   const [bulkCollectionId, setBulkCollectionId] = useState('');
   const [bulkTagInput, setBulkTagInput] = useState('');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [quickCapture, setQuickCapture] = useState('');
   const [systemDark, setSystemDark] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
@@ -41,6 +47,7 @@ function VaultAppContent() {
   const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
   const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
+  const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
   const layoutKey = filter.collectionId && filter.collectionId !== 'all'
     ? filter.collectionId
     : 'global';
@@ -66,11 +73,58 @@ function VaultAppContent() {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setCommandPaletteOpen(true);
+      } else if ((event.ctrlKey || event.metaKey) && event.key === '\\') {
+        event.preventDefault();
+        setSidebarCollapsed((collapsed) => !collapsed);
       }
     };
     window.addEventListener('keydown', handleCommandShortcut);
     return () => window.removeEventListener('keydown', handleCommandShortcut);
   }, []);
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+      )) return;
+      const clipboardData = event.clipboardData;
+      const image = Array.from(clipboardData?.files ?? []).find((file) => file.type.startsWith('image/')) ??
+        Array.from(clipboardData?.items ?? [])
+          .map((item) => item.type.startsWith('image/') ? item.getAsFile() : null)
+          .find((file): file is File => file !== null);
+      if (image) {
+        event.preventDefault();
+        if (image.size > 5 * 1024 * 1024) {
+          pushToast('error', 'Ảnh tối đa 5 MB.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== 'string') return;
+          void createResource({
+            type: 'image',
+            title: image.name.replace(/\.[^.]+$/, '') || 'Ảnh từ clipboard',
+            dataUrl: reader.result,
+            mimeType: image.type,
+            sizeBytes: image.size
+          }).catch((error: unknown) => pushToast('error', error instanceof Error ? error.message : 'Không thể lưu ảnh clipboard.'));
+        };
+        reader.onerror = () => pushToast('error', 'Không thể đọc ảnh clipboard.');
+        reader.readAsDataURL(image);
+        return;
+      }
+      const text = event.clipboardData?.getData('text/plain') ?? '';
+      const input = ClipboardSmartParser.parse(text);
+      if (!input) return;
+      event.preventDefault();
+      void createResource(input).catch((error: unknown) =>
+        pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung clipboard.')
+      );
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [createResource, pushToast]);
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const update = () => setSystemDark(media.matches);
@@ -100,7 +154,6 @@ function VaultAppContent() {
     strip: 'vault-strip-view flex gap-3 overflow-x-auto pb-2',
     board: 'vault-board relative min-h-[720px] min-w-[980px]'
   };
-  const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
   const resourceOrderIndex = new Map(preferences.resourceOrder.map((id, index) => [id, index]));
   const orderedResources = [...filteredResources].sort((left, right) =>
     (resourceOrderIndex.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (resourceOrderIndex.get(right.id) ?? Number.MAX_SAFE_INTEGER)
@@ -141,6 +194,53 @@ function VaultAppContent() {
   };
 
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
+  const captureText = async (text: string) => {
+    const input = ClipboardSmartParser.parse(text);
+    if (!input) return;
+    await createResource(input);
+  };
+  const runWindowAction = async (action: () => Promise<void>) => {
+    try {
+      await action();
+    } catch (error) {
+      pushToast('error', error instanceof Error ? error.message : 'Không thể điều khiển cửa sổ.');
+    }
+  };
+  const latestToast = toasts[toasts.length - 1];
+  const commandActions = [
+    { id: 'create', label: 'Tạo tài nguyên mới', hint: 'Mở biểu mẫu tạo ghi chú', run: openNewResource },
+    { id: 'theme', label: `Chuyển sang giao diện ${effectiveTheme === 'dark' ? 'sáng' : 'tối'}`, hint: 'Light Paper / Dark Paper', run: () => void setTheme(effectiveTheme === 'dark' ? 'light' : 'dark') },
+    { id: 'sidebar', label: `${sidebarCollapsed ? 'Hiện' : 'Ẩn'} thanh bên`, hint: 'Ctrl + \\', run: () => setSidebarCollapsed((value) => !value) },
+    ...viewOptions.map((option) => ({
+      id: `view-${option.id}`,
+      label: `Chuyển sang chế độ xem · ${option.label}`,
+      hint: 'Đổi bố cục workspace',
+      run: () => updateViewMode(option.id)
+    })),
+    ...(['3x3', '5x5', '7x7', '9x9'] as const).map((preset) => ({
+      id: `grid-${preset}`, label: `Lưới ${preset.replace('x', '×')}`, hint: 'Đổi mật độ hiển thị',
+      run: () => gridPrefs.setPreset(preset)
+    })),
+    ...(windowControls.isDesktop ? [{
+      id: 'window-mode', label: windowControls.mode === 'flyout' ? 'Mở rộng Workspace' : 'Thu về Flyout',
+      hint: 'Thay đổi kích thước cửa sổ',
+      run: () => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))
+    }, {
+      id: 'hide-window', label: 'Ẩn VAULT', hint: 'Alt + V để mở lại',
+      run: () => void runWindowAction(windowControls.hideWindow)
+    }] : [])
+  ];
+  const gridStyle = {
+    '--grid-cols': gridPrefs.size.columns,
+    '--grid-rows': gridPrefs.size.rows,
+    '--grid-template-cols': `repeat(${gridPrefs.size.columns}, minmax(0, 1fr))`,
+    '--grid-gap': 'clamp(.3rem, .8vw, .9rem)',
+    '--tile-pad': 'clamp(.35rem, 1vw, .8rem)',
+    '--tile-radius': '1rem',
+    '--tile-title-size': 'clamp(.72rem, .9vw, .95rem)',
+    '--tile-body-size': '.78rem',
+    '--tile-h': `max(5rem, calc((100dvh - 15rem) / ${gridPrefs.size.rows}))`
+  } as CSSProperties;
   const updateSelection = (resourceId: string, selected: boolean) => {
     setSelectedResourceIds((current) => {
       const next = new Set(current);
@@ -176,26 +276,57 @@ function VaultAppContent() {
   };
 
   return (
-    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={effectiveDensity} data-view-mode={effectiveViewMode} data-theme={effectiveTheme}>
+    <div className="vault-app min-h-screen flex text-[var(--vault-ink)]" data-density={effectiveDensity} data-grid-density={gridPrefs.density} data-view-mode={effectiveViewMode} data-theme={effectiveTheme} style={gridStyle}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => { setEditingCollection(null); setCollectionModalOpen(true); }}
         onEditCollection={(collection) => { setEditingCollection(collection); setCollectionModalOpen(true); }}
         onDeleteCollection={deleteCollection}
-        onOpenBackup={() => setBackupModalOpen(true)} />
+        onOpenBackup={() => setBackupModalOpen(true)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} />
 
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
-        <header className="safe-pt sticky top-0 z-30 border-b border-[#e7e0d4]/80 bg-[#f5f1e8]/90 px-4 py-4 backdrop-blur-xl md:px-9">
+        <header className="safe-pt glass-header sticky top-0 z-30 border-b px-3 py-2 md:px-5">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center justify-between gap-3 md:justify-start">
+              <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? 'Mở thanh bên' : 'Thu gọn thanh bên'}
+                className="paper-button hidden rounded-lg border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2 text-[var(--vault-muted)] md:inline-flex">
+                <ChevronRight className={`h-4 w-4 transition-transform ${sidebarCollapsed ? '' : 'rotate-180'}`} />
+              </button>
               <div className="md:hidden"><p className="font-serif text-xl font-semibold tracking-tight text-[#494235]">VAULT</p><p className="text-[11px] text-[#9a9183]">{allResources.length} mảnh ý tưởng của bạn</p></div>
-              <div className="relative min-w-0 flex-1 sm:max-w-xl">
-                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39a8c]" />
-                <input type="search" value={filter.query ?? ''} onChange={(event) => setFilter((previous) => ({ ...previous, query: event.target.value }))}
-                  placeholder="Tìm một ý tưởng, đường dẫn, màu sắc..." aria-label="Tìm kiếm ghi chú" className="paper-control w-full rounded-2xl py-3 pl-10 pr-4 text-sm" />
+              <div className="min-w-0 flex-1 sm:max-w-xl">
+                <div className="relative">
+                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--vault-muted)]" />
+                  <input type="search" value={filter.query ?? ''} onChange={(event) => setFilter((previous) => ({ ...previous, query: event.target.value }))}
+                    placeholder="Tìm tài nguyên..." aria-label="Tìm kiếm ghi chú" className="paper-control w-full rounded-xl py-2 pl-10 pr-4 text-sm" />
+                </div>
+                <input type="text" value={quickCapture} onChange={(event) => setQuickCapture(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter' || !quickCapture.trim()) return;
+                    event.preventDefault();
+                    void captureText(quickCapture).then(() => setQuickCapture('')).catch((error: unknown) =>
+                      pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung.')
+                    );
+                  }}
+                  placeholder="Ghi nháp nhanh · Enter để lưu" aria-label="Ghi nháp nhanh"
+                  className="mt-1.5 w-full rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs text-[var(--vault-ink)] placeholder:text-[var(--vault-muted)] focus:border-[var(--vault-line)] focus:bg-[var(--vault-glass)] focus:outline-none" />
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
+              <GridPopover size={gridPrefs.size} onChange={gridPrefs.saveSize} onPreset={gridPrefs.setPreset} />
+              {windowControls.isDesktop && <div className="flex items-center gap-1">
+                <button type="button" onClick={() => void runWindowAction(() => windowControls.setPinned(!windowControls.isPinnedWindow))}
+                  aria-label={windowControls.isPinnedWindow ? 'Bỏ ghim cửa sổ' : 'Ghim nổi'} aria-pressed={windowControls.isPinnedWindow}
+                  className={`paper-button rounded-lg border border-[var(--vault-line)] p-2 ${windowControls.isPinnedWindow ? 'bg-[var(--vault-accent)] text-white' : 'bg-[var(--vault-glass)] text-[var(--vault-ink)]'}`}><Pin className="h-4 w-4" /></button>
+                <button type="button" onClick={() => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))}
+                  aria-label={windowControls.mode === 'flyout' ? 'Mở rộng Workspace' : 'Thu về Flyout'}
+                  className="paper-button rounded-lg border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2 text-[var(--vault-ink)]">
+                  {windowControls.mode === 'flyout' ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+                </button>
+                <button type="button" onClick={() => void runWindowAction(windowControls.hideWindow)} aria-label="Ẩn VAULT"
+                  className="paper-button rounded-lg border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2 text-[var(--vault-ink)]"><EyeOff className="h-4 w-4" /></button>
+              </div>}
               <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e4dccf] bg-[#fffdf8]/75 p-1" role="group" aria-label="Chế độ xem ghi chú">
                 {viewOptions.map((option) => <button key={option.id} type="button" onClick={() => updateViewMode(option.id)}
                   aria-pressed={effectiveViewMode === option.id}
@@ -328,7 +459,7 @@ function VaultAppContent() {
                       selected={selectedResourceIds.has(resource.id)}
                       onSelectionChange={updateSelection}
                       onDuplicate={(id) => void duplicateResource(id)}
-                      onNotify={(message) => pushToast('success', message)} />
+                      onNotify={(message, type = 'success') => pushToast(type, message)} />
                   </div>;
                 })}
               </div>
@@ -393,7 +524,7 @@ function VaultAppContent() {
                 selected={selectedResourceIds.has(resource.id)}
                 onSelectionChange={updateSelection}
                 onDuplicate={(id) => void duplicateResource(id)}
-                onNotify={(message) => pushToast('success', message)} />
+                onNotify={(message, type = 'success') => pushToast(type, message)} />
               </div>)}
             </div>}
         </section>
@@ -431,8 +562,13 @@ function VaultAppContent() {
           favoritesOnly: false,
           pinnedOnly: false
         }))}
+        actions={commandActions}
       />
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      <DynamicPill message={latestToast?.message ?? ''} actionLabel={latestToast?.actionLabel}
+        onAction={latestToast?.onAction ? async () => {
+          await latestToast.onAction?.();
+          dismissToast(latestToast.id);
+        } : undefined} />
     </div>
   );
 }

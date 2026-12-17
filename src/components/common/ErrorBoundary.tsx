@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 transition"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#6E5B45] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#584832]"
             >
               <RotateCcw className="h-4 w-4" />
               Tải lại VAULT
