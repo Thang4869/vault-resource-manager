@@ -27,14 +27,17 @@ function VaultAppContent() {
   const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
     { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
     { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
-    { id: 'masonry', label: 'Masonry' }, { id: 'tiles', label: 'Tiles' }
+    { id: 'masonry', label: 'Masonry' }, { id: 'tiles', label: 'Tiles' },
+    { id: 'table', label: 'Table' }, { id: 'strip', label: 'Strip' }
   ];
   const viewClasses: Record<ResourceViewMode, string> = {
     list: 'grid grid-cols-1 gap-3', 'compact-list': 'grid grid-cols-1 gap-1.5',
     grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3',
     cards: 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3',
     masonry: 'vault-masonry columns-1 gap-4 sm:columns-2 xl:columns-3',
-    tiles: 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5'
+    tiles: 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5',
+    table: 'vault-table-view',
+    strip: 'vault-strip-view flex gap-3 overflow-x-auto pb-2'
   };
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
 
