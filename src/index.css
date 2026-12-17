@@ -788,10 +788,11 @@ body {
 /* Dialogs close with the same restrained motion used by their entrance. */
 .vault-modal-overlay--exiting {
   animation: vault-modal-overlay-exit 160ms var(--motion-ease) both;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .vault-modal-panel--exiting {
   animation: vault-modal-exit 160ms var(--motion-ease) both;
+  pointer-events: none;
 }
 @keyframes vault-modal-overlay-exit {
   to { opacity: 0; }
