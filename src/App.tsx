@@ -322,9 +322,10 @@ function VaultAppContent() {
                       onKeyDown={(event) => {
                         if (event.key !== 'Enter' || !quickCapture.trim()) return;
                         event.preventDefault();
+                        const quickCaptureDetails = event.currentTarget.closest('details');
                         void captureText(quickCapture).then(() => {
                           setQuickCapture('');
-                          event.currentTarget.closest('details')?.removeAttribute('open');
+                          quickCaptureDetails?.removeAttribute('open');
                         }).catch((error: unknown) =>
                           pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung.')
                         );
