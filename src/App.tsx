@@ -76,7 +76,7 @@ function VaultAppContent() {
       } else if ((event.ctrlKey || event.metaKey) && event.key === '\\') {
         event.preventDefault();
         setSidebarCollapsed((collapsed) => !collapsed);
-
+      }
     };
     window.addEventListener('keydown', handleCommandShortcut);
     return () => window.removeEventListener('keydown', handleCommandShortcut);
