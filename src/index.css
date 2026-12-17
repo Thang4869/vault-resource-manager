@@ -66,3 +66,8 @@
 @media (max-width: 639px) {
   .vault-app[data-density='compact'] main > section { padding-left: .75rem; padding-right: .75rem; }
 }
+
+
+.vault-app[data-view-mode='strip'] .vault-strip-view > .vault-resource-item { flex: 0 0 min(82vw, 19rem); }
+.vault-app[data-view-mode='table'] .vault-table-view { overflow-x: auto; border: 1px solid var(--vault-line); border-radius: 1rem; background: rgba(255,253,248,.9); }
+.vault-app[data-view-mode='table'] .vault-table-view .vault-resource-item { display: none; }
