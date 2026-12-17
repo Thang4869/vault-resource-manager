@@ -75,9 +75,10 @@ export function ModalShell({
         return;
       }
 
-      const initial = panel.querySelector<HTMLElement>(
-        '[data-autofocus], input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
+      const initial = panel.querySelector<HTMLElement>('[data-autofocus]') ??
+        panel.querySelector<HTMLElement>(
+          'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
       (initial ?? panel).focus({ preventScroll: true });
     });
 
