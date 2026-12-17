@@ -43,12 +43,18 @@ export function useVault() {
       onAction: action?.onAction
     }]);
     setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== id));
+      setToasts((prev) => prev.map((item) => item.id === id ? { ...item, isExiting: true } : item));
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((item) => item.id !== id));
+      }, 160);
     }, action ? 5000 : 3500);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((item) => item.id !== id));
+    setToasts((prev) => prev.map((item) => item.id === id ? { ...item, isExiting: true } : item));
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 160);
   }, []);
 
   useEffect(() => {

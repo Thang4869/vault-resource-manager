@@ -3,6 +3,7 @@ import { Download, FileCode2, ShieldCheck, Upload, X } from 'lucide-react';
 import { RestoreMode, RestoreReport } from '../../domain/types';
 import { vaultServices } from '../../services/ServiceContainer';
 import { ModalShell } from '../common/ModalShell';
+import { useModalCloseTransition } from '../../hooks/useModalCloseTransition';
 
 interface BackupModalProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface BackupModalProps {
 }
 
 export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalProps) {
+  const { isClosing, requestClose } = useModalCloseTransition(onClose);
   const [mode, setMode] = useState<RestoreMode>('merge');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -64,7 +66,7 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
     setBusy(true);
     try {
       await onRestore(await file.text(), mode);
-      onClose();
+      requestClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Tệp sao lưu không hợp lệ.');
     } finally {
@@ -77,7 +79,8 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
   return (
     <ModalShell
       open={open}
-      onClose={busy ? () => undefined : onClose}
+      onClose={busy ? () => undefined : requestClose}
+      closing={isClosing}
       closeOnBackdrop={!busy}
       titleId="backup-modal-title"
       panelClassName="max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
@@ -90,7 +93,7 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
               <ShieldCheck className="h-5 w-5 text-[#82977d]" /> Sao lưu & khôi phục
             </h2>
           </div>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Đóng cửa sổ sao lưu"
+          <button type="button" onClick={requestClose} disabled={busy} aria-label="Đóng cửa sổ sao lưu"
             className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3] disabled:opacity-40"><X className="h-5 w-5" /></button>
         </header>
 

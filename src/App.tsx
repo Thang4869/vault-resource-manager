@@ -587,7 +587,7 @@ function VaultAppContent() {
         onClose={() => { setCollectionModalOpen(false); setEditingCollection(null); }}
         onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }}
         onUpdate={async (id, patch) => { await updateCollection(id, patch); }} />
-      <BackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
+      <BackupModal key={backupModalOpen ? 'open' : 'closed'} open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
       <CommandPalette
         key={`${commandPaletteOpen ? 'open' : 'closed'}-${filter.query ?? ''}`}
         open={commandPaletteOpen}
@@ -608,10 +608,12 @@ function VaultAppContent() {
         actions={commandActions}
       />
       <DynamicPill message={latestToast?.message ?? ''} actionLabel={latestToast?.actionLabel}
+        isExiting={latestToast?.isExiting}
         onAction={latestToast?.onAction ? async () => {
           await latestToast.onAction?.();
           dismissToast(latestToast.id);
-        } : undefined} />
+        } : undefined}
+        onDismiss={latestToast ? () => dismissToast(latestToast.id) : undefined} />
     </div>
   );
 }

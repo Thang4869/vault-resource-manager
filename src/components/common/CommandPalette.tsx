@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Collection, VaultResource } from '../../domain/types';
 import { ModalShell } from './ModalShell';
+import { useModalCloseTransition } from '../../hooks/useModalCloseTransition';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -25,6 +26,7 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { isClosing, requestClose } = useModalCloseTransition(onClose);
 
   useEffect(() => {
     if (open) {
@@ -69,14 +71,15 @@ export function CommandPalette({
       } else {
         onOpenResource(results[activeIndex - actionResults.length - collectionResults.length]);
       }
-      onClose();
+      requestClose();
     }
   };
 
   return (
     <ModalShell
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
+      closing={isClosing}
       titleId="command-palette-title"
       panelClassName="w-full max-w-xl overflow-hidden rounded-t-[24px] border border-[#dcd3c3] bg-[#fffdf8]/95 shadow-2xl backdrop-blur-xl md:mb-[20vh] md:rounded-[24px]"
     >
@@ -95,7 +98,7 @@ export function CommandPalette({
           placeholder="Tìm tài nguyên, bộ sưu tập..."
           className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
         />
-        <button type="button" onClick={onClose} aria-label="Đóng tìm kiếm"
+        <button type="button" onClick={requestClose} aria-label="Đóng tìm kiếm"
           className="rounded-lg p-2 text-[#918675] hover:bg-[#f1ece3]">
           <X className="h-4 w-4" />
         </button>

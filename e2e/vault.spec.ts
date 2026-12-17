@@ -9,8 +9,11 @@ test('first launch seeds exactly once and command palette searches', async ({ pa
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Tìm tài nguyên hoặc bộ sưu tập' }).fill('Tailwind');
-  await expect(page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' })
-    .getByText('Tailwind CSS Documentation', { exact: true })).toBeVisible();
+  const palette = page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' });
+  await expect(palette.getByText('Tailwind CSS Documentation', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveClass(/vault-modal-panel--exiting/);
+  await expect(palette).toHaveCount(0);
 });
 
 test('text resource lifecycle persists after reload', async ({ page, isMobile }) => {
@@ -283,6 +286,11 @@ test('quick capture saves a note without opening the full editor', async ({ page
   await quickCapture.press('Enter');
   await expect(page.getByRole('heading', { name: 'E2E quick capture note', exact: true })).toBeVisible();
   await expect(page.locator('.vault-quick-capture')).not.toHaveAttribute('open', '');
+
+  const toast = page.locator('.vault-dynamic-pill');
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'Đóng thông báo' }).click();
+  await expect(toast).toHaveCount(0);
 });
 
 test('resource action menu supports keyboard navigation and escape', async ({ page }) => {
@@ -300,6 +308,102 @@ test('resource action menu supports keyboard navigation and escape', async ({ pa
   await page.keyboard.press('End');
   await expect(items.last()).toBeFocused();
   await page.keyboard.press('Escape');
+  await expect(menu).toHaveClass(/vault-resource-menu--exiting/);
   await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+
+test('mobile resource sheet follows the visual viewport and keeps save actions reachable', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch-device modal ergonomics');
+  await page.goto('/');
+  const addButton = page.getByRole('button', { name: 'Thêm ghi chú' });
+  await addButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Tạo ghi chú mới' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toBeFocused();
+
+  const viewport = await page.evaluate(() => ({
+    height: window.visualViewport?.height ?? window.innerHeight,
+    width: window.visualViewport?.width ?? window.innerWidth,
+    activeTag: document.activeElement?.tagName
+  }));
+  expect(viewport.activeTag).toBe('DIV');
+
+  const overlayBounds = await page.locator('.vault-modal-overlay').boundingBox();
+  const dialogBounds = await dialog.boundingBox();
+  expect(overlayBounds).not.toBeNull();
+  expect(dialogBounds).not.toBeNull();
+  if (overlayBounds && dialogBounds) {
+    expect(overlayBounds.y).toBeGreaterThanOrEqual(0);
+    expect(overlayBounds.y + overlayBounds.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(dialogBounds.height).toBeLessThanOrEqual(viewport.height);
+    expect(dialogBounds.y + dialogBounds.height).toBeLessThanOrEqual(overlayBounds.y + overlayBounds.height + 1);
+  }
+
+  const title = page.getByLabel('Tiêu đề *');
+  await title.click();
+  await expect(title).toBeFocused();
+  const saveButton = page.getByRole('button', { name: 'Lưu ghi chú' });
+  await expect(saveButton).toBeVisible();
+  await expect(saveButton).toBeInViewport();
+
+  // A reduced visual viewport emulates the space left when the iOS keyboard is open.
+  await page.setViewportSize({ width: 390, height: 480 });
+  const keyboardViewportHeight = await page.evaluate(() =>
+    window.visualViewport?.height ?? window.innerHeight
+  );
+  expect(keyboardViewportHeight).toBeLessThanOrEqual(480);
+  const resizedOverlay = await page.locator('.vault-modal-overlay').boundingBox();
+  const resizedDialog = await dialog.boundingBox();
+  expect(resizedOverlay).not.toBeNull();
+  expect(resizedDialog).not.toBeNull();
+  if (resizedOverlay && resizedDialog) {
+    expect(resizedOverlay.y + resizedOverlay.height).toBeLessThanOrEqual(keyboardViewportHeight + 1);
+    expect(resizedDialog.height).toBeLessThanOrEqual(keyboardViewportHeight);
+    expect(resizedDialog.y + resizedDialog.height).toBeLessThanOrEqual(keyboardViewportHeight + 1);
+  }
+  await expect(saveButton).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Đóng' }).click();
+  await expect(dialog).toHaveClass(/vault-modal-panel--exiting/);
+  await expect(dialog).toHaveCount(0);
+  await expect(addButton).toBeFocused();
+  await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
+});
+
+test('resource modal traps keyboard focus and restores the opener', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop keyboard focus workflow');
+  await page.goto('/');
+  const addButton = page.getByRole('button', { name: 'Ghi chú mới' }).first();
+  await addButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Tạo ghi chú mới' });
+  await expect(page.getByLabel('Tiêu đề *')).toBeFocused();
+
+  const firstFocusable = dialog.getByRole('button', { name: 'Đóng' });
+  const saveButton = dialog.getByRole('button', { name: 'Lưu ghi chú' });
+  await firstFocusable.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(saveButton).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(firstFocusable).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveClass(/vault-modal-panel--exiting/);
+  await expect(dialog).toHaveCount(0);
+  await expect(addButton).toBeFocused();
+});
+
+
+test('grid popover closes with Escape and restores trigger focus', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await trigger.click();
+  const popover = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+  await expect(popover).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
