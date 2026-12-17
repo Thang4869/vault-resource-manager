@@ -59,11 +59,37 @@ function VaultAppContent() {
     nextOrder.splice(to, 0, nextOrder.splice(from, 1)[0]);
     void setResourceOrder(nextOrder);
   };
+  const getDefaultCanvasPosition = (resourceId: string) => {
+    const index = allResources.findIndex((resource) => resource.id === resourceId);
+    const safeIndex = Math.max(0, index);
+    return { x: 16 + (safeIndex % 3) * 315, y: 16 + Math.floor(safeIndex / 3) * 365 };
+  };
+
   const moveCanvasItem = (resourceId: string, x: number, y: number) => {
     setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
-    const maxX = boardRef.current ? Math.max(0, boardRef.current.clientWidth - 300) : x;
-    void setCanvasPosition(resourceId, { x: Math.max(0, Math.min(x, maxX)), y: Math.max(0, y) });
+    const maxX = boardRef.current ? Math.max(0, boardRef.current.clientWidth - 300) : Math.max(0, x);
+    const candidate = {
+      x: Math.max(0, Math.min(Math.round(x / 16) * 16, maxX)),
+      y: Math.max(0, Math.round(y / 16) * 16)
+    };
+    const occupied = allResources
+      .filter((resource) => resource.id !== resourceId)
+      .map((resource) => preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id));
+    const overlaps = (position: { x: number; y: number }) => occupied.some((other) =>
+      position.x < other.x + 296 && position.x + 296 > other.x &&
+      position.y < other.y + 340 && position.y + 340 > other.y
+    );
+    let attempts = 0;
+    while (overlaps(candidate) && attempts < 100) {
+      candidate.y += 352;
+      attempts += 1;
+    }
+    void setCanvasPosition(resourceId, candidate);
   };
+
+  const canvasHeight = Math.max(720, ...orderedResources.map((resource) =>
+    (preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id)).y + 360
+  ));
   const undoLayout = () => {
     if (!previousLayout) return;
     void setResourceOrder(previousLayout.order);
@@ -150,7 +176,7 @@ function VaultAppContent() {
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#918779]">{allResources.length === 0 ? 'Lưu lại một ý tưởng, đường dẫn, màu sắc hoặc đoạn mã mà bạn muốn giữ bên mình.' : 'Thử từ khóa khác hoặc thay đổi bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-6 inline-flex items-center gap-2 rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]"><Plus className="h-4 w-4" />Tạo ghi chú đầu tiên</button>}
             </div> : preferences.viewMode === 'board' ? <div className="overflow-auto rounded-2xl border border-[#e7e0d4] bg-[#f0eadf]/70 p-3">
-              <div ref={boardRef} className={viewClasses.board} onDragOver={(event) => event.preventDefault()}
+              <div ref={boardRef} className={viewClasses.board} style={{ minHeight: canvasHeight }} onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   event.preventDefault();
                   const resourceId = draggedResourceId ?? event.dataTransfer.getData('text/plain');
@@ -160,7 +186,7 @@ function VaultAppContent() {
                   setDraggedResourceId(null);
                 }}>
                 {orderedResources.map((resource, index) => {
-                  const position = preferences.canvasPositions[resource.id] ?? { x: 16 + (index % 3) * 315, y: 16 + Math.floor(index / 3) * 365 };
+                  const position = preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id);
                   return <div key={resource.id} draggable={preferences.arrangeMode}
                     onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
                     onDragEnd={() => setDraggedResourceId(null)}
