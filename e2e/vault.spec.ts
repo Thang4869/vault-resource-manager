@@ -345,6 +345,23 @@ test('mobile resource sheet follows the visual viewport and keeps save actions r
   await expect(saveButton).toBeVisible();
   await expect(saveButton).toBeInViewport();
 
+  // A reduced visual viewport emulates the space left when the iOS keyboard is open.
+  await page.setViewportSize({ width: 390, height: 480 });
+  const keyboardViewportHeight = await page.evaluate(() =>
+    window.visualViewport?.height ?? window.innerHeight
+  );
+  expect(keyboardViewportHeight).toBeLessThanOrEqual(480);
+  const resizedOverlay = await page.locator('.vault-modal-overlay').boundingBox();
+  const resizedDialog = await dialog.boundingBox();
+  expect(resizedOverlay).not.toBeNull();
+  expect(resizedDialog).not.toBeNull();
+  if (resizedOverlay && resizedDialog) {
+    expect(resizedOverlay.y + resizedOverlay.height).toBeLessThanOrEqual(keyboardViewportHeight + 1);
+    expect(resizedDialog.height).toBeLessThanOrEqual(keyboardViewportHeight);
+    expect(resizedDialog.y + resizedDialog.height).toBeLessThanOrEqual(keyboardViewportHeight + 1);
+  }
+  await expect(saveButton).toBeInViewport();
+
   await page.getByRole('button', { name: 'Đóng' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(addButton).toBeFocused();
