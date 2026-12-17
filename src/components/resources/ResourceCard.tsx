@@ -212,7 +212,7 @@ export function ResourceCard({
     <article
     onContextMenu={(event) => {
       event.preventDefault();
-      openContextMenu(event);
+      showContextMenu(event);
     }}
     data-resource-type={resource.type}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex min-h-[250px] flex-col overflow-visible rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
