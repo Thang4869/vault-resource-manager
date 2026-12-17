@@ -185,11 +185,10 @@ function VaultAppContent() {
                         ? { ...current, x: current.originX + event.clientX - current.startX, y: current.originY + event.clientY - current.startY }
                         : current)}
                       onPointerUp={(event) => {
-                        setCanvasPointerDrag((current) => {
-                          if (!current || current.resourceId !== resource.id || current.pointerId !== event.pointerId) return current;
-                          moveCanvasItem(resource.id, current.x, current.y);
-                          return null;
-                        });
+                        if (canvasPointerDrag?.resourceId === resource.id && canvasPointerDrag.pointerId === event.pointerId) {
+                          moveCanvasItem(resource.id, canvasPointerDrag.x, canvasPointerDrag.y);
+                        }
+                        setCanvasPointerDrag(null);
                       }}
                       onPointerCancel={() => setCanvasPointerDrag(null)}>Kéo để di chuyển</button>}
                     <ResourceCard resource={resource} collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
