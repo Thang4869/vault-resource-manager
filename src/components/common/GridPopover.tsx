@@ -19,7 +19,7 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
         aria-expanded={open} aria-label="Điều chỉnh lưới" onClick={() => setOpen((value) => !value)}>
         <Grid2X2 className="h-4 w-4" /> {size.columns}×{size.rows}
       </button>
-      {open && <div className="glass-panel absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl p-4 shadow-xl" role="dialog" aria-label="Tùy chỉnh lưới">
+      {open && <div className="glass-panel vault-popover-panel absolute right-0 top-full z-40 mt-2 rounded-2xl p-4 shadow-xl" role="dialog" aria-label="Tùy chỉnh lưới">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold">Mật độ lưới</h2>
           <button type="button" className="paper-button rounded-lg p-1.5" aria-label="Đóng tùy chỉnh lưới" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>

@@ -160,7 +160,7 @@ export function ResourceCard({
       event.preventDefault();
       openContextMenu(event);
     }}
-    className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col overflow-hidden rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
+    className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col overflow-visible rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
     style={{ backgroundColor: tone.color, borderColor: tone.border }}>
     <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-black/[0.035]" />
     <div className="vault-card-actions absolute right-3 top-12 z-10 flex items-center gap-1 rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass)] p-1 shadow-sm backdrop-blur-xl">
@@ -193,7 +193,7 @@ export function ResourceCard({
           if (contextMenuOpen) setContextMenuOpen(false);
           else openContextMenu(event);
         }}
-          className="paper-button rounded-lg p-2 opacity-70 hover:bg-white/55" title="Thao tác" aria-label="Thao tác">
+          className="paper-button rounded-lg p-2 opacity-70 hover:bg-white/55" title="Thao tác" aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}>
           <MoreVertical className="h-4 w-4" />
         </button>
       </div>
