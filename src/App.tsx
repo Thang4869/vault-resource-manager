@@ -76,10 +76,7 @@ function VaultAppContent() {
       } else if ((event.ctrlKey || event.metaKey) && event.key === '\\') {
         event.preventDefault();
         setSidebarCollapsed((collapsed) => !collapsed);
-      } else if (event.altKey && event.key.toLowerCase() === 'v' && windowControls.isDesktop) {
-        event.preventDefault();
-        void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'));
-      }
+
     };
     window.addEventListener('keydown', handleCommandShortcut);
     return () => window.removeEventListener('keydown', handleCommandShortcut);
@@ -209,6 +206,17 @@ function VaultAppContent() {
       pushToast('error', error instanceof Error ? error.message : 'Không thể điều khiển cửa sổ.');
     }
   };
+  useEffect(() => {
+    if (!windowControls.isDesktop) return;
+    const toggleFlyout = (event: KeyboardEvent) => {
+      if (!event.altKey || event.key.toLowerCase() !== 'v') return;
+      event.preventDefault();
+      void windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout')
+        .catch((error: unknown) => pushToast('error', error instanceof Error ? error.message : 'Không thể chuyển chế độ cửa sổ.'));
+    };
+    window.addEventListener('keydown', toggleFlyout);
+    return () => window.removeEventListener('keydown', toggleFlyout);
+  }, [windowControls.isDesktop, windowControls.mode, windowControls.setWindowMode, pushToast]);
   const latestToast = toasts[toasts.length - 1];
   const commandActions = [
     { id: 'create', label: 'Tạo tài nguyên mới', hint: 'Mở biểu mẫu tạo ghi chú', run: openNewResource },
@@ -229,7 +237,7 @@ function VaultAppContent() {
       hint: 'Thay đổi kích thước cửa sổ',
       run: () => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))
     }, {
-      id: 'hide-window', label: 'Ẩn VAULT', hint: 'Alt + V để mở lại',
+      id: 'hide-window', label: 'Ẩn VAULT', hint: 'Ẩn cửa sổ desktop',
       run: () => void runWindowAction(windowControls.hideWindow)
     }] : [])
   ];
@@ -374,9 +382,9 @@ function VaultAppContent() {
                       <button type="button" onClick={() => void runWindowAction(() => windowControls.setPinned(!windowControls.isPinnedWindow))}
                         aria-pressed={windowControls.isPinnedWindow} className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.isPinnedWindow ? 'Bỏ ghim nổi' : 'Ghim nổi'}</button>
                       <button type="button" onClick={() => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))}
-                        className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.mode === 'flyout' ? 'Mở rộng cửa sổ' : 'Thu về Flyout'}</button>
+                        className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.mode === 'flyout' ? 'Mở rộng · Alt + V' : 'Thu về Flyout · Alt + V'}</button>
                       <button type="button" onClick={() => void runWindowAction(windowControls.hideWindow)}
-                        className="paper-button col-span-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Ẩn VAULT · Alt + V</button>
+                        className="paper-button col-span-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Ẩn cửa sổ</button>
                     </div>
                   </div>}
                 </div>
