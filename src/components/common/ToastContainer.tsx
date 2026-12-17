@@ -6,6 +6,7 @@ export interface ToastMessage {
   message: string;
   actionLabel?: string;
   onAction?: () => void | Promise<void>;
+  isExiting?: boolean;
 }
 
 interface ToastContainerProps {
