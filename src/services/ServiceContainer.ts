@@ -26,12 +26,7 @@ export class ServiceContainer {
     this.resourceService = new ResourceService(this.resourceRepo, this.tagRepo);
     this.collectionService = new CollectionService(this.collectionRepo, this.resourceRepo);
     this.backupService = new BackupService(this.resourceRepo, this.collectionRepo, this.tagRepo, db);
-    this.seedService = new SeedService(
-      this.resourceRepo,
-      this.collectionRepo,
-      this.resourceService,
-      this.collectionService
-    );
+    this.seedService = new SeedService(db);
   }
 }
 

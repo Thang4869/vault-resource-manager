@@ -4,7 +4,8 @@ import { ChecksumUtils } from '../utils/ChecksumUtils';
 import { ImageDataUrlValidator } from './ImageDataUrlValidator';
 
 export class BackupValidator {
-  public static readonly CURRENT_SCHEMA_VERSION = 1;
+  public static readonly CURRENT_SCHEMA_VERSION = 2;
+  public static readonly MIN_SCHEMA_VERSION = 1;
   public static readonly MAX_BACKUP_BYTES = 50 * 1024 * 1024;
   public static readonly MAX_RECORDS = 10_000;
 
@@ -32,7 +33,7 @@ export class BackupValidator {
     if (
       !Number.isInteger(parsed.schemaVersion) ||
       typeof parsed.schemaVersion !== 'number' ||
-      parsed.schemaVersion < 1 ||
+      parsed.schemaVersion < this.MIN_SCHEMA_VERSION ||
       parsed.schemaVersion > this.CURRENT_SCHEMA_VERSION
     ) {
       throw new ImportExportError(`Phiên bản schema (${String(parsed.schemaVersion)}) không được hỗ trợ.`);
@@ -56,6 +57,25 @@ export class BackupValidator {
     }
     if (!tags.every((item) => this.isValidTag(item))) {
       throw new ImportExportError('Một hoặc nhiều tag trong bản sao lưu không hợp lệ.');
+    }
+    const resourceIds = new Set<string>();
+    for (const resource of resources) {
+      if (!this.isRecord(resource) || typeof resource.id !== 'string') {
+        throw new ImportExportError('Một hoặc nhiều tài nguyên có mã định danh không hợp lệ.');
+      }
+      if (resourceIds.has(resource.id)) {
+        throw new ImportExportError(`Bản sao lưu có tài nguyên trùng mã định danh: ${resource.id}`);
+      }
+      resourceIds.add(resource.id);
+    }
+    const collectionIds = new Set(collections.map((collection) => collection.id));
+    for (const resource of resources) {
+      if (!this.isRecord(resource) || !('collectionId' in resource)) continue;
+      if (resource.collectionId !== null &&
+        typeof resource.collectionId === 'string' &&
+        !collectionIds.has(resource.collectionId)) {
+        throw new ImportExportError(`Tài nguyên tham chiếu collection không tồn tại: ${resource.collectionId}`);
+      }
     }
     if (typeof parsed.checksum !== 'string' || !parsed.checksum.trim()) {
       throw new ImportExportError('Bản sao lưu thiếu checksum để xác minh tính toàn vẹn.');

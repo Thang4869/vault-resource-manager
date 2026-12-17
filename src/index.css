@@ -15,6 +15,16 @@
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --vault-paper: #171714;
+  --vault-surface: #23231f;
+  --vault-ink: #e9e4da;
+  --vault-muted: #aaa393;
+  --vault-line: #3a3933;
+  --vault-accent: #b89e78;
+}
+
 @layer base {
   html { min-width: 320px; background: var(--vault-paper); scroll-behavior: smooth; }
   body {
@@ -48,6 +58,60 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .paper-card:hover, .paper-button:active { transform: none; }
+}
+
+.vault-modal-panel {
+  animation: vault-modal-enter var(--motion-base) var(--motion-ease) both;
+}
+.vault-toast {
+  animation: vault-toast-enter var(--motion-base) var(--motion-ease) both;
+}
+@keyframes vault-modal-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes vault-toast-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.vault-app[data-theme='dark'] {
+  background: #171714 !important;
+  color: #e9e4da;
+}
+.vault-app[data-theme='dark'] aside,
+.vault-app[data-theme='dark'] nav,
+.vault-app[data-theme='dark'] header {
+  background: rgba(28,28,25,.96) !important;
+  border-color: #3a3933 !important;
+}
+.vault-app[data-theme='dark'] .paper-control,
+.vault-app[data-theme='dark'] [class*="bg-[#fffdf8]"],
+.vault-app[data-theme='dark'] [class*="bg-[#fbf8f1]"],
+.vault-app[data-theme='dark'] [class*="bg-[#f4efe6]"] {
+  background-color: #23231f !important;
+  border-color: #3a3933 !important;
+  color: #e9e4da;
+}
+.vault-app[data-theme='dark'] [class*="border-[#e"] {
+  border-color: #3a3933 !important;
+}
+.vault-app[data-theme='dark'] [class*="text-[#"] {
+  color: #bcb4a5;
+}
+
+@media (max-width: 639px) {
+  .vault-app button,
+  .vault-app input,
+  .vault-app select {
+    min-height: 44px;
+  }
+  .vault-app nav button {
+    min-height: 48px;
+  }
+  .vault-modal-panel {
+    animation-duration: var(--motion-fast);
+  }
 }
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }

@@ -1,15 +1,17 @@
 import { useCallback } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { WorkspaceDensity, WorkspacePreferences, ResourceViewMode } from '../domain/types';
+import { ThemeMode, WorkspaceDensity, WorkspacePreferences, ResourceViewMode } from '../domain/types';
 import { defaultVaultDb } from '../infrastructure/db/VaultDatabase';
 
 const DEFAULT_PREFERENCES: WorkspacePreferences = {
   key: 'workspace',
+  theme: 'light',
   density: 'comfortable',
   viewMode: 'cards',
   arrangeMode: false,
   resourceOrder: [],
-  canvasPositions: {}
+  canvasPositions: {},
+  collectionLayouts: {}
 };
 
 export function useWorkspacePreferences() {
@@ -64,5 +66,20 @@ export function useWorkspacePreferences() {
     (arrangeMode: boolean) => updatePreferences({ arrangeMode }),
     [updatePreferences]
   );
-  return { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode };
+  const setTheme = useCallback(
+    (theme: ThemeMode) => updatePreferences({ theme }),
+    [updatePreferences]
+  );
+  const setCollectionLayout = useCallback(
+    (collectionId: string, layout: { density: WorkspaceDensity; viewMode: ResourceViewMode }) => {
+      return updatePreferences({
+        collectionLayouts: {
+          ...(preferences.collectionLayouts ?? {}),
+          [collectionId]: layout
+        }
+      });
+    },
+    [preferences.collectionLayouts, updatePreferences]
+  );
+  return { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout, setTheme };
 }

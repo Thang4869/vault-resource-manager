@@ -26,6 +26,11 @@ export interface Collection {
   id: string; name: string; icon: string; color: string; description?: string; createdAt: number; updatedAt: number;
 }
 export interface Tag { name: string; color?: string; createdAt: number; }
+export interface VaultMetadata {
+  key: string;
+  version: number;
+  updatedAt: number;
+}
 export interface ResourceFilter {
   query?: string; type?: ResourceType | 'all'; collectionId?: string | 'all' | 'uncategorized';
   tag?: string | null; favoritesOnly?: boolean; pinnedOnly?: boolean; sortBy?: SortOption;
@@ -56,12 +61,18 @@ export interface RestoreReport {
 
 export type WorkspaceDensity = 'comfortable' | 'compact';
 export type ResourceViewMode = 'list' | 'compact-list' | 'grid' | 'cards' | 'masonry' | 'tiles' | 'table' | 'strip' | 'board';
+export type ThemeMode = 'light' | 'dark' | 'system';
 
 export interface WorkspacePreferences {
   key: 'workspace';
+  theme: ThemeMode;
   density: WorkspaceDensity;
   viewMode: ResourceViewMode;
   arrangeMode: boolean;
   resourceOrder: string[];
   canvasPositions: Record<string, { x: number; y: number }>;
+  collectionLayouts: Record<string, {
+    density: WorkspaceDensity;
+    viewMode: ResourceViewMode;
+  }>;
 }

@@ -88,6 +88,44 @@ describe('BackupService', () => {
     expect(await services.resourceRepo.count()).toBe(0);
   });
 
+  it('rejects duplicate IDs and dangling collection references before writing', async () => {
+    const exported = await services.backupService.exportBackup();
+    exported.data.resources.push({
+      id: 'dangling-resource',
+      type: 'text',
+      title: 'Dangling',
+      content: 'Keep references valid',
+      collectionId: 'missing_collection',
+      tags: [],
+      isFavorite: false,
+      isPinned: false,
+      createdAt: 1,
+      updatedAt: 1
+    });
+    exported.checksum = ChecksumUtils.compute(exported.data);
+
+    await expect(
+      services.backupService.restoreBackup(JSON.stringify(exported), 'replace')
+    ).rejects.toThrow(ImportExportError);
+
+    const duplicate = await services.backupService.exportBackup();
+    if (duplicate.data.resources.length === 0) {
+      await services.resourceService.create({
+        type: 'text',
+        title: 'One',
+        content: 'duplicate test'
+      });
+    }
+    const exportedWithDuplicate = await services.backupService.exportBackup();
+    const first = exportedWithDuplicate.data.resources[0];
+    exportedWithDuplicate.data.resources.push({ ...first });
+    exportedWithDuplicate.checksum = ChecksumUtils.compute(exportedWithDuplicate.data);
+
+    await expect(
+      services.backupService.restoreBackup(JSON.stringify(exportedWithDuplicate), 'replace')
+    ).rejects.toThrow(ImportExportError);
+  });
+
   it('rolls back a replace restore when any table write fails', async () => {
     await services.resourceService.create({
       type: 'text', title: 'Existing local data', content: 'Must survive failed restore'

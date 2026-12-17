@@ -4,6 +4,8 @@ export interface ToastMessage {
   id: string;
   type: 'success' | 'error' | 'info';
   message: string;
+  actionLabel?: string;
+  onAction?: () => void | Promise<void>;
 }
 
 interface ToastContainerProps {
@@ -27,9 +29,15 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         const Icon = toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? AlertCircle : Info;
         return (
           <div key={toast.id} role={toast.type === 'error' ? 'alert' : 'status'}
-            className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg shadow-[#524430]/10 backdrop-blur-md ${style.container}`}>
+            className={`vault-toast flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg shadow-[#524430]/10 backdrop-blur-md ${style.container}`}>
             <Icon className={`h-4 w-4 shrink-0 ${style.icon}`} />
             <span className="min-w-0 flex-1 leading-snug">{toast.message}</span>
+            {toast.actionLabel && toast.onAction && (
+              <button type="button" onClick={() => void toast.onAction?.()}
+                className="paper-button shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold underline underline-offset-2 hover:bg-black/5">
+                {toast.actionLabel}
+              </button>
+            )}
             <button type="button" onClick={() => onDismiss(toast.id)} aria-label="Đóng thông báo"
               className="paper-button rounded-lg p-1 opacity-60 hover:bg-black/5 hover:opacity-100">
               <X className="h-4 w-4" />
