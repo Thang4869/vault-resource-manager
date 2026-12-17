@@ -45,10 +45,10 @@ function VaultAppContent() {
     board: 'vault-board relative min-h-[720px] min-w-[980px]'
   };
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
-  const orderedResources = [...filteredResources].sort((left, right) => {
-    const order = new Map(preferences.resourceOrder.map((id, index) => [id, index]));
-    return (order.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(right.id) ?? Number.MAX_SAFE_INTEGER);
-  });
+  const resourceOrderIndex = new Map(preferences.resourceOrder.map((id, index) => [id, index]));
+  const orderedResources = [...filteredResources].sort((left, right) =>
+    (resourceOrderIndex.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (resourceOrderIndex.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+  );
   const moveResource = (resourceId: string, targetId: string) => {
     if (resourceId === targetId) return;
     const nextOrder = orderedResources.map((resource) => resource.id);
@@ -185,7 +185,7 @@ function VaultAppContent() {
                   moveCanvasItem(resourceId, event.clientX - bounds.left - 120, event.clientY - bounds.top - 20);
                   setDraggedResourceId(null);
                 }}>
-                {orderedResources.map((resource, index) => {
+                {orderedResources.map((resource) => {
                   const position = preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id);
                   return <div key={resource.id} draggable={preferences.arrangeMode}
                     onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
