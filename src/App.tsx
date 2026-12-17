@@ -42,10 +42,9 @@ function VaultAppContent() {
   const [systemDark, setSystemDark] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
-  const { preferences, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setTheme } = useWorkspacePreferences();
+  const { preferences, setResourceOrder, setCanvasPosition, setTheme } = useWorkspacePreferences();
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
   const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
-  const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
   const layoutKey = filter.collectionId && filter.collectionId !== 'all'
@@ -144,7 +143,6 @@ function VaultAppContent() {
     const from = nextOrder.indexOf(resourceId);
     const to = nextOrder.indexOf(targetId);
     if (from < 0 || to < 0) return;
-    setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
     nextOrder.splice(to, 0, nextOrder.splice(from, 1)[0]);
     void setResourceOrder(nextOrder);
   };
@@ -154,7 +152,6 @@ function VaultAppContent() {
   };
 
   const moveCanvasItem = (resourceId: string, x: number, y: number) => {
-    setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
     const maxX = boardRef.current ? Math.max(0, boardRef.current.clientWidth - 300) : Math.max(0, x);
     const occupied = allResources
       .filter((resource) => resource.id !== resourceId)
@@ -166,13 +163,6 @@ function VaultAppContent() {
   const canvasHeight = Math.max(720, ...orderedResources.map((resource) =>
     (preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id )).y + 480
   ));
-  const undoLayout = () => {
-    if (!previousLayout) return;
-    void setResourceOrder(previousLayout.order);
-    void setCanvasPositions(previousLayout.positions);
-    setPreviousLayout(null);
-  };
-
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
   const captureText = async (text: string) => {
     const input = ClipboardSmartParser.parse(text);
