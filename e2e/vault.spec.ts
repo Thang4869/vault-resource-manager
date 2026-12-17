@@ -56,9 +56,13 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
   await expect(page.getByText(/Đã chọn 2/)).toBeVisible();
   await page.getByRole('button', { name: 'Yêu thích đã chọn' }).click();
 
-  await page.getByText('Tùy chọn', { exact: true }).click();
-  await page.getByRole('button', { name: 'Gallery', exact: true }).click();
-  await expect(page.locator('.vault-app')).toHaveAttribute('data-view-mode', 'gallery');
+  const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await gridTrigger.click();
+  const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+  await expect(gridDialog).toBeVisible();
+  await gridDialog.getByRole('button', { name: '5×5', exact: true }).click();
+  await expect(gridTrigger).toContainText('5×5');
+  await expect(page.locator('.vault-app')).toHaveAttribute('data-grid-density', '5x5');
 });
 
 test('offline create and reload remains usable', async ({ page, context, isMobile }) => {
