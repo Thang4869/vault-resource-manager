@@ -251,7 +251,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
     const style = getComputedStyle(element);
     const bounds = element.getBoundingClientRect();
     const color = style.backgroundColor;
-    const channels = color.match(/[\\d.]+/g)?.map(Number) ?? [];
+    const channels = color.match(/[0-9.]+/g)?.map(Number) ?? [];
     return {
       backgroundColor: color,
       alpha: channels.length >= 4 ? channels[3] : 1,
