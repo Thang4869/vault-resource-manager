@@ -1,5 +1,5 @@
 import { Check, Code2, Copy, CopyPlus, ExternalLink, FileText, Heart, Image as ImageIcon, Link2, MoreVertical, Palette, Pencil, Pin, Trash2 } from 'lucide-react';
-import { MouseEvent, useEffect, useRef, useState } from 'react';
+import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
@@ -45,10 +45,10 @@ export function ResourceCard({
   const contextMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const contextMenuCloseTimeoutRef = useRef<number | null>(null);
 
-  const closeContextMenu = () => {
+  const closeContextMenu = useCallback(() => {
     if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) {
-      closeContextMenu();
+      setContextMenuOpen(false);
       setContextMenuPresent(false);
       setContextMenuClosing(false);
       return;
@@ -60,7 +60,7 @@ export function ResourceCard({
       setContextMenuClosing(false);
       contextMenuCloseTimeoutRef.current = null;
     }, 140);
-  };
+  }, []);
 
   const showContextMenu = (event: MouseEvent<HTMLElement>) => {
     if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
@@ -122,7 +122,7 @@ export function ResourceCard({
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', handleMenuKeyboard);
     };
-  }, [contextMenuOpen]);
+  }, [contextMenuOpen, closeContextMenu]);
 
   useEffect(() => () => {
     if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
