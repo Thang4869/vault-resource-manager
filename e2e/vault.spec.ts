@@ -363,6 +363,7 @@ test('mobile resource sheet follows the visual viewport and keeps save actions r
   await expect(saveButton).toBeInViewport();
 
   await page.getByRole('button', { name: 'Đóng' }).click();
+  await expect(dialog).toHaveClass(/vault-modal-panel--exiting/);
   await expect(dialog).toHaveCount(0);
   await expect(addButton).toBeFocused();
   await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
@@ -386,6 +387,7 @@ test('resource modal traps keyboard focus and restores the opener', async ({ pag
   await expect(firstFocusable).toBeFocused();
 
   await page.keyboard.press('Escape');
+  await expect(dialog).toHaveClass(/vault-modal-panel--exiting/);
   await expect(dialog).toHaveCount(0);
   await expect(addButton).toBeFocused();
 });
