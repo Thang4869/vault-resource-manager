@@ -762,3 +762,24 @@ body {
     min-height: 48px;
   }
 }
+
+
+/* Short exit feedback complements the existing enter motion without blocking interaction. */
+.vault-pill-exit {
+  animation: vault-pill-exit 160ms var(--motion-ease) both;
+  pointer-events: none;
+}
+@keyframes vault-pill-exit {
+  to { opacity: 0; transform: translate(-50%, -6px) scale(.97); }
+}
+.vault-popover-panel--exiting {
+  animation: vault-popover-exit 140ms var(--motion-ease) both;
+  pointer-events: none;
+}
+@keyframes vault-popover-exit {
+  to { opacity: 0; transform: translateY(-4px) scale(.985); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-pill-exit,
+  .vault-popover-panel--exiting { animation: none; }
+}
