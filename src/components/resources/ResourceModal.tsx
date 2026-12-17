@@ -81,7 +81,7 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
     open={open}
     onClose={onClose}
     titleId="resource-modal-title"
-    panelClassName="max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
+    panelClassName="vault-modal-panel--sheet w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
   >
       <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
         <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Một điều muốn lưu lại</p><h2 id="resource-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa ghi chú' : 'Tạo ghi chú mới'}</h2></div>
@@ -115,7 +115,7 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
         </div>
         <div><label className={labelClass}>Mô tả ngắn · không bắt buộc</label><input type="text" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Thêm một chút ngữ cảnh..." className={fieldClass} /></div>
         {errors.form && <p role="alert" className="rounded-xl bg-[#f9e7e5] px-3 py-2 text-xs text-[#a34e55]">{errors.form}</p>}
-        <div className="flex justify-end gap-2 border-t border-[#eee8dd] pt-4">
+        <div className="vault-modal-actions flex justify-end gap-2 border-t border-[#eee8dd] pt-4">
           <button type="button" onClick={onClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button>
           <button type="submit" disabled={submitting} className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#62513d] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Lưu ghi chú'}</button>
         </div>
