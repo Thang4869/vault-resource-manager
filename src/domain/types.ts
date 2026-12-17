@@ -26,6 +26,11 @@ export interface Collection {
   id: string; name: string; icon: string; color: string; description?: string; createdAt: number; updatedAt: number;
 }
 export interface Tag { name: string; color?: string; createdAt: number; }
+export interface VaultMetadata {
+  key: string;
+  version: number;
+  updatedAt: number;
+}
 export interface ResourceFilter {
   query?: string; type?: ResourceType | 'all'; collectionId?: string | 'all' | 'uncategorized';
   tag?: string | null; favoritesOnly?: boolean; pinnedOnly?: boolean; sortBy?: SortOption;

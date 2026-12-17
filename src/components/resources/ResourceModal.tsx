@@ -5,6 +5,7 @@ import { Collection, CreateResourceInput, PaperTone, ResourceType, UpdateResourc
 import { ColorUtils } from '../../utils/ColorUtils';
 import { ResourceValidator } from '../../validators/ResourceValidator';
 import { PAPER_TONES } from '../../constants/paperTones';
+import { ModalShell } from '../common/ModalShell';
 
 interface ResourceModalProps {
   open: boolean; editing: VaultResource | null; collections: Collection[]; defaultCollectionId?: string | null;
@@ -98,10 +99,14 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
     } finally { setSubmitting(false); }
   };
 
-  return <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#302b24]/35 p-0 backdrop-blur-[3px] md:items-center md:p-4">
-    <div className="max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7">
+  return <ModalShell
+    open={open}
+    onClose={onClose}
+    titleId="resource-modal-title"
+    panelClassName="max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
+  >
       <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
-        <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Một điều muốn lưu lại</p><h2 className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa ghi chú' : 'Tạo ghi chú mới'}</h2></div>
+        <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Một điều muốn lưu lại</p><h2 id="resource-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa ghi chú' : 'Tạo ghi chú mới'}</h2></div>
         <button type="button" onClick={onClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
       </div>
 
@@ -137,6 +142,5 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
           <button type="submit" disabled={submitting} className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#62513d] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Lưu ghi chú'}</button>
         </div>
       </form>
-    </div>
-  </div>;
+  </ModalShell>;
 }

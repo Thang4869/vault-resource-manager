@@ -27,9 +27,19 @@ export function useVault() {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [ready, setReady] = useState(false);
 
-  const pushToast = useCallback((type: ToastMessage['type'], message: string) => {
+  const pushToast = useCallback((
+    type: ToastMessage['type'],
+    message: string,
+    action?: { label: string; onAction: () => void | Promise<void> }
+  ) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, type, message }]);
+    setToasts((prev) => [...prev, {
+      id,
+      type,
+      message,
+      actionLabel: action?.label,
+      onAction: action?.onAction
+    }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 3500);
@@ -95,10 +105,18 @@ export function useVault() {
 
   const deleteResource = useCallback(
     async (id: string) => {
+      const deleted = allResources.find((resource) => resource.id === id);
+      if (!deleted) return;
       await vaultServices.resourceService.remove(id);
-      pushToast('info', 'Đã xóa tài nguyên.');
+      pushToast('info', 'Đã xóa tài nguyên.', {
+        label: 'Hoàn tác',
+        onAction: async () => {
+          await vaultServices.resourceRepo.save(deleted);
+          pushToast('success', 'Đã khôi phục tài nguyên.');
+        }
+      });
     },
-    [pushToast]
+    [allResources, pushToast]
   );
 
   const toggleFavorite = useCallback(async (id: string) => {
@@ -120,11 +138,23 @@ export function useVault() {
 
   const deleteCollection = useCallback(
     async (id: string) => {
+      const deletedCollection = collections.find((collection) => collection.id === id);
+      if (!deletedCollection) return;
+      const affectedResources = allResources.filter((resource) => resource.collectionId === id);
       await vaultServices.collectionService.remove(id);
       setFilter((prev) => (prev.collectionId === id ? { ...prev, collectionId: 'all' } : prev));
-      pushToast('info', 'Đã xóa collection (tài nguyên bên trong vẫn được giữ lại).');
+      pushToast('info', 'Đã xóa collection (tài nguyên bên trong vẫn được giữ lại).', {
+        label: 'Hoàn tác',
+        onAction: async () => {
+          await vaultServices.collectionRepo.save(deletedCollection);
+          await Promise.all(affectedResources.map((resource) =>
+            vaultServices.resourceRepo.save({ ...resource, collectionId: id, updatedAt: Date.now() })
+          ));
+          pushToast('success', 'Đã khôi phục collection và liên kết tài nguyên.');
+        }
+      });
     },
-    [pushToast]
+    [allResources, collections, pushToast]
   );
 
   const restoreBackup = useCallback(

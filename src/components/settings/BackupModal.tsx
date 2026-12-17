@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download, FileCode2, ShieldCheck, Upload, X } from 'lucide-react';
 import { RestoreMode, RestoreReport } from '../../domain/types';
 import { vaultServices } from '../../services/ServiceContainer';
+import { ModalShell } from '../common/ModalShell';
 
 interface BackupModalProps {
   open: boolean;
@@ -74,9 +75,14 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
   const buttonClass = 'paper-button inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-medium disabled:cursor-wait disabled:opacity-50';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#302b24]/35 p-0 backdrop-blur-[3px] md:items-center md:p-4">
-      <section role="dialog" aria-modal="true" aria-labelledby="backup-modal-title"
-        className="max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7">
+    <ModalShell
+      open={open}
+      onClose={busy ? () => undefined : onClose}
+      closeOnBackdrop={!busy}
+      titleId="backup-modal-title"
+      panelClassName="max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
+    >
+      <section>
         <header className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Giữ an toàn những điều đã lưu</p>
@@ -132,6 +138,6 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
           </section>
         </div>
       </section>
-    </div>
+    </ModalShell>
   );
 }
