@@ -40,6 +40,7 @@ export function ResourceCard({
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const contextMenuRef = useRef<HTMLDivElement | null>(null);
+  const contextMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [favoriteOverride, setFavoriteOverride] = useState<{ baseline: boolean; value: boolean } | null>(null);
   const [pinOverride, setPinOverride] = useState<{ baseline: boolean; value: boolean } | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -60,19 +61,41 @@ export function ResourceCard({
 
   useEffect(() => {
     if (!contextMenuOpen) return;
+
+    const getMenuItems = () => Array.from(
+      contextMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+    );
+    getMenuItems()[0]?.focus();
+
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (event.target instanceof Node && !contextMenuRef.current?.contains(event.target)) {
         setContextMenuOpen(false);
       }
     };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setContextMenuOpen(false);
+    const handleMenuKeyboard = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setContextMenuOpen(false);
+        contextMenuTriggerRef.current?.focus();
+        return;
+      }
+
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const items = getMenuItems();
+      if (items.length === 0) return;
+      event.preventDefault();
+      const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+      const nextIndex = event.key === 'Home' ? 0
+        : event.key === 'End' ? items.length - 1
+        : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[nextIndex]?.focus();
     };
+
     document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('keydown', handleMenuKeyboard);
     return () => {
       document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('keydown', handleMenuKeyboard);
     };
   }, [contextMenuOpen]);
 
@@ -161,7 +184,7 @@ export function ResourceCard({
       openContextMenu(event);
     }}
     data-resource-type={resource.type}
-    className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col overflow-visible rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
+    className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex min-h-[250px] flex-col overflow-visible rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
     style={{ backgroundColor: tone.color, borderColor: tone.border }}>
     <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-black/[0.035]" />
     <div className="vault-card-actions absolute right-3 top-12 z-10 flex items-center gap-1 rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass)] p-1 shadow-sm backdrop-blur-xl">
@@ -190,7 +213,7 @@ export function ResourceCard({
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/45 px-2.5 py-1 text-[10px] font-semibold tracking-wide" style={{ color: typeMeta.color }}><TypeIcon className="h-3 w-3" />{resource.type === 'code' ? resource.language : typeMeta.label}</span>
           {collection && <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/40 px-2.5 py-1 text-[10px] opacity-80"><span className="vault-collection-dot h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} /><span className="truncate">{collection.name}</span></span>}
         </div>
-        <button type="button" onClick={(event) => {
+        <button ref={contextMenuTriggerRef} type="button" onClick={(event) => {
           if (contextMenuOpen) setContextMenuOpen(false);
           else openContextMenu(event);
         }}
