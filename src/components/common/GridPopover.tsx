@@ -40,7 +40,7 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
   }, []);
 
   const togglePopover = () => {
-    if (open) {
+    if (open && !isClosing) {
       closePopover();
       return;
     }
