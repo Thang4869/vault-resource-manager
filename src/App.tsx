@@ -62,7 +62,7 @@ function VaultAppContent() {
   const getDefaultCanvasPosition = (resourceId: string) => {
     const index = allResources.findIndex((resource) => resource.id === resourceId);
     const safeIndex = Math.max(0, index);
-    return { x: 16 + (safeIndex % 3) * 315, y: 16 + Math.floor(safeIndex / 3) * 365 };
+    return { x: 16 + (safeIndex % 3) * 315, y: 16 + Math.floor(safeIndex / 3) * 480 };
   };
 
   const moveCanvasItem = (resourceId: string, x: number, y: number) => {
@@ -77,18 +77,18 @@ function VaultAppContent() {
       .map((resource) => preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id));
     const overlaps = (position: { x: number; y: number }) => occupied.some((other) =>
       position.x < other.x + 296 && position.x + 296 > other.x &&
-      position.y < other.y + 340 && position.y + 340 > other.y
+      position.y < other.y + 460 && position.y + 460 > other.y
     );
     let attempts = 0;
     while (overlaps(candidate) && attempts < 100) {
-      candidate.y += 352;
+      candidate.y += 480;
       attempts += 1;
     }
     void setCanvasPosition(resourceId, candidate);
   };
 
   const canvasHeight = Math.max(720, ...orderedResources.map((resource) =>
-    (preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id)).y + 360
+    (preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id )).y + 480
   ));
   const undoLayout = () => {
     if (!previousLayout) return;
@@ -246,7 +246,7 @@ function VaultAppContent() {
                 </tbody>
               </table>
             </div> : <div className={viewClasses[preferences.viewMode]}>
-              {orderedResources.map((resource) => <div key={resource.id}
+              {orderedResources.map((resource) => <div key={resource.id} className={preferences.viewMode === 'masonry' ? 'vault-masonry-item' : ''}
                 draggable={preferences.arrangeMode && !['strip', 'masonry'].includes(preferences.viewMode)}
                 onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
                 onDragOver={(event) => { if (preferences.arrangeMode) event.preventDefault(); }}
