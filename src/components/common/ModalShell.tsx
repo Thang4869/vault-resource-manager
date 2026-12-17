@@ -50,8 +50,16 @@ export function ModalShell({
 
     const syncVisualViewport = () => {
       if (!overlay) return;
-      overlay.style.setProperty('--vault-visual-height', `${visualViewport?.height ?? window.innerHeight}px`);
-      overlay.style.setProperty('--vault-visual-offset-top', `${visualViewport?.offsetTop ?? 0}px`);
+
+      // The visual viewport can temporarily report stale dimensions during
+      // desktop/mobile emulation resizes. Never let the overlay exceed layout viewport.
+      const offsetTop = Math.max(0, visualViewport?.offsetTop ?? 0);
+      const layoutHeight = Math.max(0, window.innerHeight - offsetTop);
+      const visualHeight = Math.max(0, visualViewport?.height ?? layoutHeight);
+      const availableHeight = Math.min(visualHeight, layoutHeight);
+
+      overlay.style.setProperty('--vault-visual-height', `${availableHeight}px`);
+      overlay.style.setProperty('--vault-visual-offset-top', `${offsetTop}px`);
     };
 
     syncVisualViewport();
