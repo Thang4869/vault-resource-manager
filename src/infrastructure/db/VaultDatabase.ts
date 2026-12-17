@@ -4,7 +4,7 @@ import { Collection, Tag, VaultResource } from '../../domain/types';
 export class VaultDatabase extends Dexie {
   public resources!: Table<VaultResource, string>;
   public collections!: Table<Collection, string>;
-  public tags!: Table<Tag, string>;
+  public tags!: Table<Tag, string>;\n  public preferences!: Table<{ key: string; density: 'comfortable' | 'compact'; viewMode: 'list' | 'compact-list' | 'grid' | 'cards' | 'masonry' | 'tiles' }, string>;
 
   constructor(dbName = 'VaultResourceManagerDB') {
     super(dbName);
