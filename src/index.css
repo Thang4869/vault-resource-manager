@@ -81,3 +81,6 @@
 .vault-app[data-view-mode='compact-list'] .paper-card .mt-4 { display: none; }
 .vault-app[data-view-mode='compact-list'] .paper-card > .relative:first-of-type { min-width: 0; flex: 1; }
 .vault-app[data-view-mode='compact-list'] .paper-card > .relative:last-child { margin-top: 0; border-top: 0; padding-top: 0; }
+
+.vault-app .vault-masonry .vault-masonry-item { display: inline-block; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
+.vault-app .vault-masonry .vault-masonry-item > .vault-resource-item { width: 100%; }
