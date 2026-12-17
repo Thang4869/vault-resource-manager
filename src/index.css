@@ -73,3 +73,6 @@
 
 .vault-app .vault-board { background-image: radial-gradient(#d8cdbb 1px, transparent 1px); background-size: 18px 18px; }
 .vault-app .vault-board > [draggable='true'] { touch-action: pan-y; }
+
+.vault-app .vault-canvas-drag-handle { touch-action: none; user-select: none; cursor: grab; }
+.vault-app .vault-canvas-drag-handle:active { cursor: grabbing; }
