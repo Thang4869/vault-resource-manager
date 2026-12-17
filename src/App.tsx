@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Search, SlidersHorizontal, Tag as TagIcon, X } from 'lucide-react';
 import { ResourceViewMode, SortOption, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
@@ -12,6 +12,7 @@ import { ResourceCard } from './components/resources/ResourceCard';
 import { ResourceModal } from './components/resources/ResourceModal';
 import { CollectionModal } from './components/collections/CollectionModal';
 import { BackupModal } from './components/settings/BackupModal';
+import { CommandPalette } from './components/common/CommandPalette';
 
 function VaultAppContent() {
   const {
@@ -24,11 +25,44 @@ function VaultAppContent() {
   const [editingResource, setEditingResource] = useState<VaultResource | null>(null);
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
-  const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode } = useWorkspacePreferences();
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [selectedResourceIds, setSelectedResourceIds] = useState<Set<string>>(new Set());
+  const [bulkCollectionId, setBulkCollectionId] = useState('');
+  const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout } = useWorkspacePreferences();
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
   const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
   const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
+  const layoutKey = filter.collectionId && filter.collectionId !== 'all'
+    ? filter.collectionId
+    : 'global';
+  const collectionLayout = preferences.collectionLayouts?.[layoutKey];
+  const effectiveDensity = collectionLayout?.density ?? preferences.density;
+  const effectiveViewMode = collectionLayout?.viewMode ?? preferences.viewMode;
+  const updateViewMode = (viewMode: typeof effectiveViewMode) => {
+    if (layoutKey === 'global') {
+      void setViewMode(viewMode);
+    } else {
+      void setCollectionLayout(layoutKey, { density: effectiveDensity, viewMode });
+    }
+  };
+  const updateDensity = (density: typeof effectiveDensity) => {
+    if (layoutKey === 'global') {
+      void setDensity(density);
+    } else {
+      void setCollectionLayout(layoutKey, { density, viewMode: effectiveViewMode });
+    }
+  };
+  useEffect(() => {
+    const handleCommandShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandPaletteOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleCommandShortcut);
+    return () => window.removeEventListener('keydown', handleCommandShortcut);
+  }, []);
   const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
     { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
     { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
@@ -86,9 +120,31 @@ function VaultAppContent() {
   };
 
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
+  const updateSelection = (resourceId: string, selected: boolean) => {
+    setSelectedResourceIds((current) => {
+      const next = new Set(current);
+      if (selected) next.add(resourceId);
+      else next.delete(resourceId);
+      return next;
+    });
+  };
+  const deleteSelectedResources = async () => {
+    const ids = [...selectedResourceIds];
+    await Promise.all(ids.map((id) => deleteResource(id)));
+    setSelectedResourceIds(new Set());
+  };
+  const moveSelectedResources = async (collectionId: string) => {
+    setBulkCollectionId(collectionId);
+    if (!collectionId) return;
+    await Promise.all([...selectedResourceIds].map((id) =>
+      updateResource(id, { collectionId: collectionId || null })
+    ));
+    pushToast('success', `Đã di chuyển ${selectedResourceIds.size} tài nguyên.`);
+    setSelectedResourceIds(new Set());
+  };
 
   return (
-    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={preferences.density} data-view-mode={preferences.viewMode}>
+    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={effectiveDensity} data-view-mode={effectiveViewMode}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => setCollectionModalOpen(true)} onDeleteCollection={deleteCollection}
@@ -107,9 +163,9 @@ function VaultAppContent() {
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e4dccf] bg-[#fffdf8]/75 p-1" role="group" aria-label="Chế độ xem ghi chú">
-                {viewOptions.map((option) => <button key={option.id} type="button" onClick={() => void setViewMode(option.id)}
-                  aria-pressed={preferences.viewMode === option.id}
-                  className={preferences.viewMode === option.id ? 'paper-button shrink-0 rounded-lg bg-[#eae1d2] px-2.5 py-2 text-[11px] font-medium text-[#51432f] shadow-sm' : 'paper-button shrink-0 rounded-lg px-2.5 py-2 text-[11px] font-medium text-[#8c8171] hover:bg-[#f3eee5]'}>
+                {viewOptions.map((option) => <button key={option.id} type="button" onClick={() => updateViewMode(option.id)}
+                  aria-pressed={effectiveViewMode === option.id}
+                  className={effectiveViewMode === option.id ? 'paper-button shrink-0 rounded-lg bg-[#eae1d2] px-2.5 py-2 text-[11px] font-medium text-[#51432f] shadow-sm' : 'paper-button shrink-0 rounded-lg px-2.5 py-2 text-[11px] font-medium text-[#8c8171] hover:bg-[#f3eee5]'}>
                   {option.label}
                 </button>)}
               </div>
@@ -119,10 +175,10 @@ function VaultAppContent() {
                 {preferences.arrangeMode ? 'Xong sắp xếp' : 'Sắp xếp'}
               </button>
               {previousLayout && <button type="button" onClick={undoLayout} className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]">Undo</button>}
-              <button type="button" onClick={() => void setDensity(preferences.density === 'compact' ? 'comfortable' : 'compact')}
-                aria-pressed={preferences.density === 'compact'} aria-label="Đổi mật độ giao diện"
+              <button type="button" onClick={() => updateDensity(effectiveDensity === 'compact' ? 'comfortable' : 'compact')}
+                aria-pressed={effectiveDensity === 'compact'} aria-label="Đổi mật độ giao diện"
                 className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]">
-                {preferences.density === 'compact' ? 'Thoáng' : 'Gọn'}
+                {effectiveDensity === 'compact' ? 'Thoáng' : 'Gọn'}
               </button>
               <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 sm:flex-none">
                 <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#938a7d]" />
@@ -146,6 +202,18 @@ function VaultAppContent() {
         </header>
 
         <section className="mx-auto max-w-7xl px-4 py-7 md:px-9 md:py-9">
+          {selectedResourceIds.size > 0 && <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#d9cfbd] bg-[#fffdf8]/95 px-3 py-2 shadow-sm">
+            <span className="text-xs font-semibold text-[#625744]">Đã chọn {selectedResourceIds.size}</span>
+            <select value={bulkCollectionId} onChange={(event) => void moveSelectedResources(event.target.value)}
+              aria-label="Di chuyển tài nguyên đã chọn" className="paper-control rounded-lg px-2.5 py-2 text-xs">
+              <option value="">Di chuyển đến collection...</option>
+              {collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
+            </select>
+            <button type="button" onClick={() => void deleteSelectedResources()}
+              className="paper-button ml-auto rounded-lg bg-[#f7e6e3] px-3 py-2 text-xs font-medium text-[#9b5552]">Xóa đã chọn</button>
+            <button type="button" onClick={() => setSelectedResourceIds(new Set())}
+              className="paper-button rounded-lg px-3 py-2 text-xs text-[#817665] hover:bg-[#f1ece3]">Bỏ chọn</button>
+          </div>}
           <div className="mb-6 flex items-end justify-between gap-3">
             <div>
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a79b89]">Góc nhỏ của bạn</p>
@@ -163,7 +231,7 @@ function VaultAppContent() {
               <h3 className="font-serif text-xl font-semibold text-[#514838]">{allResources.length === 0 ? 'Bắt đầu từ một tờ giấy trắng' : 'Chưa tìm thấy ghi chú'}</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#918779]">{allResources.length === 0 ? 'Lưu lại một ý tưởng, đường dẫn, màu sắc hoặc đoạn mã mà bạn muốn giữ bên mình.' : 'Thử từ khóa khác hoặc thay đổi bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-6 inline-flex items-center gap-2 rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]"><Plus className="h-4 w-4" />Tạo ghi chú đầu tiên</button>}
-            </div> : preferences.viewMode === 'board' ? <div className="overflow-auto rounded-2xl border border-[#e7e0d4] bg-[#f0eadf]/70 p-3">
+            </div> : effectiveViewMode === 'board' ? <div className="overflow-auto rounded-2xl border border-[#e7e0d4] bg-[#f0eadf]/70 p-3">
               <div ref={boardRef} className={viewClasses.board} style={{ minHeight: canvasHeight }} onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   event.preventDefault();
@@ -210,11 +278,13 @@ function VaultAppContent() {
                       onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
                       onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
                       onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
+                      selected={selectedResourceIds.has(resource.id)}
+                      onSelectionChange={updateSelection}
                       onNotify={(message) => pushToast('success', message)} />
                   </div>;
                 })}
               </div>
-            </div> : preferences.viewMode === 'table' ? <div className="vault-table-view overflow-x-auto rounded-2xl border border-[#e7e0d4] bg-[#fffdf8]/90">
+            </div> : effectiveViewMode === 'table' ? <div className="vault-table-view overflow-x-auto rounded-2xl border border-[#e7e0d4] bg-[#fffdf8]/90">
               <table className="w-full min-w-[620px] border-collapse text-left text-xs">
                 <thead className="border-b border-[#e7e0d4] bg-[#f4efe6] text-[10px] uppercase tracking-wide text-[#8b806f]">
                   <tr><th scope="col" className="px-4 py-3">Tên tài nguyên</th><th scope="col" className="px-4 py-3">Loại</th><th scope="col" className="px-4 py-3">Bộ sưu tập</th><th scope="col" className="px-4 py-3">Tags</th><th scope="col" className="px-4 py-3">Thao tác</th></tr>
@@ -234,9 +304,9 @@ function VaultAppContent() {
                   </tr>)}
                 </tbody>
               </table>
-            </div> : <div className={viewClasses[preferences.viewMode]}>
-              {orderedResources.map((resource) => <div key={resource.id} className={preferences.viewMode === 'masonry' ? 'vault-masonry-item' : preferences.viewMode === 'strip' ? 'vault-strip-item' : ''}
-                draggable={preferences.arrangeMode && !['strip', 'masonry'].includes(preferences.viewMode)}
+            </div> : <div className={viewClasses[effectiveViewMode]}>
+              {orderedResources.map((resource) => <div key={resource.id} className={effectiveViewMode === 'masonry' ? 'vault-masonry-item' : effectiveViewMode === 'strip' ? 'vault-strip-item' : ''}
+                draggable={preferences.arrangeMode && !['strip', 'masonry'].includes(effectiveViewMode)}
                 onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
                 onDragOver={(event) => { if (preferences.arrangeMode) event.preventDefault(); }}
                 onDrop={(event) => {
@@ -272,6 +342,8 @@ function VaultAppContent() {
                 onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
                 onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
                 onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
+                selected={selectedResourceIds.has(resource.id)}
+                onSelectionChange={updateSelection}
                 onNotify={(message) => pushToast('success', message)} />
               </div>)}
             </div>}
@@ -289,6 +361,23 @@ function VaultAppContent() {
       <CollectionModal open={collectionModalOpen} onClose={() => setCollectionModalOpen(false)}
         onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }} />
       <BackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
+      <CommandPalette
+        open={commandPaletteOpen}
+        resources={allResources}
+        collections={collections}
+        onClose={() => setCommandPaletteOpen(false)}
+        onOpenResource={(resource) => {
+          setEditingResource(resource);
+          setResourceModalOpen(true);
+        }}
+        onFilterCollection={(collectionId) => setFilter((previous) => ({
+          ...previous,
+          collectionId,
+          type: 'all',
+          favoritesOnly: false,
+          pinnedOnly: false
+        }))}
+      />
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

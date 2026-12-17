@@ -10,6 +10,8 @@ interface ResourceCardProps {
   onToggleFavorite: (id: string) => void; onTogglePin: (id: string) => void;
   onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void;
   onTagClick: (tag: string) => void; onNotify: (msg: string) => void;
+  selected?: boolean;
+  onSelectionChange?: (id: string, selected: boolean) => void;
 }
 
 const TYPE_META = {
@@ -20,7 +22,18 @@ const TYPE_META = {
   code: { label: 'Đoạn mã', icon: Code2, color: '#a07c50' }
 };
 
-export function ResourceCard({ resource, collection, onToggleFavorite, onTogglePin, onEdit, onDelete, onTagClick, onNotify }: ResourceCardProps) {
+export function ResourceCard({
+  resource,
+  collection,
+  onToggleFavorite,
+  onTogglePin,
+  onEdit,
+  onDelete,
+  onTagClick,
+  onNotify,
+  selected = false,
+  onSelectionChange
+}: ResourceCardProps) {
   const [copied, setCopied] = useState(false);
   const tone = getPaperTone(resource.paperTone);
   const typeMeta = TYPE_META[resource.type];
@@ -77,6 +90,15 @@ export function ResourceCard({ resource, collection, onToggleFavorite, onToggleP
     <div className="relative">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {onSelectionChange && (
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
+              aria-label={`${selected ? 'Bỏ chọn' : 'Chọn'} ${resource.title}`}
+              className="h-4 w-4 shrink-0 rounded border-[#b9ad99] accent-[#76634b]"
+            />
+          )}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/45 px-2.5 py-1 text-[10px] font-semibold tracking-wide" style={{ color: typeMeta.color }}><TypeIcon className="h-3 w-3" />{resource.type === 'code' ? resource.language : typeMeta.label}</span>
           {collection && <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/40 px-2.5 py-1 text-[10px] opacity-80"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} /><span className="truncate">{collection.name}</span></span>}
         </div>

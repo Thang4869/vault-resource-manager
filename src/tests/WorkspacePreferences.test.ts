@@ -23,7 +23,10 @@ describe('VaultDatabase workspace preferences', () => {
       viewMode: 'board' as const,
       arrangeMode: true,
       resourceOrder: ['resource-a', 'resource-b'],
-      canvasPositions: { 'resource-a': { x: 120, y: 240 } }
+      canvasPositions: { 'resource-a': { x: 120, y: 240 } },
+      collectionLayouts: {
+        'collection-a': { density: 'compact' as const, viewMode: 'table' as const }
+      }
     };
     await db.preferences.put(preferences);
 

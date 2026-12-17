@@ -9,6 +9,7 @@ import {
 } from '../domain/types';
 import { vaultServices } from '../services/ServiceContainer';
 import { ToastMessage } from '../components/common/ToastContainer';
+import { useDebouncedValue } from './useDebouncedValue';
 
 export function useVault() {
   const [filter, setFilter] = useState<ResourceFilter>({
@@ -26,6 +27,7 @@ export function useVault() {
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [ready, setReady] = useState(false);
+  const debouncedQuery = useDebouncedValue(filter.query ?? '', 160);
 
   const pushToast = useCallback((
     type: ToastMessage['type'],
@@ -81,8 +83,11 @@ export function useVault() {
   const tags = useLiveQuery(() => defaultVaultDb.tags.orderBy('name').toArray(), [], []);
 
   const filteredResources = useMemo(
-    () => vaultServices.resourceService.filterAndSort(allResources, filter),
-    [allResources, filter]
+    () => vaultServices.resourceService.filterAndSort(allResources, {
+      ...filter,
+      query: debouncedQuery
+    }),
+    [allResources, filter, debouncedQuery]
   );
 
   const createResource = useCallback(

@@ -69,4 +69,8 @@ export interface WorkspacePreferences {
   arrangeMode: boolean;
   resourceOrder: string[];
   canvasPositions: Record<string, { x: number; y: number }>;
+  collectionLayouts: Record<string, {
+    density: WorkspaceDensity;
+    viewMode: ResourceViewMode;
+  }>;
 }

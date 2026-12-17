@@ -9,7 +9,8 @@ const DEFAULT_PREFERENCES: WorkspacePreferences = {
   viewMode: 'cards',
   arrangeMode: false,
   resourceOrder: [],
-  canvasPositions: {}
+  canvasPositions: {},
+  collectionLayouts: {}
 };
 
 export function useWorkspacePreferences() {
@@ -64,5 +65,16 @@ export function useWorkspacePreferences() {
     (arrangeMode: boolean) => updatePreferences({ arrangeMode }),
     [updatePreferences]
   );
-  return { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode };
+  const setCollectionLayout = useCallback(
+    (collectionId: string, layout: { density: WorkspaceDensity; viewMode: ResourceViewMode }) => {
+      return updatePreferences({
+        collectionLayouts: {
+          ...(preferences.collectionLayouts ?? {}),
+          [collectionId]: layout
+        }
+      });
+    },
+    [preferences.collectionLayouts, updatePreferences]
+  );
+  return { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout };
 }
