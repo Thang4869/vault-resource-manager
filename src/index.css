@@ -803,3 +803,12 @@ body {
   .vault-modal-overlay--exiting,
   .vault-modal-panel--exiting { animation: none; }
 }
+
+
+.vault-resource-menu--exiting {
+  animation: vault-popover-exit 140ms var(--motion-ease) both;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-resource-menu--exiting { animation: none; }
+}
