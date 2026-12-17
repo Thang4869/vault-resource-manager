@@ -303,3 +303,67 @@ test('resource action menu supports keyboard navigation and escape', async ({ pa
   await expect(menu).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
+
+
+test('mobile resource sheet follows the visual viewport and keeps save actions reachable', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch-device modal ergonomics');
+  await page.goto('/');
+  const addButton = page.getByRole('button', { name: 'Thêm ghi chú' });
+  await addButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Tạo ghi chú mới' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toBeFocused();
+
+  const viewport = await page.evaluate(() => ({
+    height: window.visualViewport?.height ?? window.innerHeight,
+    width: window.visualViewport?.width ?? window.innerWidth,
+    activeTag: document.activeElement?.tagName
+  }));
+  expect(viewport.activeTag).toBe('DIV');
+
+  const overlayBounds = await page.locator('.vault-modal-overlay').boundingBox();
+  const dialogBounds = await dialog.boundingBox();
+  expect(overlayBounds).not.toBeNull();
+  expect(dialogBounds).not.toBeNull();
+  if (overlayBounds && dialogBounds) {
+    expect(overlayBounds.y).toBeGreaterThanOrEqual(0);
+    expect(overlayBounds.y + overlayBounds.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(dialogBounds.height).toBeLessThanOrEqual(viewport.height);
+    expect(dialogBounds.y + dialogBounds.height).toBeLessThanOrEqual(overlayBounds.y + overlayBounds.height + 1);
+  }
+
+  const title = page.getByLabel('Tiêu đề *');
+  await title.click();
+  await expect(title).toBeFocused();
+  const saveButton = page.getByRole('button', { name: 'Lưu ghi chú' });
+  await expect(saveButton).toBeVisible();
+  await expect(saveButton).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Đóng' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(addButton).toBeFocused();
+  await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
+});
+
+test('resource modal traps keyboard focus and restores the opener', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop keyboard focus workflow');
+  await page.goto('/');
+  const addButton = page.getByRole('button', { name: 'Ghi chú mới' }).first();
+  await addButton.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Tạo ghi chú mới' });
+  await expect(page.getByLabel('Tiêu đề *')).toBeFocused();
+
+  const firstTypeButton = dialog.getByRole('button', { name: 'Link', exact: true });
+  const saveButton = dialog.getByRole('button', { name: 'Lưu ghi chú' });
+  await firstTypeButton.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(saveButton).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(firstTypeButton).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(addButton).toBeFocused();
+});
