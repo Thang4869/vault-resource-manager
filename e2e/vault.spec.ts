@@ -9,8 +9,11 @@ test('first launch seeds exactly once and command palette searches', async ({ pa
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Tìm tài nguyên hoặc bộ sưu tập' }).fill('Tailwind');
-  await expect(page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' })
-    .getByText('Tailwind CSS Documentation', { exact: true })).toBeVisible();
+  const palette = page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' });
+  await expect(palette.getByText('Tailwind CSS Documentation', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveClass(/vault-modal-panel--exiting/);
+  await expect(palette).toHaveCount(0);
 });
 
 test('text resource lifecycle persists after reload', async ({ page, isMobile }) => {
