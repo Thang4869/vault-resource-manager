@@ -711,3 +711,54 @@ body {
   .vault-app .vault-resource-item [role='menu'] { animation: none; }
   .vault-app .vault-resource-item { transition: none; }
 }
+
+
+/* Mobile modal ergonomics: follow the visual viewport when the iOS keyboard opens. */
+.vault-modal-overlay {
+  inset: auto 0 auto;
+  top: var(--vault-visual-offset-top, 0px);
+  height: var(--vault-visual-height, 100dvh);
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.vault-modal-panel--sheet {
+  max-height: calc(
+    var(--vault-visual-height, 100dvh) -
+    env(safe-area-inset-top, 0px) -
+    env(safe-area-inset-bottom, 0px) -
+    .5rem
+  ) !important;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  scroll-padding-block: 1rem;
+}
+.vault-modal-actions {
+  position: sticky;
+  z-index: 3;
+  bottom: -1.25rem;
+  margin: 0 -1.25rem -1.25rem;
+  padding: .9rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  border-color: var(--vault-line);
+  background: linear-gradient(to bottom, rgba(255,253,248,.94), #fffdf8 28%);
+}
+.vault-modal-panel :where(input, select, textarea, button) {
+  scroll-margin-block: 1rem;
+}
+@media (max-width: 639px) {
+  .vault-modal-overlay {
+    padding-top: env(safe-area-inset-top);
+  }
+  .vault-modal-panel--sheet {
+    width: 100%;
+    max-height: calc(
+      var(--vault-visual-height, 100dvh) -
+      env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px) -
+      .5rem
+    ) !important;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .vault-modal-actions button {
+    min-height: 48px;
+  }
+}
