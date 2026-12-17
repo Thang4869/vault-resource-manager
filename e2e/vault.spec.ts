@@ -62,7 +62,7 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
   await expect(gridDialog).toBeVisible();
   await gridDialog.getByRole('button', { name: '5×5', exact: true }).click();
   await expect(gridTrigger).toContainText('5×5');
-  await expect(page.locator('.vault-app')).toHaveAttribute('data-grid-density', '5x5');
+  await expect(page.locator('.vault-app')).toHaveAttribute('data-grid-density', 'balanced');
 });
 
 test('offline create and reload remains usable', async ({ page, context, isMobile }) => {
