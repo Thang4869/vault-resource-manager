@@ -1,5 +1,4 @@
 import { Bookmark, ChevronLeft, ChevronRight, Code2, Database, FileText, FolderPlus, Heart, Image as ImageIcon, Layers, Link2, Palette, Pencil, Pin, Trash2 } from 'lucide-react';
-import { useState } from 'react';
 import { Collection, ResourceFilter, ResourceType, VaultResource } from '../../domain/types';
 
 interface SidebarProps {
@@ -12,6 +11,8 @@ interface SidebarProps {
   onEditCollection: (collection: Collection) => void;
   onDeleteCollection: (id: string) => void;
   onOpenBackup: () => void;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
 }
 
 const TYPE_ITEMS: { id: ResourceType | 'all'; label: string; icon: typeof Layers }[] = [
@@ -23,13 +24,12 @@ const TYPE_ITEMS: { id: ResourceType | 'all'; label: string; icon: typeof Layers
   { id: 'code', label: 'Đoạn mã', icon: Code2 }
 ];
 
-export function Sidebar({ resources, collections, filter, isOnline, onFilterChange, onOpenNewCollection, onEditCollection, onDeleteCollection, onOpenBackup }: SidebarProps) {
-  const [collapsed, setCollapsed] = useState(false);
+export function Sidebar({ resources, collections, filter, isOnline, onFilterChange, onOpenNewCollection, onEditCollection, onDeleteCollection, onOpenBackup, collapsed, onToggleCollapsed }: SidebarProps) {
   const countByType = (type: ResourceType | 'all') => type === 'all' ? resources.length : resources.filter((resource) => resource.type === type).length;
   const isAllActive = (filter.type ?? 'all') === 'all' && !filter.favoritesOnly && !filter.pinnedOnly;
 
   return (
-    <aside className={`hidden md:flex md:flex-col border-r border-[#e7e0d4] bg-[#fbf8f1]/90 h-screen sticky top-0 select-none transition-[width] duration-200 ${collapsed ? 'md:w-16' : 'md:w-64'}`}>
+    <aside aria-hidden={collapsed} className={`hidden md:flex md:flex-col border-r border-[#e7e0d4] bg-[#fbf8f1]/90 h-screen sticky top-0 select-none transition-[width] duration-200 ${collapsed ? 'md:w-0 invisible overflow-hidden border-0' : 'md:w-64'}`}>
       <div className={`pt-7 pb-6 border-b border-[#e7e0d4] ${collapsed ? 'px-3' : 'px-6'}`}>
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-2xl bg-[#e9dfcc] flex items-center justify-center text-[#5f503e] font-serif text-xl shadow-sm">v.</div>
@@ -39,7 +39,7 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
           <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#86a88f]' : 'bg-[#d5a35f]'}`} />
           {isOnline ? 'Lưu trữ trên thiết bị' : 'Đang ngoại tuyến'}
         </div>}
-        <button type="button" onClick={() => setCollapsed((current) => !current)}
+        <button type="button" onClick={onToggleCollapsed}
           className="paper-button mt-3 hidden rounded-lg border border-[#e4dccf] bg-[#fffdf8] p-1.5 text-[#8b806f] md:block"
           aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}>
           {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
@@ -93,7 +93,7 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
             const active = filter.collectionId === collection.id;
             return <div key={collection.id} className={`group flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] ${active ? 'bg-[#eee7da] text-[#554936]' : 'text-[#777064] hover:bg-[#f0ece4]'}`}>
               <button type="button" onClick={() => onFilterChange({ collectionId: collection.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: collection.color }} />
+                <span className="vault-collection-dot h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: collection.color }} />
                 <span className="truncate">{collection.name}</span>
               </button>
               <span className="text-[11px] tabular-nums text-[#aaa092]">{count}</span>

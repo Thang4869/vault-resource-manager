@@ -1,0 +1,44 @@
+import { useState } from 'react';
+import { Grid2X2, X } from 'lucide-react';
+import { GridSize } from '../../utils/GridDensityUtils';
+
+interface GridPopoverProps {
+  size: GridSize;
+  onChange: (size: GridSize) => void;
+  onPreset: (preset: '3x3' | '5x5' | '7x7' | '9x9') => void;
+}
+
+const PRESETS: Array<'3x3' | '5x5' | '7x7' | '9x9'> = ['3x3', '5x5', '7x7', '9x9'];
+
+export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="relative">
+      <button type="button" className="paper-button inline-flex items-center gap-2 rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] px-3 py-2.5 text-xs text-[var(--vault-ink)]"
+        aria-expanded={open} aria-label="Điều chỉnh lưới" onClick={() => setOpen((value) => !value)}>
+        <Grid2X2 className="h-4 w-4" /> {size.columns}×{size.rows}
+      </button>
+      {open && <div className="glass-panel absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl p-4 shadow-xl" role="dialog" aria-label="Tùy chỉnh lưới">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Mật độ lưới</h2>
+          <button type="button" className="paper-button rounded-lg p-1.5" aria-label="Đóng tùy chỉnh lưới" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>
+        </div>
+        <div className="mb-4 grid grid-cols-4 gap-1.5">
+          {PRESETS.map((preset) => <button key={preset} type="button" onClick={() => onPreset(preset)}
+            className={`paper-button rounded-lg border border-[var(--vault-line)] px-2 py-2 text-xs ${size.columns === Number(preset[0]) && size.rows === Number(preset[2]) ? 'bg-[var(--vault-accent)] text-white' : ''}`}>
+            {preset.replace('x', '×')}
+          </button>)}
+        </div>
+        <label className="mb-3 block text-xs">Cột ngang · {size.columns}
+          <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.columns}
+            onChange={(event) => onChange({ ...size, columns: Number(event.target.value) })} />
+        </label>
+        <label className="block text-xs">Hàng dọc · {size.rows}
+          <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.rows}
+            onChange={(event) => onChange({ ...size, rows: Number(event.target.value) })} />
+        </label>
+      </div>}
+    </div>
+  );
+}

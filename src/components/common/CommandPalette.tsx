@@ -10,6 +10,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   onOpenResource: (resource: VaultResource) => void;
   onFilterCollection: (collectionId: string) => void;
+  actions?: Array<{ id: string; label: string; hint?: string; run: () => void }>;
 }
 
 export function CommandPalette({
@@ -18,7 +19,8 @@ export function CommandPalette({
   collections,
   onClose,
   onOpenResource,
-  onFilterCollection
+  onFilterCollection,
+  actions = []
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -44,7 +46,11 @@ export function CommandPalette({
     return collections.filter((collection) => collection.name.toLowerCase().includes(normalized)).slice(0, 4);
   }, [collections, query]);
 
-  const itemCount = results.length + collectionResults.length;
+  const actionResults = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return actions.filter((action) => !normalized || `${action.label} ${action.hint ?? ''}`.toLowerCase().includes(normalized));
+  }, [actions, query]);
+  const itemCount = results.length + collectionResults.length + actionResults.length;
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
@@ -55,11 +61,13 @@ export function CommandPalette({
       setActiveIndex((current) => itemCount === 0 ? 0 : (current - 1 + itemCount) % itemCount);
     } else if (event.key === 'Enter' && itemCount > 0) {
       event.preventDefault();
-      if (activeIndex < collectionResults.length) {
-        const collection = collectionResults[activeIndex];
+      if (activeIndex < actionResults.length) {
+        actionResults[activeIndex].run();
+      } else if (activeIndex < actionResults.length + collectionResults.length) {
+        const collection = collectionResults[activeIndex - actionResults.length];
         onFilterCollection(collection.id);
       } else {
-        onOpenResource(results[activeIndex - collectionResults.length]);
+        onOpenResource(results[activeIndex - actionResults.length - collectionResults.length]);
       }
       onClose();
     }
@@ -93,15 +101,22 @@ export function CommandPalette({
         </button>
       </div>
       <div className="max-h-[58vh] overflow-y-auto p-2">
+        {actionResults.map((action, index) => (
+          <button key={action.id} type="button" onClick={() => { action.run(); onClose(); }}
+            className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
+            <span className="block truncate">{action.label}</span>
+            {action.hint && <span className="block truncate text-[11px] opacity-60">{action.hint}</span>}
+          </button>
+        ))}
         {collectionResults.map((collection, index) => (
           <button key={collection.id} type="button"
             onClick={() => { onFilterCollection(collection.id); onClose(); }}
-            className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
+            className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === actionResults.length + index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
             Bộ sưu tập · {collection.name}
           </button>
         ))}
         {results.map((resource, index) => {
-          const absoluteIndex = collectionResults.length + index;
+          const absoluteIndex = actionResults.length + collectionResults.length + index;
           return (
             <button key={resource.id} type="button"
               onClick={() => { onOpenResource(resource); onClose(); }}

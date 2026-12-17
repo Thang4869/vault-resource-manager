@@ -38,23 +38,23 @@ export class SeedService {
         const engineeringId = 'seed_collection_engineering';
         const readingId = 'seed_collection_reading';
         const collections: Collection[] = [
-          { id: designId, name: 'Design System', icon: 'palette', color: '#6366F1', description: 'Màu sắc, UI/UX và tài liệu thiết kế', createdAt: now, updatedAt: now },
-          { id: engineeringId, name: 'Engineering & Snippets', icon: 'code', color: '#06B6D4', description: 'Code snippets, cấu hình và tài liệu kỹ thuật', createdAt: now, updatedAt: now },
-          { id: readingId, name: 'Đọc & Tham khảo', icon: 'bookmark', color: '#F59E0B', description: 'Bài viết, công cụ và ghi chú nhanh', createdAt: now, updatedAt: now }
+          { id: designId, name: 'Design System', icon: 'palette', color: '#8C775D', description: 'Màu sắc, UI/UX và tài liệu thiết kế', createdAt: now, updatedAt: now },
+          { id: engineeringId, name: 'Engineering & Snippets', icon: 'code', color: '#7B776F', description: 'Code snippets, cấu hình và tài liệu kỹ thuật', createdAt: now, updatedAt: now },
+          { id: readingId, name: 'Đọc & Tham khảo', icon: 'bookmark', color: '#B29B7B', description: 'Bài viết, công cụ và ghi chú nhanh', createdAt: now, updatedAt: now }
         ];
 
         const resources: VaultResource[] = [
           this.withSeedId(ResourceFactory.create({
-            type: 'color', title: 'Indigo Primary',
+            type: 'color', title: 'Sepia Primary',
             description: 'Màu nhấn chính cho nút bấm và trạng thái active trong VAULT.',
             collectionId: designId, tags: ['brand', 'ui', 'primary'],
-            isFavorite: true, isPinned: true, colorInput: '#6366F1'
+            isFavorite: true, isPinned: true, colorInput: '#9C8B74'
           }), 'seed_resource_indigo'),
           this.withSeedId(ResourceFactory.create({
-            type: 'color', title: 'Cyber Cyan Accent',
-            description: 'Màu phụ cho badge trạng thái offline & PWA sync.',
+            type: 'color', title: 'Warm Neutral Accent',
+            description: 'Màu phụ cho badge trạng thái ngoại tuyến và đồng bộ PWA.',
             collectionId: designId, tags: ['accent', 'dark-mode'],
-            isFavorite: false, colorInput: 'rgb(6, 182, 212)'
+            isFavorite: false, colorInput: '#8C775D'
           }), 'seed_resource_cyan'),
           this.withSeedId(ResourceFactory.create({
             type: 'code', title: 'Dexie.js Transaction Pattern',

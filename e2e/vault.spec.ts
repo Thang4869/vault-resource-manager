@@ -91,6 +91,55 @@ test('mobile viewport has no horizontal overflow', async ({ page, isMobile }) =>
   await expect(page.getByRole('button', { name: 'Thêm ghi chú' })).toBeVisible();
 });
 
+test('paper workspace stays within iPhone, flyout, desktop and wide viewports at every grid density', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Viewport matrix runs in desktop Chromium');
+  await page.goto('/');
+  const viewports = [
+    { width: 390, height: 844 },
+    { width: 410, height: 620 },
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 }
+  ];
+  const presets = ['3×3', '5×5', '7×7', '9×9'];
+  const gridButton = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await gridButton.click();
+
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') {
+      await page.getByRole('button', { name: 'Chuyển sang giao diện tối' }).click();
+      await expect(page.locator('.vault-app')).toHaveAttribute('data-theme', 'dark');
+    }
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      for (const preset of presets) {
+        await page.getByRole('button', { name: preset, exact: true }).click();
+        const popover = await page.getByRole('dialog', { name: 'Tùy chỉnh lưới' }).boundingBox();
+        expect(popover, `${theme} ${viewport.width}×${viewport.height} popover bounds`).not.toBeNull();
+        if (popover) {
+          expect(popover.x).toBeGreaterThanOrEqual(0);
+          expect(popover.x + popover.width).toBeLessThanOrEqual(viewport.width + 1);
+          expect(popover.y + popover.height).toBeLessThanOrEqual(viewport.height + 1);
+        }
+        const dimensions = await page.evaluate(() => ({
+          documentWidth: document.documentElement.scrollWidth,
+          viewportWidth: document.documentElement.clientWidth,
+          cardsOutOfBounds: Array.from(document.querySelectorAll<HTMLElement>('.vault-resource-item'))
+            .filter((card) => {
+              const bounds = card.getBoundingClientRect();
+              return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
+                card.clientWidth === 0 || getComputedStyle(card).overflowX !== 'hidden';
+            })
+            .map((card) => card.querySelector('h3')?.textContent)
+        }));
+        expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
+          .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+        expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
+          .toEqual([]);
+      }
+    }
+  }
+});
+
 test('resource modal resets drafts when switching between create and edit sessions', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop modal lifecycle workflow');
   await page.goto('/');
@@ -132,7 +181,8 @@ test('mobile users can create and edit a local note with touch controls', async 
 
   const article = page.getByRole('heading', { name: 'Mobile touch workflow', exact: true })
     .locator('xpath=ancestor::article');
-  await article.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await article.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Mobile touch workflow updated');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.getByText('Mobile touch workflow updated', { exact: true })).toBeVisible();
@@ -152,7 +202,7 @@ test('all remaining resource types can be created and persisted locally', async 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
   await page.getByRole('button', { name: 'Màu', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Color Resource');
-  await page.getByPlaceholder('#6366F1 hoặc rgb(99, 102, 241)').fill('#1A2B3C');
+  await page.getByPlaceholder('#6E5B45 hoặc rgb(110, 91, 69)').fill('#1A2B3C');
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
   await expect(page.getByRole('heading', { name: 'E2E Color Resource', exact: true })).toBeVisible();
 

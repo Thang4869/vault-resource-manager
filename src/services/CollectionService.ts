@@ -10,7 +10,7 @@ export class CollectionService {
     private readonly resourceRepo: DexieResourceRepository
   ) {}
 
-  public async create(name: string, icon = 'folder', color = '#6366F1', description?: string): Promise<Collection> {
+  public async create(name: string, icon = 'folder', color = '#8C775D', description?: string): Promise<Collection> {
     const cleanName = name.trim();
     if (!cleanName) {
       throw new ValidationError('Tên collection không được để trống.', { name: 'Vui lòng nhập tên.' });

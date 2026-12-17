@@ -44,7 +44,7 @@ export function useVault() {
     }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3500);
+    }, action ? 5000 : 3500);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
