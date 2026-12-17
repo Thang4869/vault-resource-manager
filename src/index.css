@@ -70,3 +70,6 @@
 
 .vault-app[data-view-mode='strip'] .vault-strip-view > .vault-resource-item { flex: 0 0 min(82vw, 19rem); }
 .vault-app[data-view-mode='table'] .vault-table-view { overflow-x: auto; border: 1px solid var(--vault-line); border-radius: 1rem; background: rgba(255,253,248,.9); }
+
+.vault-app .vault-board { background-image: radial-gradient(#d8cdbb 1px, transparent 1px); background-size: 18px 18px; }
+.vault-app .vault-board > [draggable='true'] { touch-action: pan-y; }
