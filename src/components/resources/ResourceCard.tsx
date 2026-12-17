@@ -38,9 +38,41 @@ export function ResourceCard({
 }: ResourceCardProps) {
   const [copied, setCopied] = useState(false);
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
+  const [contextMenuPresent, setContextMenuPresent] = useState(false);
+  const [contextMenuClosing, setContextMenuClosing] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const contextMenuRef = useRef<HTMLDivElement | null>(null);
   const contextMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const contextMenuCloseTimeoutRef = useRef<number | null>(null);
+
+  const closeContextMenu = () => {
+    if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) {
+      closeContextMenu();
+      setContextMenuPresent(false);
+      setContextMenuClosing(false);
+      return;
+    }
+    setContextMenuClosing(true);
+    contextMenuCloseTimeoutRef.current = window.setTimeout(() => {
+      setContextMenuOpen(false);
+      setContextMenuPresent(false);
+      setContextMenuClosing(false);
+      contextMenuCloseTimeoutRef.current = null;
+    }, 140);
+  };
+
+  const showContextMenu = (event: MouseEvent<HTMLElement>) => {
+    if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
+    const bounds = event.currentTarget.getBoundingClientRect();
+    setContextMenuPosition({
+      x: Math.max(8, Math.min(bounds.right - 160, window.innerWidth - 168)),
+      y: Math.max(8, Math.min(bounds.bottom, window.innerHeight - 230))
+    });
+    setContextMenuOpen(true);
+    setContextMenuPresent(true);
+    setContextMenuClosing(false);
+  };
   const [favoriteOverride, setFavoriteOverride] = useState<{ baseline: boolean; value: boolean } | null>(null);
   const [pinOverride, setPinOverride] = useState<{ baseline: boolean; value: boolean } | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -50,14 +82,7 @@ export function ResourceCard({
   const typeMeta = TYPE_META[resource.type];
   const TypeIcon = typeMeta.icon;
 
-  const openContextMenu = (event: MouseEvent<HTMLElement>) => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    setContextMenuPosition({
-      x: Math.max(8, Math.min(bounds.right - 160, window.innerWidth - 168)),
-      y: Math.max(8, Math.min(bounds.bottom, window.innerHeight - 230))
-    });
-    setContextMenuOpen(true);
-  };
+
 
   useEffect(() => {
     if (!contextMenuOpen) return;
@@ -69,13 +94,13 @@ export function ResourceCard({
 
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (event.target instanceof Node && !contextMenuRef.current?.contains(event.target)) {
-        setContextMenuOpen(false);
+        closeContextMenu();
       }
     };
     const handleMenuKeyboard = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setContextMenuOpen(false);
+        closeContextMenu();
         contextMenuTriggerRef.current?.focus();
         return;
       }
@@ -98,6 +123,10 @@ export function ResourceCard({
       document.removeEventListener('keydown', handleMenuKeyboard);
     };
   }, [contextMenuOpen]);
+
+  useEffect(() => () => {
+    if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
+  }, []);
 
   const toggleFavorite = async () => {
     const next = !isFavorite;
@@ -214,10 +243,10 @@ export function ResourceCard({
           {collection && <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/40 px-2.5 py-1 text-[10px] opacity-80"><span className="vault-collection-dot h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} /><span className="truncate">{collection.name}</span></span>}
         </div>
         <button ref={contextMenuTriggerRef} type="button" onClick={(event) => {
-          if (contextMenuOpen) setContextMenuOpen(false);
-          else openContextMenu(event);
+          if (contextMenuOpen && !contextMenuClosing) closeContextMenu();
+          else showContextMenu(event);
         }}
-          className="paper-button rounded-lg p-2 opacity-70 hover:bg-white/55" title="Thao tác" aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}>
+          className="paper-button rounded-lg p-2 opacity-70 hover:bg-white/55" title="Thao tác" aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen && !contextMenuClosing}>
           <MoreVertical className="h-4 w-4" />
         </button>
       </div>
@@ -230,8 +259,8 @@ export function ResourceCard({
       </div>}
     </div>
     </article>
-    {contextMenuOpen && contextMenuPosition && createPortal(
-      <div ref={contextMenuRef} className="glass-panel fixed z-[100] w-40 rounded-xl p-1.5 shadow-xl"
+    {contextMenuPresent && contextMenuPosition && createPortal(
+      <div ref={contextMenuRef} className={`glass-panel fixed z-[100] w-40 rounded-xl p-1.5 shadow-xl ${contextMenuClosing ? "vault-resource-menu--exiting" : ""}`}
         style={{ left: contextMenuPosition.x, top: contextMenuPosition.y }}
         role="menu" aria-label={`Thao tác cho ${resource.title}`}>
         {onDuplicate && <button type="button" role="menuitem" onClick={() => { onDuplicate(resource.id); setContextMenuOpen(false); }}
