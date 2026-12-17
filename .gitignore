@@ -36,6 +36,7 @@ coverage/
 .cache/
 .temp/
 tmp/
+vault-resource-manager-output.md
 
 # Tauri generated artifacts
 src-tauri/target/
