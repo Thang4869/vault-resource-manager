@@ -207,7 +207,7 @@ function VaultAppContent() {
     }
   };
   useEffect(() => {
-    if (!windowControls.isDesktop) return;
+    if (!windowControls.isDesktop && !windowControls.isBrowserSimulation) return;
     const toggleFlyout = (event: KeyboardEvent) => {
       if (!event.altKey || event.key.toLowerCase() !== 'v') return;
       event.preventDefault();
@@ -216,7 +216,7 @@ function VaultAppContent() {
     };
     window.addEventListener('keydown', toggleFlyout);
     return () => window.removeEventListener('keydown', toggleFlyout);
-  }, [windowControls.isDesktop, windowControls.mode, windowControls.setWindowMode, pushToast]);
+  }, [windowControls.isDesktop, windowControls.isBrowserSimulation, windowControls.mode, windowControls.setWindowMode, pushToast]);
   const latestToast = toasts[toasts.length - 1];
   const commandActions = [
     { id: 'create', label: 'Tạo tài nguyên mới', hint: 'Mở biểu mẫu tạo ghi chú', run: openNewResource },
@@ -232,14 +232,14 @@ function VaultAppContent() {
       id: `grid-${preset}`, label: `Lưới ${preset.replace('x', '×')}`, hint: 'Đổi mật độ hiển thị',
       run: () => gridPrefs.setPreset(preset)
     })),
-    ...(windowControls.isDesktop ? [{
+    ...((windowControls.isDesktop || windowControls.isBrowserSimulation) ? [{
       id: 'window-mode', label: windowControls.mode === 'flyout' ? 'Mở rộng Workspace' : 'Thu về Flyout',
-      hint: 'Thay đổi kích thước cửa sổ',
+      hint: 'Alt + V · Flyout desktop / mô phỏng trình duyệt',
       run: () => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))
-    }, {
+    }, ...(windowControls.isDesktop ? [{
       id: 'hide-window', label: 'Ẩn VAULT', hint: 'Ẩn cửa sổ desktop',
       run: () => void runWindowAction(windowControls.hideWindow)
-    }] : [])
+    }] : [])] : [])
   ];
   const gridStyle = {
     '--grid-cols': gridPrefs.size.columns,
@@ -287,7 +287,7 @@ function VaultAppContent() {
   };
 
   return (
-    <div className="vault-app min-h-screen flex text-[var(--vault-ink)]" data-density={effectiveDensity} data-grid-density={gridPrefs.density} data-view-mode={effectiveViewMode} data-theme={effectiveTheme} style={gridStyle}>
+    <div className="vault-app min-h-screen flex text-[var(--vault-ink)]" data-density={effectiveDensity} data-grid-density={gridPrefs.density} data-view-mode={effectiveViewMode} data-theme={effectiveTheme} data-window-mode={windowControls.mode} data-window-simulation={windowControls.isBrowserSimulation} style={gridStyle}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => { setEditingCollection(null); setCollectionModalOpen(true); }}
@@ -376,15 +376,15 @@ function VaultAppContent() {
                       <option value="newest">Mới cập nhật</option><option value="oldest">Cũ nhất</option><option value="title_asc">Tên A–Z</option>
                     </select>
                   </label>
-                  {windowControls.isDesktop && <div className="mt-3 border-t border-[var(--vault-line)] pt-3">
-                    <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[var(--vault-muted)]">Cửa sổ desktop</p>
+                  {(windowControls.isDesktop || windowControls.isBrowserSimulation) && <div className="mt-3 border-t border-[var(--vault-line)] pt-3">
+                    <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[var(--vault-muted)]">{windowControls.isDesktop ? 'Cửa sổ desktop' : 'Mô phỏng Flyout trên trình duyệt'}</p>
                     <div className="grid grid-cols-2 gap-1">
                       <button type="button" onClick={() => void runWindowAction(() => windowControls.setPinned(!windowControls.isPinnedWindow))}
                         aria-pressed={windowControls.isPinnedWindow} className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.isPinnedWindow ? 'Bỏ ghim nổi' : 'Ghim nổi'}</button>
                       <button type="button" onClick={() => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))}
                         className="paper-button rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">{windowControls.mode === 'flyout' ? 'Mở rộng · Alt + V' : 'Thu về Flyout · Alt + V'}</button>
-                      <button type="button" onClick={() => void runWindowAction(windowControls.hideWindow)}
-                        className="paper-button col-span-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Ẩn cửa sổ</button>
+                      {windowControls.isDesktop && <button type="button" onClick={() => void runWindowAction(windowControls.hideWindow)}
+                        className="paper-button col-span-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--vault-ink)] hover:bg-black/5">Ẩn cửa sổ</button>}
                     </div>
                   </div>}
                 </div>
