@@ -127,7 +127,8 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
             .filter((card) => {
               const bounds = card.getBoundingClientRect();
               return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
-                card.clientWidth === 0 || getComputedStyle(card).overflowX !== 'hidden';
+                card.clientWidth === 0 || getComputedStyle(card).overflowY === 'hidden' ||
+                card.scrollHeight > card.clientHeight + 1;
             })
             .map((card) => card.querySelector('h3')?.textContent)
         }));
@@ -234,4 +235,38 @@ test('all remaining resource types can be created and persisted locally', async 
   ]) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
+});
+
+
+test('resource action menu is opaque and remains inside the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto('/');
+  const article = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
+    .locator('xpath=ancestor::article').first();
+  await article.getByRole('button', { name: 'Thao tác' }).click();
+
+  const menu = page.getByRole('menu', { name: 'Thao tác cho Dexie.js Transaction Pattern' });
+  await expect(menu).toBeVisible();
+  const metrics = await menu.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const bounds = element.getBoundingClientRect();
+    const color = style.backgroundColor;
+    const alphaMatch = color.match(/[,/]\\s*([\\d.]+)\\s*\\)$/);
+    return {
+      backgroundColor: color,
+      alpha: alphaMatch ? Number(alphaMatch[1]) : 1,
+      left: bounds.left,
+      top: bounds.top,
+      right: bounds.right,
+      bottom: bounds.bottom,
+      zIndex: Number(style.zIndex)
+    };
+  });
+
+  expect(metrics.alpha).toBeGreaterThanOrEqual(0.95);
+  expect(metrics.left).toBeGreaterThanOrEqual(0);
+  expect(metrics.top).toBeGreaterThanOrEqual(0);
+  expect(metrics.right).toBeLessThanOrEqual(391);
+  expect(metrics.bottom).toBeLessThanOrEqual(641);
+  expect(metrics.zIndex).toBeGreaterThanOrEqual(60);
 });
