@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Plus, Search, SlidersHorizontal, Tag as TagIcon, X } from 'lucide-react';
 import { ResourceViewMode, SortOption, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
+import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
 import { useVault } from './hooks/useVault';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastContainer } from './components/common/ToastContainer';
@@ -61,30 +62,17 @@ function VaultAppContent() {
   };
   const getDefaultCanvasPosition = (resourceId: string) => {
     const index = allResources.findIndex((resource) => resource.id === resourceId);
-    const safeIndex = Math.max(0, index);
-    return { x: 16 + (safeIndex % 3) * 315, y: 16 + Math.floor(safeIndex / 3) * 480 };
+    return CanvasLayoutUtils.getDefaultPosition(index);
   };
 
   const moveCanvasItem = (resourceId: string, x: number, y: number) => {
     setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
     const maxX = boardRef.current ? Math.max(0, boardRef.current.clientWidth - 300) : Math.max(0, x);
-    const candidate = {
-      x: Math.max(0, Math.min(Math.round(x / 16) * 16, maxX)),
-      y: Math.max(0, Math.round(y / 16) * 16)
-    };
     const occupied = allResources
       .filter((resource) => resource.id !== resourceId)
       .map((resource) => preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id));
-    const overlaps = (position: { x: number; y: number }) => occupied.some((other) =>
-      position.x < other.x + 296 && position.x + 296 > other.x &&
-      position.y < other.y + 460 && position.y + 460 > other.y
-    );
-    let attempts = 0;
-    while (overlaps(candidate) && attempts <= allResources.length) {
-      candidate.y += 480;
-      attempts += 1;
-    }
-    void setCanvasPosition(resourceId, candidate);
+    const position = CanvasLayoutUtils.findAvailablePosition({ x, y }, occupied, maxX);
+    void setCanvasPosition(resourceId, position);
   };
 
   const canvasHeight = Math.max(720, ...orderedResources.map((resource) =>
