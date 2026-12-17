@@ -4,8 +4,8 @@
   "description": "Local-first personal resource manager for links, images, colors, notes, and code snippets.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090D16",
-  "theme_color": "#090D16",
+  "background_color": "#EAE0CC",
+  "theme_color": "#EAE0CC",
   "icons": [
     {
       "src": "/icons/icon.svg",

@@ -159,6 +159,9 @@
 :root {
   color-scheme: light;
   --vault-paper: #EAE0CC;
+  --vault-menu-surface: rgba(250, 246, 237, .98);
+  --vault-menu-ink: #3A3025;
+  --vault-overlay-opacity: .98;
   --vault-surface: rgba(251, 246, 235, .44);
   --vault-glass: rgba(251, 246, 235, .44);
   --vault-ink: #3A3025;
@@ -174,6 +177,9 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --vault-paper: #1E1A15;
+  --vault-menu-surface: rgba(38, 33, 27, .985);
+  --vault-menu-ink: #EAE0CE;
+  --vault-overlay-opacity: .985;
   --vault-surface: rgba(44, 38, 31, .42);
   --vault-glass: rgba(44, 38, 31, .42);
   --vault-ink: #EAE0CE;
@@ -231,7 +237,22 @@ body {
   opacity: .065;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
 }
-.vault-app .glass-panel,
+/* Glass is decorative; interactive overlays must remain visually isolated. */
+.vault-app .glass-panel {
+  --vault-overlay-opacity: .98;
+  position: relative;
+  isolation: isolate;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 1rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--vault-line) !important;
+  background-color: var(--vault-menu-surface) !important;
+  color: var(--vault-menu-ink) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(110%);
+  backdrop-filter: blur(12px) saturate(110%);
+  box-shadow: 0 16px 40px rgba(35, 29, 21, .2), inset 0 1px 0 rgba(255,255,255,.45);
+}
 .vault-app .paper-surface,
 .vault-app .paper-control,
 .vault-app header,
@@ -240,19 +261,30 @@ body {
   border-color: var(--vault-line) !important;
   background-color: var(--vault-glass) !important;
   color: var(--vault-ink);
-  backdrop-filter: blur(30px) saturate(145%);
-  -webkit-backdrop-filter: blur(30px) saturate(145%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 12px 32px var(--vault-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 10px 28px var(--vault-shadow);
+}
+.vault-app .paper-surface {
+  background-color: rgba(251, 246, 235, .94) !important;
+}
+.vault-app .paper-control {
+  background-color: rgba(251, 246, 235, .96) !important;
 }
 .vault-app .paper-card {
   min-width: 0;
   min-height: 0;
-  border-color: var(--vault-line) !important;
-  background: var(--vault-glass) !important;
+  border-color: var(--vault-line);
+  background-color: #FBF6EB;
   color: var(--vault-ink) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 24px var(--vault-shadow);
-  backdrop-filter: blur(26px) saturate(145%);
-  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  box-shadow: 0 7px 20px var(--vault-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vault-app .vault-popover-panel {
+  width: min(18rem, calc(100vw - 1rem));
+  max-height: min(70dvh, 32rem);
+  overflow: auto;
 }
 .vault-collection-dot { filter: grayscale(.75) sepia(.25); }
 .vault-app .paper-card > .relative:first-of-type { min-width: 0; }
@@ -265,7 +297,7 @@ body {
   .vault-card-actions { display: none; }
 }
 .vault-app .paper-control {
-  background-color: rgba(255,255,255,.3) !important;
+  background-color: rgba(251, 246, 235, .96) !important;
   color: var(--vault-ink) !important;
 }
 .vault-app .paper-control::placeholder { color: var(--vault-muted); opacity: .8; }
@@ -298,10 +330,10 @@ body {
 .vault-app[data-view-mode='cards'] .vault-resource-item,
 .vault-app[data-view-mode='gallery'] .vault-resource-item,
 .vault-app[data-view-mode='tiles'] .vault-resource-item {
-  height: var(--tile-h);
-  min-height: 0;
+  height: auto;
+  min-height: min(var(--tile-h), 16rem);
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   padding: var(--tile-pad);
   border-radius: var(--tile-radius);
 }
@@ -341,15 +373,19 @@ body {
   color: var(--vault-ink) !important;
   border-color: var(--vault-line) !important;
 }
-:root[data-theme='dark'] .vault-app .paper-control { background-color: rgba(44,38,31,.46) !important; }
+:root[data-theme='dark'] .vault-app .paper-control { background-color: rgba(38,33,27,.96) !important; }
+:root[data-theme='dark'] .vault-app .paper-surface { background-color: rgba(38,33,27,.96) !important; }
 :root[data-theme='dark'] .vault-app [class*="bg-[#"] { color: var(--vault-ink); }
 :root[data-theme='dark'] .vault-app [class*="text-[#"] { color: var(--vault-muted); }
 :root[data-theme='dark'] .vault-app .paper-card [style*="background-color"] { color: var(--vault-ink); }
 @supports not ((backdrop-filter: blur(1px))) {
-  .vault-app .glass-panel, .vault-app .paper-surface, .vault-app .paper-card { background-color: #F7F1E5 !important; }
+  .vault-app .glass-panel { background-color: #FAF6ED !important; }
+  .vault-app .paper-surface, .vault-app .paper-control { background-color: #FBF6EB !important; }
+  .vault-app .paper-card { background-color: #FBF6EB; }
   :root[data-theme='dark'] .vault-app .glass-panel,
   :root[data-theme='dark'] .vault-app .paper-surface,
-  :root[data-theme='dark'] .vault-app .paper-card { background-color: #2C261F !important; }
+  :root[data-theme='dark'] .vault-app .paper-control { background-color: #26211B !important; }
+  :root[data-theme='dark'] .vault-app .paper-card { background-color: #2C261F; }
 }
 @media (max-width: 639px) {
   .vault-app { --grid-template-cols: repeat(2, minmax(0, 1fr)) !important; }
@@ -366,4 +402,33 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .vault-pill-enter { animation: none; }
+}
+
+
+/* Layout safety: content can wrap, overlays scroll inside the viewport, cards never clip text. */
+.vault-app .vault-resource-item,
+.vault-app .vault-resource-item > div,
+.vault-app .vault-card-body {
+  min-width: 0;
+}
+.vault-app .vault-resource-item :where(h3, p, a, code, pre, span) {
+  overflow-wrap: anywhere;
+}
+.vault-app .vault-modal-panel {
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vault-app .vault-popover-panel {
+  z-index: 60;
+}
+.vault-app .glass-panel [role="menuitem"] {
+  min-height: 2.5rem;
+  border-radius: .55rem;
+  white-space: normal;
+  text-align: left;
+}
+.vault-app .glass-panel [role="menuitem"]:hover,
+.vault-app .glass-panel [role="menuitem"]:focus-visible {
+  background-color: rgba(126, 103, 72, .12);
 }
