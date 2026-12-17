@@ -80,7 +80,7 @@ function VaultAppContent() {
       position.y < other.y + 460 && position.y + 460 > other.y
     );
     let attempts = 0;
-    while (overlaps(candidate) && attempts < 100) {
+    while (overlaps(candidate) && attempts <= allResources.length) {
       candidate.y += 480;
       attempts += 1;
     }
@@ -246,7 +246,7 @@ function VaultAppContent() {
                 </tbody>
               </table>
             </div> : <div className={viewClasses[preferences.viewMode]}>
-              {orderedResources.map((resource) => <div key={resource.id} className={preferences.viewMode === 'masonry' ? 'vault-masonry-item' : ''}
+              {orderedResources.map((resource) => <div key={resource.id} className={preferences.viewMode === 'masonry' ? 'vault-masonry-item' : preferences.viewMode === 'strip' ? 'vault-strip-item' : ''}
                 draggable={preferences.arrangeMode && !['strip', 'masonry'].includes(preferences.viewMode)}
                 onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
                 onDragOver={(event) => { if (preferences.arrangeMode) event.preventDefault(); }}
@@ -258,10 +258,10 @@ function VaultAppContent() {
                 }}
                 onDragEnd={() => setDraggedResourceId(null)}
                 onKeyDown={(event) => {
-                  if (!preferences.arrangeMode || !event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                  if (!preferences.arrangeMode || !event.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
                   event.preventDefault();
                   const index = orderedResources.findIndex((item) => item.id === resource.id);
-                  const target = orderedResources[index + (event.key === 'ArrowUp' ? -1 : 1)];
+                  const target = orderedResources[index + (event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1)];
                   if (target) moveResource(resource.id, target.id);
                 }}
                 tabIndex={preferences.arrangeMode ? 0 : -1}
