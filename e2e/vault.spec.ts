@@ -55,7 +55,7 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
 
   await page.getByText('Tùy chọn', { exact: true }).click();
   await page.getByRole('button', { name: 'Gallery', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Gallery', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.vault-app')).toHaveAttribute('data-view-mode', 'gallery');
 });
 
 test('offline create and reload remains usable', async ({ page, context, isMobile }) => {
