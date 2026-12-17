@@ -113,6 +113,25 @@ function VaultAppContent() {
               <h3 className="font-serif text-xl font-semibold text-[#514838]">{allResources.length === 0 ? 'Bắt đầu từ một tờ giấy trắng' : 'Chưa tìm thấy ghi chú'}</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#918779]">{allResources.length === 0 ? 'Lưu lại một ý tưởng, đường dẫn, màu sắc hoặc đoạn mã mà bạn muốn giữ bên mình.' : 'Thử từ khóa khác hoặc thay đổi bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-6 inline-flex items-center gap-2 rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]"><Plus className="h-4 w-4" />Tạo ghi chú đầu tiên</button>}
+            </div> : preferences.viewMode === 'table' ? <div className="vault-table-view overflow-x-auto rounded-2xl border border-[#e7e0d4] bg-[#fffdf8]/90">
+              <table className="w-full min-w-[620px] border-collapse text-left text-xs">
+                <thead className="border-b border-[#e7e0d4] bg-[#f4efe6] text-[10px] uppercase tracking-wide text-[#8b806f]">
+                  <tr><th scope="col" className="px-4 py-3">Tên tài nguyên</th><th scope="col" className="px-4 py-3">Loại</th><th scope="col" className="px-4 py-3">Bộ sưu tập</th><th scope="col" className="px-4 py-3">Tags</th><th scope="col" className="px-4 py-3">Thao tác</th></tr>
+                </thead>
+                <tbody className="divide-y divide-[#eee8dd]">
+                  {filteredResources.map((resource) => <tr key={resource.id} className="hover:bg-[#f8f4ec]">
+                    <td className="max-w-[240px] truncate px-4 py-3 font-medium text-[#514838]">{resource.title}</td>
+                    <td className="px-4 py-3 capitalize text-[#817767]">{resource.type}</td>
+                    <td className="px-4 py-3 text-[#817767]">{resource.collectionId ? collectionMap.get(resource.collectionId)?.name ?? '—' : '—'}</td>
+                    <td className="max-w-[180px] truncate px-4 py-3 text-[#817767]">{resource.tags.join(', ') || '—'}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <button type="button" onClick={() => void toggleFavorite(resource.id)} className="mr-2 rounded-md px-2 py-1 text-[#8b7250] hover:bg-[#eee7da]" aria-label={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}>{resource.isFavorite ? '♥' : '♡'}</button>
+                      <button type="button" onClick={() => void togglePin(resource.id)} className="mr-2 rounded-md px-2 py-1 text-[#8b7250] hover:bg-[#eee7da]">{resource.isPinned ? 'Bỏ ghim' : 'Ghim'}</button>
+                      <button type="button" onClick={() => { setEditingResource(resource); setResourceModalOpen(true); }} className="rounded-md px-2 py-1 text-[#75634b] hover:bg-[#eee7da]">Sửa</button>
+                    </td>
+                  </tr>)}
+                </tbody>
+              </table>
             </div> : <div className={viewClasses[preferences.viewMode]}>
               {filteredResources.map((resource) => <ResourceCard key={resource.id} resource={resource}
                 collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
