@@ -6,6 +6,7 @@ import { ColorUtils } from '../../utils/ColorUtils';
 import { ResourceValidator } from '../../validators/ResourceValidator';
 import { PAPER_TONES } from '../../constants/paperTones';
 import { ModalShell } from '../common/ModalShell';
+import { useModalCloseTransition } from '../../hooks/useModalCloseTransition';
 
 interface ResourceModalProps {
   open: boolean; editing: VaultResource | null; collections: Collection[]; defaultCollectionId?: string | null;
@@ -17,6 +18,7 @@ const fieldClass = 'paper-control w-full rounded-xl px-3.5 py-3 text-sm';
 const labelClass = 'mb-1.5 block text-xs font-medium text-[#756b5d]';
 
 export function ResourceModal({ open, editing, collections, defaultCollectionId, onClose, onCreate, onUpdate }: ResourceModalProps) {
+  const { isClosing, requestClose } = useModalCloseTransition(onClose);
   const [type, setType] = useState<ResourceType>(editing?.type ?? 'link');
   const [title, setTitle] = useState(editing?.title ?? '');
   const [description, setDescription] = useState(editing?.description ?? '');
@@ -70,7 +72,7 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
       } else {
         await onCreate({ type, title, description, collectionId: collectionId || null, tags, paperTone, url, colorInput, content, code, language, dataUrl, mimeType, sizeBytes });
       }
-      onClose();
+      requestClose();
     } catch (error) {
       if (error instanceof ValidationError) setErrors(error.fieldErrors);
       else setErrors({ form: error instanceof Error ? error.message : 'Không thể lưu ghi chú.' });
@@ -79,13 +81,14 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
 
   return <ModalShell
     open={open}
-    onClose={onClose}
+    onClose={requestClose}
+    closing={isClosing}
     titleId="resource-modal-title"
     panelClassName="vault-modal-panel--sheet w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
   >
       <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
         <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Một điều muốn lưu lại</p><h2 id="resource-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa ghi chú' : 'Tạo ghi chú mới'}</h2></div>
-        <button type="button" onClick={onClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
+        <button type="button" onClick={requestClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
@@ -116,7 +119,7 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
         <div><label htmlFor="resource-description" className={labelClass}>Mô tả ngắn · không bắt buộc</label><input id="resource-description" type="text" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Thêm một chút ngữ cảnh..." className={fieldClass} /></div>
         {errors.form && <p role="alert" className="rounded-xl bg-[#f9e7e5] px-3 py-2 text-xs text-[#a34e55]">{errors.form}</p>}
         <div className="vault-modal-actions flex justify-end gap-2 border-t border-[#eee8dd] pt-4">
-          <button type="button" onClick={onClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button>
+          <button type="button" onClick={requestClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button>
           <button type="submit" disabled={submitting} className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#62513d] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Lưu ghi chú'}</button>
         </div>
       </form>
