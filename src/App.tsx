@@ -153,9 +153,10 @@ function VaultAppContent() {
               <div ref={boardRef} className={viewClasses.board} onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   event.preventDefault();
-                  if (!draggedResourceId || !boardRef.current) return;
+                  const resourceId = draggedResourceId ?? event.dataTransfer.getData('text/plain');
+                  if (!resourceId || !boardRef.current) return;
                   const bounds = boardRef.current.getBoundingClientRect();
-                  moveCanvasItem(draggedResourceId, event.clientX - bounds.left - 120, event.clientY - bounds.top - 20);
+                  moveCanvasItem(resourceId, event.clientX - bounds.left - 120, event.clientY - bounds.top - 20);
                   setDraggedResourceId(null);
                 }}>
                 {orderedResources.map((resource, index) => {
