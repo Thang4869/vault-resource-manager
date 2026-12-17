@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Plus, Search, SlidersHorizontal, Sun, Tag as TagIcon, X } from 'lucide-react';
-import { ResourceViewMode, SortOption, VaultResource } from './domain/types';
+import { Collection, ResourceViewMode, SortOption, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
 import { useVault } from './hooks/useVault';
@@ -20,16 +20,19 @@ function VaultAppContent() {
   const {
     ready, isOnline, allResources, filteredResources, collections, filter, setFilter,
     toasts, pushToast, dismissToast, createResource, updateResource, deleteResource,
-    toggleFavorite, togglePin, createCollection, deleteCollection, restoreBackup
+    toggleFavorite, togglePin, duplicateResource, setFavoriteMany, setTagsMany,
+    createCollection, updateCollection, deleteCollection, restoreBackup
   } = useVault();
 
   const [resourceModalOpen, setResourceModalOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<VaultResource | null>(null);
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
+  const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [selectedResourceIds, setSelectedResourceIds] = useState<Set<string>>(new Set());
   const [bulkCollectionId, setBulkCollectionId] = useState('');
+  const [bulkTagInput, setBulkTagInput] = useState('');
   const [systemDark, setSystemDark] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
   );
@@ -83,7 +86,7 @@ function VaultAppContent() {
   const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
     { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
     { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
-    { id: 'masonry', label: 'Masonry' }, { id: 'tiles', label: 'Tiles' },
+    { id: 'masonry', label: 'Masonry' }, { id: 'gallery', label: 'Gallery' }, { id: 'tiles', label: 'Tiles' },
     { id: 'table', label: 'Table' }, { id: 'strip', label: 'Strip' }, { id: 'board', label: 'Board' }
   ];
   const viewClasses: Record<ResourceViewMode, string> = {
@@ -91,6 +94,7 @@ function VaultAppContent() {
     grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3',
     cards: 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3',
     masonry: 'vault-masonry columns-1 gap-4 sm:columns-2 xl:columns-3',
+    gallery: 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5',
     tiles: 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5',
     table: 'vault-table-view',
     strip: 'vault-strip-view flex gap-3 overflow-x-auto pb-2',
@@ -159,12 +163,25 @@ function VaultAppContent() {
     pushToast('success', `Đã di chuyển ${selectedResourceIds.size} tài nguyên.`);
     setSelectedResourceIds(new Set());
   };
+  const favoriteSelectedResources = async () => {
+    await setFavoriteMany([...selectedResourceIds], true);
+    pushToast('success', `Đã yêu thích ${selectedResourceIds.size} tài nguyên.`);
+  };
+  const tagSelectedResources = async () => {
+    const tags = bulkTagInput.split(',').map((tag) => tag.trim()).filter(Boolean);
+    if (tags.length === 0) return;
+    await setTagsMany([...selectedResourceIds], tags);
+    pushToast('success', `Đã gắn thẻ cho ${selectedResourceIds.size} tài nguyên.`);
+    setBulkTagInput('');
+  };
 
   return (
     <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={effectiveDensity} data-view-mode={effectiveViewMode} data-theme={effectiveTheme}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
-        onOpenNewCollection={() => setCollectionModalOpen(true)} onDeleteCollection={deleteCollection}
+        onOpenNewCollection={() => { setEditingCollection(null); setCollectionModalOpen(true); }}
+        onEditCollection={(collection) => { setEditingCollection(collection); setCollectionModalOpen(true); }}
+        onDeleteCollection={deleteCollection}
         onOpenBackup={() => setBackupModalOpen(true)} />
 
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
@@ -232,6 +249,13 @@ function VaultAppContent() {
               <option value="">Di chuyển đến collection...</option>
               {collections.map((collection) => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
             </select>
+            <button type="button" onClick={() => void favoriteSelectedResources()}
+              className="paper-button rounded-lg border border-[#e5ddcf] px-3 py-2 text-xs text-[#625744]">Yêu thích đã chọn</button>
+            <input value={bulkTagInput} onChange={(event) => setBulkTagInput(event.target.value)}
+              placeholder="Tag cách nhau bằng dấu phẩy" aria-label="Tag cho tài nguyên đã chọn"
+              className="paper-control min-w-44 rounded-lg px-2.5 py-2 text-xs" />
+            <button type="button" onClick={() => void tagSelectedResources()}
+              className="paper-button rounded-lg border border-[#e5ddcf] px-3 py-2 text-xs text-[#625744]">Gắn thẻ</button>
             <button type="button" onClick={() => void deleteSelectedResources()}
               className="paper-button ml-auto rounded-lg bg-[#f7e6e3] px-3 py-2 text-xs font-medium text-[#9b5552]">Xóa đã chọn</button>
             <button type="button" onClick={() => setSelectedResourceIds(new Set())}
@@ -303,6 +327,7 @@ function VaultAppContent() {
                       onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
                       selected={selectedResourceIds.has(resource.id)}
                       onSelectionChange={updateSelection}
+                      onDuplicate={(id) => void duplicateResource(id)}
                       onNotify={(message) => pushToast('success', message)} />
                   </div>;
                 })}
@@ -367,6 +392,7 @@ function VaultAppContent() {
                 onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
                 selected={selectedResourceIds.has(resource.id)}
                 onSelectionChange={updateSelection}
+                onDuplicate={(id) => void duplicateResource(id)}
                 onNotify={(message) => pushToast('success', message)} />
               </div>)}
             </div>}
@@ -374,17 +400,22 @@ function VaultAppContent() {
       </main>
 
       <MobileNav filter={filter} onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
-        onOpenNewResource={openNewResource} onOpenNewCollection={() => setCollectionModalOpen(true)}
+        onOpenNewResource={openNewResource} onOpenNewCollection={() => { setEditingCollection(null); setCollectionModalOpen(true); }}
         onOpenBackup={() => setBackupModalOpen(true)} />
-      <ResourceModal open={resourceModalOpen} editing={editingResource} collections={collections}
+      <ResourceModal key={`${resourceModalOpen ? 'open' : 'closed'}-${editingResource?.id ?? 'new'}`}
+        open={resourceModalOpen} editing={editingResource} collections={collections}
         defaultCollectionId={filter.collectionId && filter.collectionId !== 'all' && filter.collectionId !== 'uncategorized' ? filter.collectionId : null}
         onClose={() => setResourceModalOpen(false)}
         onCreate={async (input) => { await createResource(input); }}
         onUpdate={async (id, patch) => { await updateResource(id, patch); }} />
-      <CollectionModal open={collectionModalOpen} onClose={() => setCollectionModalOpen(false)}
-        onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }} />
+      <CollectionModal key={`${collectionModalOpen ? 'open' : 'closed'}-${editingCollection?.id ?? 'new'}`}
+        open={collectionModalOpen} editing={editingCollection}
+        onClose={() => { setCollectionModalOpen(false); setEditingCollection(null); }}
+        onCreate={async (name, icon, color, description) => { await createCollection(name, icon, color, description); }}
+        onUpdate={async (id, patch) => { await updateCollection(id, patch); }} />
       <BackupModal open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
       <CommandPalette
+        key={`${commandPaletteOpen ? 'open' : 'closed'}-${filter.query ?? ''}`}
         open={commandPaletteOpen}
         resources={allResources}
         collections={collections}

@@ -2,19 +2,22 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { ValidationError } from '../../domain/errors';
 import { ModalShell } from '../common/ModalShell';
+import { Collection } from '../../domain/types';
 
 interface CollectionModalProps {
   open: boolean;
   onClose: () => void;
   onCreate: (name: string, icon: string, color: string, description?: string) => Promise<void>;
+  editing?: Collection | null;
+  onUpdate?: (id: string, patch: Partial<Pick<Collection, 'name' | 'icon' | 'color' | 'description'>>) => Promise<void>;
 }
 
 const PRESET_COLORS = ['#d9b96f', '#d68d91', '#83aa91', '#8da9c0', '#aa96c5', '#d49b70'];
 
-export function CollectionModal({ open, onClose, onCreate }: CollectionModalProps) {
-  const [name, setName] = useState('');
-  const [color, setColor] = useState(PRESET_COLORS[0]);
-  const [description, setDescription] = useState('');
+export function CollectionModal({ open, onClose, onCreate, editing = null, onUpdate }: CollectionModalProps) {
+  const [name, setName] = useState(editing?.name ?? '');
+  const [color, setColor] = useState(editing?.color ?? PRESET_COLORS[0]);
+  const [description, setDescription] = useState(editing?.description ?? '');
   const [error, setError] = useState('');
 
   if (!open) return null;
@@ -23,7 +26,11 @@ export function CollectionModal({ open, onClose, onCreate }: CollectionModalProp
     event.preventDefault();
     setError('');
     try {
-      await onCreate(name, 'folder', color, description);
+      if (editing && onUpdate) {
+        await onUpdate(editing.id, { name, icon: 'folder', color, description });
+      } else {
+        await onCreate(name, 'folder', color, description);
+      }
       setName('');
       setDescription('');
       onClose();
@@ -41,14 +48,14 @@ export function CollectionModal({ open, onClose, onCreate }: CollectionModalProp
       panelClassName="w-full max-w-md rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-6 shadow-2xl safe-pb md:rounded-[28px]"
     >
         <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Sắp xếp ý tưởng</p><h2 id="collection-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">Bộ sưu tập mới</h2></div>
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Sắp xếp ý tưởng</p><h2 id="collection-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa bộ sưu tập' : 'Bộ sưu tập mới'}</h2></div>
           <button type="button" onClick={onClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
         </div>
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div><label className="mb-1.5 block text-xs font-medium text-[#756b5d]">Tên bộ sưu tập *</label><input data-autofocus type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ví dụ: Cảm hứng giao diện..." className="paper-control w-full rounded-xl px-3.5 py-3 text-sm" />{error && <p role="alert" className="mt-1 text-xs text-[#b45e62]">{error}</p>}</div>
           <fieldset><legend className="mb-2 block text-xs font-medium text-[#756b5d]">Màu nhận diện</legend><div className="flex flex-wrap gap-3">{PRESET_COLORS.map((preset) => <button key={preset} type="button" onClick={() => setColor(preset)} aria-label={`Chọn màu ${preset}`} aria-pressed={color === preset} style={{ backgroundColor: preset }} className={`h-9 w-9 rounded-full border border-black/5 transition ${color === preset ? 'ring-2 ring-[#77634a] ring-offset-2 ring-offset-[#fffdf8]' : ''}`} />)}</div></fieldset>
           <div><label className="mb-1.5 block text-xs font-medium text-[#756b5d]">Mô tả · tùy chọn</label><input type="text" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Một vài từ về bộ sưu tập..." className="paper-control w-full rounded-xl px-3.5 py-3 text-sm" /></div>
-          <div className="flex justify-end gap-2 border-t border-[#eee8dd] pt-4"><button type="button" onClick={onClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button><button type="submit" className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]">Tạo bộ sưu tập</button></div>
+          <div className="flex justify-end gap-2 border-t border-[#eee8dd] pt-4"><button type="button" onClick={onClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button><button type="submit" className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]">{editing ? 'Lưu thay đổi' : 'Tạo bộ sưu tập'}</button></div>
         </form>
     </ModalShell>
   );

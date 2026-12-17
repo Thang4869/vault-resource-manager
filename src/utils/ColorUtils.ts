@@ -71,16 +71,12 @@ export class ColorUtils {
 
     const d = max - min;
     const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    let h = 0;
-
-    if (max === rn) {
-      h = (gn - bn) / d + (gn < bn ? 6 : 0);
-    } else if (max === gn) {
-      h = (bn - rn) / d + 2;
-    } else {
-      h = (rn - gn) / d + 4;
-    }
-    h /= 6;
+    const hBase = max === rn
+      ? (gn - bn) / d + (gn < bn ? 6 : 0)
+      : max === gn
+        ? (bn - rn) / d + 2
+        : (rn - gn) / d + 4;
+    const h = hBase / 6;
 
     return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
   }

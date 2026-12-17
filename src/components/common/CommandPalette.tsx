@@ -26,8 +26,6 @@ export function CommandPalette({
 
   useEffect(() => {
     if (open) {
-      setQuery('');
-      setActiveIndex(0);
       window.requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);

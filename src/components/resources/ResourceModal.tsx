@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { ValidationError } from '../../domain/errors';
 import { Collection, CreateResourceInput, PaperTone, ResourceType, UpdateResourceInput, VaultResource } from '../../domain/types';
@@ -17,45 +17,23 @@ const fieldClass = 'paper-control w-full rounded-xl px-3.5 py-3 text-sm';
 const labelClass = 'mb-1.5 block text-xs font-medium text-[#756b5d]';
 
 export function ResourceModal({ open, editing, collections, defaultCollectionId, onClose, onCreate, onUpdate }: ResourceModalProps) {
-  const [type, setType] = useState<ResourceType>('link');
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [collectionId, setCollectionId] = useState('');
-  const [tagsInput, setTagsInput] = useState('');
-  const [url, setUrl] = useState('');
-  const [colorInput, setColorInput] = useState('#6366F1');
-  const [content, setContent] = useState('');
-  const [code, setCode] = useState('');
-  const [language, setLanguage] = useState('typescript');
-  const [dataUrl, setDataUrl] = useState('');
-  const [mimeType, setMimeType] = useState('image/png');
-  const [sizeBytes, setSizeBytes] = useState(0);
-  const [paperTone, setPaperTone] = useState<PaperTone>('paper');
+  const [type, setType] = useState<ResourceType>(editing?.type ?? 'link');
+  const [title, setTitle] = useState(editing?.title ?? '');
+  const [description, setDescription] = useState(editing?.description ?? '');
+  const [collectionId, setCollectionId] = useState(editing?.collectionId ?? defaultCollectionId ?? '');
+  const [tagsInput, setTagsInput] = useState(editing?.tags.join(', ') ?? '');
+  const [url, setUrl] = useState(editing?.type === 'link' ? editing.url : '');
+  const [colorInput, setColorInput] = useState(editing?.type === 'color' ? editing.hex : '#6366F1');
+  const [content, setContent] = useState(editing?.type === 'text' ? editing.content : '');
+  const [code, setCode] = useState(editing?.type === 'code' ? editing.code : '');
+  const [language, setLanguage] = useState(editing?.type === 'code' ? editing.language : 'typescript');
+  const [dataUrl, setDataUrl] = useState(editing?.type === 'image' ? editing.dataUrl : '');
+  const [mimeType, setMimeType] = useState(editing?.type === 'image' ? editing.mimeType : 'image/png');
+  const [sizeBytes, setSizeBytes] = useState(editing?.type === 'image' ? editing.sizeBytes : 0);
+  const [paperTone, setPaperTone] = useState<PaperTone>(editing?.paperTone ?? 'paper');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    setErrors({});
-    if (editing) {
-      setType(editing.type); setTitle(editing.title); setDescription(editing.description ?? '');
-      setCollectionId(editing.collectionId ?? ''); setTagsInput(editing.tags.join(', '));
-      setUrl(editing.type === 'link' ? editing.url : '');
-      setColorInput(editing.type === 'color' ? editing.hex : '#6366F1');
-      setContent(editing.type === 'text' ? editing.content : '');
-      setCode(editing.type === 'code' ? editing.code : '');
-      setLanguage(editing.type === 'code' ? editing.language : 'typescript');
-      setDataUrl(editing.type === 'image' ? editing.dataUrl : '');
-      setMimeType(editing.type === 'image' ? editing.mimeType : 'image/png');
-      setSizeBytes(editing.type === 'image' ? editing.sizeBytes : 0);
-      setPaperTone(editing.paperTone ?? 'paper');
-    } else {
-      setType('link'); setTitle(''); setDescription(''); setCollectionId(defaultCollectionId ?? '');
-      setTagsInput(''); setUrl(''); setColorInput('#6366F1'); setContent(''); setCode('');
-      setLanguage('typescript'); setDataUrl(''); setMimeType('image/png'); setSizeBytes(0);
-      setPaperTone('paper');
-    }
-  }, [open, editing, defaultCollectionId]);
 
   if (!open) return null;
   const parsedColor = ColorUtils.parse(colorInput);
