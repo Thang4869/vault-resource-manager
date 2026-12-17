@@ -31,6 +31,8 @@ desktop.ini
 # Test and coverage
 coverage/
 .nyc_output/
+test-results/
+playwright-report/
 
 # Local caches
 .cache/

@@ -90,7 +90,7 @@ export function ModalShell({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className={panelClassName}
+        className={`vault-modal-panel ${panelClassName}`}
       >
         {children}
       </div>

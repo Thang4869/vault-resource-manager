@@ -29,7 +29,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         const Icon = toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? AlertCircle : Info;
         return (
           <div key={toast.id} role={toast.type === 'error' ? 'alert' : 'status'}
-            className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg shadow-[#524430]/10 backdrop-blur-md ${style.container}`}>
+            className={`vault-toast flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg shadow-[#524430]/10 backdrop-blur-md ${style.container}`}>
             <Icon className={`h-4 w-4 shrink-0 ${style.icon}`} />
             <span className="min-w-0 flex-1 leading-snug">{toast.message}</span>
             {toast.actionLabel && toast.onAction && (

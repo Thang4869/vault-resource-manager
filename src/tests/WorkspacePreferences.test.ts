@@ -19,6 +19,7 @@ describe('VaultDatabase workspace preferences', () => {
 
     const preferences = {
       key: 'workspace' as const,
+      theme: 'dark' as const,
       density: 'compact' as const,
       viewMode: 'board' as const,
       arrangeMode: true,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Search, SlidersHorizontal, Tag as TagIcon, X } from 'lucide-react';
+import { Moon, Plus, Search, SlidersHorizontal, Sun, Tag as TagIcon, X } from 'lucide-react';
 import { ResourceViewMode, SortOption, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
@@ -13,8 +13,10 @@ import { ResourceModal } from './components/resources/ResourceModal';
 import { CollectionModal } from './components/collections/CollectionModal';
 import { BackupModal } from './components/settings/BackupModal';
 import { CommandPalette } from './components/common/CommandPalette';
+import { useDesktopWindow } from './hooks/useDesktopWindow';
 
 function VaultAppContent() {
+  useDesktopWindow();
   const {
     ready, isOnline, allResources, filteredResources, collections, filter, setFilter,
     toasts, pushToast, dismissToast, createResource, updateResource, deleteResource,
@@ -28,7 +30,10 @@ function VaultAppContent() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [selectedResourceIds, setSelectedResourceIds] = useState<Set<string>>(new Set());
   const [bulkCollectionId, setBulkCollectionId] = useState('');
-  const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout } = useWorkspacePreferences();
+  const [systemDark, setSystemDark] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+  const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout, setTheme } = useWorkspacePreferences();
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
   const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
   const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
@@ -63,6 +68,18 @@ function VaultAppContent() {
     window.addEventListener('keydown', handleCommandShortcut);
     return () => window.removeEventListener('keydown', handleCommandShortcut);
   }, []);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setSystemDark(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const effectiveTheme = preferences.theme === 'system'
+    ? (systemDark ? 'dark' : 'light')
+    : preferences.theme;
+  useEffect(() => {
+    document.documentElement.dataset.theme = effectiveTheme;
+  }, [effectiveTheme]);
   const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
     { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
     { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
@@ -144,7 +161,7 @@ function VaultAppContent() {
   };
 
   return (
-    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={effectiveDensity} data-view-mode={effectiveViewMode}>
+    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={effectiveDensity} data-view-mode={effectiveViewMode} data-theme={effectiveTheme}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => setCollectionModalOpen(true)} onDeleteCollection={deleteCollection}
@@ -179,6 +196,12 @@ function VaultAppContent() {
                 aria-pressed={effectiveDensity === 'compact'} aria-label="Đổi mật độ giao diện"
                 className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]">
                 {effectiveDensity === 'compact' ? 'Thoáng' : 'Gọn'}
+              </button>
+              <button type="button"
+                onClick={() => void setTheme(effectiveTheme === 'dark' ? 'light' : 'dark')}
+                aria-label={effectiveTheme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+                className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 p-2.5 text-[#756b5d]">
+                {effectiveTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
               <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 sm:flex-none">
                 <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#938a7d]" />
