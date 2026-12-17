@@ -1,5 +1,5 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
-import { ChevronRight, EyeOff, Maximize2, Minimize2, Moon, Pin, Plus, Search, SlidersHorizontal, Sun, Tag as TagIcon, X } from 'lucide-react';
+import { ChevronRight, Moon, Plus, Search, SlidersHorizontal, Sun, Tag as TagIcon, X } from 'lucide-react';
 import { Collection, ResourceViewMode, SortOption, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
@@ -291,7 +291,7 @@ function VaultAppContent() {
 
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
         <header className="safe-pt glass-header sticky top-0 z-30 border-b px-3 py-2 md:px-5">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center justify-between gap-3 md:justify-start">
               <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? 'Mở thanh bên' : 'Thu gọn thanh bên'}
                 className="paper-button hidden rounded-lg border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2 text-[var(--vault-muted)] md:inline-flex">
