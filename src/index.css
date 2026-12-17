@@ -813,3 +813,164 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vault-resource-menu--exiting { animation: none; }
 }
+
+/* Final interaction system: shared motion, focus, touch and mobile navigation rules. */
+:root {
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 190ms;
+  --motion-slow: 280ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
+  --motion-ease-emphasized: cubic-bezier(.2, .85, .25, 1);
+  --motion-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --motion-distance-xs: 3px;
+  --motion-distance-sm: 6px;
+  --motion-distance-md: 10px;
+  --vault-focus-ring: 0 0 0 3px color-mix(in srgb, var(--vault-accent) 24%, transparent);
+  --vault-touch-target: 44px;
+}
+:root[data-theme='dark'] {
+  --vault-focus-ring: 0 0 0 3px color-mix(in srgb, var(--vault-accent) 38%, transparent);
+}
+
+/* Predictable feedback across controls without animating layout or geometry. */
+.vault-app .paper-button,
+.vault-app button,
+.vault-app a,
+.vault-app .paper-control {
+  -webkit-tap-highlight-color: transparent;
+}
+.vault-app .paper-button {
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    opacity var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+.vault-app .paper-button:active:not(:disabled) {
+  transform: scale(.975);
+}
+.vault-app :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--vault-accent);
+  outline-offset: 2px;
+  box-shadow: var(--vault-focus-ring);
+}
+.vault-app :where(input, select, textarea).paper-control {
+  min-height: var(--vault-touch-target);
+  transition:
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+.vault-app :where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+/* Resource cards keep a calm resting state and provide clear pointer feedback. */
+.vault-app .vault-resource-item {
+  transition:
+    transform var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    opacity var(--motion-fast) var(--motion-ease);
+}
+.vault-app .vault-resource-item:focus-within {
+  border-color: color-mix(in srgb, var(--vault-card-accent, var(--vault-accent)) 55%, var(--vault-line));
+}
+.vault-app .vault-resource-item [aria-haspopup='menu'] {
+  min-width: var(--vault-touch-target);
+  min-height: var(--vault-touch-target);
+}
+.vault-app .vault-resource-item [role='menuitem'] {
+  min-height: var(--vault-touch-target);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vault-app .vault-resource-item:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .vault-app .vault-resource-item:active {
+    border-color: color-mix(in srgb, var(--vault-card-accent, var(--vault-accent)) 45%, var(--vault-line));
+  }
+}
+
+/* Mobile navigation is a stable thumb zone with safe-area-aware spacing. */
+.vault-app nav[aria-label='Điều hướng chính'] {
+  padding-bottom: max(.25rem, env(safe-area-inset-bottom));
+  border-color: var(--vault-line) !important;
+  background: var(--vault-menu-surface) !important;
+  box-shadow: 0 -8px 24px var(--vault-shadow);
+}
+.vault-app nav[aria-label='Điều hướng chính'] > div > button {
+  min-width: 0;
+  min-height: 48px;
+  border-radius: .9rem;
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+.vault-app nav[aria-label='Điều hướng chính'] > div > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--vault-accent) 10%, transparent);
+}
+.vault-app nav[aria-label='Điều hướng chính'] > div > div > button {
+  min-width: 52px;
+  min-height: 52px;
+  border: 3px solid var(--vault-menu-surface);
+}
+.vault-app nav[aria-label='Điều hướng chính'] button:active:not(:disabled) {
+  transform: scale(.96);
+}
+
+/* Sheets and sticky actions remain legible in both themes and above the iOS home bar. */
+.vault-app .vault-modal-actions {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--vault-menu-surface) 82%, transparent), var(--vault-menu-surface) 30%);
+}
+.vault-app[data-theme='dark'] .vault-modal-actions {
+  background: linear-gradient(to bottom, rgba(38,33,27,.9), rgba(38,33,27,.99) 30%);
+}
+.vault-app .vault-modal-panel--sheet {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.vault-app .vault-toast,
+.vault-app .vault-dynamic-pill {
+  max-width: min(28rem, calc(100vw - 1.5rem));
+}
+@media (max-width: 639px) {
+  .vault-app nav[aria-label='Điều hướng chính'] > div {
+    padding-left: max(.5rem, env(safe-area-inset-left));
+    padding-right: max(.5rem, env(safe-area-inset-right));
+  }
+  .vault-app .vault-modal-actions {
+    gap: .625rem;
+  }
+  .vault-app .vault-modal-actions > button {
+    min-width: 6rem;
+    min-height: 48px;
+  }
+  .vault-app .vault-resource-item [aria-haspopup='menu'] {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+/* Reduced motion removes non-essential movement while preserving state feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .vault-app .paper-button,
+  .vault-app button,
+  .vault-app a,
+  .vault-app .paper-control,
+  .vault-app .vault-resource-item {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+  .vault-app .paper-button:active:not(:disabled),
+  .vault-app nav[aria-label='Điều hướng chính'] button:active:not(:disabled) {
+    transform: none;
+  }
+}
