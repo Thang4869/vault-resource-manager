@@ -271,3 +271,35 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
   expect(metrics.bottom).toBeLessThanOrEqual(641);
   expect(metrics.zIndex).toBeGreaterThanOrEqual(60);
 });
+
+
+test('quick capture saves a note without opening the full editor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop quick-capture disclosure workflow');
+  await page.goto('/');
+  await page.getByText('Ghi nhanh', { exact: true }).click();
+  const quickCapture = page.getByRole('textbox', { name: 'Ghi nháp nhanh' });
+  await expect(quickCapture).toBeVisible();
+  await quickCapture.fill('E2E quick capture note');
+  await quickCapture.press('Enter');
+  await expect(page.getByRole('heading', { name: 'E2E quick capture note', exact: true })).toBeVisible();
+  await expect(page.locator('.vault-quick-capture')).not.toHaveAttribute('open', '');
+});
+
+test('resource action menu supports keyboard navigation and escape', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const article = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
+    .locator('xpath=ancestor::article').first();
+  const trigger = article.getByRole('button', { name: 'Thao tác' });
+  await trigger.click();
+  const menu = page.getByRole('menu', { name: 'Thao tác cho Dexie.js Transaction Pattern' });
+  const items = menu.getByRole('menuitem');
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(items.last()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});

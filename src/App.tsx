@@ -312,16 +312,28 @@ function VaultAppContent() {
                   <input type="search" value={filter.query ?? ''} onChange={(event) => setFilter((previous) => ({ ...previous, query: event.target.value }))}
                     placeholder="Tìm tài nguyên..." aria-label="Tìm kiếm ghi chú" className="paper-control w-full rounded-xl py-2 pl-10 pr-4 text-sm" />
                 </div>
-                <input type="text" value={quickCapture} onChange={(event) => setQuickCapture(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter' || !quickCapture.trim()) return;
-                    event.preventDefault();
-                    void captureText(quickCapture).then(() => setQuickCapture('')).catch((error: unknown) =>
-                      pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung.')
-                    );
-                  }}
-                  placeholder="Ghi nháp nhanh · Enter để lưu" aria-label="Ghi nháp nhanh"
-                  className="mt-1.5 w-full rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-xs text-[var(--vault-ink)] placeholder:text-[var(--vault-muted)] focus:border-[var(--vault-line)] focus:bg-[var(--vault-glass)] focus:outline-none" />
+                <details className="vault-quick-capture mt-1.5">
+                  <summary className="paper-button inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[var(--vault-muted)]">
+                    <Plus className="h-3 w-3" /> Ghi nhanh
+                  </summary>
+                  <div className="vault-quick-capture-panel glass-panel absolute left-0 right-0 z-[75] mt-2 rounded-xl p-2.5 shadow-xl sm:right-auto sm:w-[min(24rem,calc(100vw-2rem))]">
+                    <label className="mb-1.5 block px-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--vault-muted)]" htmlFor="vault-quick-capture-input">Lưu ý tưởng không cần mở biểu mẫu</label>
+                    <input id="vault-quick-capture-input" type="text" value={quickCapture} onChange={(event) => setQuickCapture(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Enter' || !quickCapture.trim()) return;
+                        event.preventDefault();
+                        const quickCaptureDetails = event.currentTarget.closest('details');
+                        void captureText(quickCapture).then(() => {
+                          setQuickCapture('');
+                          quickCaptureDetails?.removeAttribute('open');
+                        }).catch((error: unknown) =>
+                          pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung.')
+                        );
+                      }}
+                      placeholder="Viết điều bạn muốn lưu rồi nhấn Enter…" aria-label="Ghi nháp nhanh"
+                      className="paper-control w-full rounded-lg px-3 py-2.5 text-xs" />
+                  </div>
+                </details>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1.5">
