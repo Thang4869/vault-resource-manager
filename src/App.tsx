@@ -1,5 +1,5 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
-import { ChevronRight, Moon, Plus, Search, Sun, Tag as TagIcon, X } from 'lucide-react';
+import { ChevronRight, Maximize2, Minimize2, Moon, Pin, Plus, Search, Sun, Tag as TagIcon, X } from 'lucide-react';
 import { Collection, ResourceViewMode, VaultResource } from './domain/types';
 import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
 import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
@@ -324,6 +324,21 @@ function VaultAppContent() {
                 className="paper-button rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2.5 text-[var(--vault-ink)]">
                 <Search className="h-4 w-4" />
               </button>
+              {(windowControls.isDesktop || windowControls.isBrowserSimulation) && <>
+                <button type="button" onClick={() => void runWindowAction(() => windowControls.setPinned(!windowControls.isPinnedWindow))}
+                  aria-pressed={windowControls.isPinnedWindow}
+                  aria-label={windowControls.isPinnedWindow ? 'Bỏ ghim cửa sổ' : 'Ghim cửa sổ nổi'}
+                  title={windowControls.isPinnedWindow ? 'Bỏ ghim cửa sổ' : 'Ghim cửa sổ nổi'}
+                  className="paper-button rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2.5 text-[var(--vault-ink)]">
+                  <Pin className={`h-4 w-4 ${windowControls.isPinnedWindow ? 'fill-current' : ''}`} />
+                </button>
+                <button type="button" onClick={() => void runWindowAction(() => windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout'))}
+                  aria-label={windowControls.mode === 'flyout' ? 'Mở rộng workspace' : 'Thu về Flyout'}
+                  title={windowControls.mode === 'flyout' ? 'Mở rộng workspace · Alt + V' : 'Thu về Flyout · Alt + V'}
+                  className="paper-button rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] p-2.5 text-[var(--vault-ink)]">
+                  {windowControls.mode === 'flyout' ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+                </button>
+              </>}
               
               <button type="button" onClick={openNewResource} aria-label="Ghi chú mới"
                 className="paper-button inline-flex items-center gap-2 rounded-xl bg-[var(--vault-accent)] px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-95">
