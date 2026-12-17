@@ -61,7 +61,6 @@
 .vault-app[data-density='compact'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
 .vault-app[data-view-mode='compact-list'] .paper-card { min-height: 0; padding: .65rem .85rem; border-radius: .85rem; }
 .vault-app[data-view-mode='tiles'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
-.vault-app .vault-masonry .vault-resource-item { display: inline-flex; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
 .vault-app[data-density='compact'] header { padding-top: .65rem; padding-bottom: .65rem; }
 @media (max-width: 639px) {
   .vault-app[data-density='compact'] main > section { padding-left: .75rem; padding-right: .75rem; }
@@ -78,8 +77,8 @@
 .vault-app .vault-canvas-drag-handle:active { cursor: grabbing; }
 
 .vault-app[data-view-mode='compact-list'] .paper-card { display: flex; flex-direction: row; align-items: center; gap: .75rem; }
-.vault-app[data-view-mode='compact-list'] .paper-card > .relative:first-of-type > .mt-4 { display: none; }
-.vault-app[data-view-mode='compact-list'] .paper-card > .relative:first-of-type { min-width: 0; flex: 1; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:nth-of-type(2) > .mt-4 { display: none; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:nth-of-type(2) { min-width: 0; flex: 1; }
 .vault-app[data-view-mode='compact-list'] .paper-card > .relative:last-child { margin-top: 0; border-top: 0; padding-top: 0; }
 
 .vault-app .vault-masonry .vault-masonry-item { display: inline-block; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
