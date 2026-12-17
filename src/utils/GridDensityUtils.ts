@@ -1,4 +1,4 @@
-export type GridDensity = 'spacious' | 'balanced' | 'micro';
+export type GridDensity = 'spacious' | 'balanced' | 'micro' | 'ultra';
 
 export interface GridSize {
   columns: number;
@@ -10,7 +10,8 @@ export class GridDensityUtils {
     const dimension = Math.max(columns, rows);
     if (dimension <= 4) return 'spacious';
     if (dimension <= 6) return 'balanced';
-    return 'micro';
+    if (dimension <= 8) return 'micro';
+    return 'ultra';
   }
 
   public static normalize(size: GridSize): GridSize {
