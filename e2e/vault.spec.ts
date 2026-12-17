@@ -90,3 +90,50 @@ test('mobile viewport has no horizontal overflow', async ({ page, isMobile }) =>
   expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth + 1);
   await expect(page.getByRole('button', { name: 'Thêm ghi chú' })).toBeVisible();
 });
+
+test('resource modal resets drafts when switching between create and edit sessions', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop modal lifecycle workflow');
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Modal lifecycle resource');
+  await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Original content');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+
+  const created = page.getByRole('heading', { name: 'Modal lifecycle resource', exact: true })
+    .locator('xpath=ancestor::article');
+  await created.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Unsaved draft must not leak');
+  await page.getByRole('button', { name: 'Đóng' }).click();
+
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('');
+  await expect(page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...')).toHaveValue('');
+  await page.getByRole('button', { name: 'Đóng' }).click();
+
+  const seeded = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
+    .locator('xpath=ancestor::article').first();
+  await seeded.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('Dexie.js Transaction Pattern');
+});
+
+test('mobile users can create and edit a local note with touch controls', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile-only touch workflow');
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Thêm ghi chú' }).click();
+  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Mobile touch workflow');
+  await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Created on a mobile viewport');
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByText('Mobile touch workflow', { exact: true })).toBeVisible();
+
+  const article = page.getByRole('heading', { name: 'Mobile touch workflow', exact: true })
+    .locator('xpath=ancestor::article');
+  await article.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Mobile touch workflow updated');
+  await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await expect(page.getByText('Mobile touch workflow updated', { exact: true })).toBeVisible();
+});
