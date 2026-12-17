@@ -608,6 +608,7 @@ function VaultAppContent() {
         actions={commandActions}
       />
       <DynamicPill message={latestToast?.message ?? ''} actionLabel={latestToast?.actionLabel}
+        isExiting={latestToast?.isExiting}
         onAction={latestToast?.onAction ? async () => {
           await latestToast.onAction?.();
           dismissToast(latestToast.id);
