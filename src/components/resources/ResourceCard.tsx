@@ -71,7 +71,7 @@ export function ResourceCard({ resource, collection, onToggleFavorite, onToggleP
     }
   };
 
-  return <article className={`paper-card group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] border p-4 sm:p-5 ${resource.isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
+  return <article className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] border p-4 sm:p-5 ${resource.isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
     style={{ backgroundColor: tone.color, borderColor: tone.border, color: tone.ink }}>
     <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-black/[0.035]" />
     <div className="relative">

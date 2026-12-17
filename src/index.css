@@ -53,3 +53,35 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 9999px; background: #cfc5b5; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: #b7aa97; background-clip: padding-box; }
+
+
+/* Compact workspace density and responsive view layouts. */
+.vault-app[data-density='compact'] main > section { padding-top: 1rem; padding-bottom: 1rem; }
+.vault-app[data-density='compact'] main > section > div:first-child { margin-bottom: .75rem; }
+.vault-app[data-density='compact'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
+.vault-app[data-view-mode='compact-list'] .paper-card { min-height: 0; padding: .65rem .85rem; border-radius: .85rem; }
+.vault-app[data-view-mode='tiles'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
+.vault-app[data-density='compact'] header { padding-top: .65rem; padding-bottom: .65rem; }
+@media (max-width: 639px) {
+  .vault-app[data-density='compact'] main > section { padding-left: .75rem; padding-right: .75rem; }
+}
+
+
+.vault-app[data-view-mode='strip'] .vault-strip-view > .vault-resource-item { flex: 0 0 min(82vw, 19rem); }
+.vault-app[data-view-mode='table'] .vault-table-view { overflow-x: auto; border: 1px solid var(--vault-line); border-radius: 1rem; background: rgba(255,253,248,.9); }
+
+.vault-app .vault-board { background-image: radial-gradient(#d8cdbb 1px, transparent 1px); background-size: 18px 18px; }
+.vault-app .vault-board > [draggable='true'] { touch-action: pan-y; }
+
+.vault-app .vault-canvas-drag-handle { touch-action: none; user-select: none; cursor: grab; }
+.vault-app .vault-canvas-drag-handle:active { cursor: grabbing; }
+
+.vault-app[data-view-mode='compact-list'] .paper-card { display: flex; flex-direction: row; align-items: center; gap: .75rem; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:nth-of-type(2) > .mt-4 { display: none; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:nth-of-type(2) { min-width: 0; flex: 1; }
+.vault-app[data-view-mode='compact-list'] .paper-card > .relative:last-child { margin-top: 0; border-top: 0; padding-top: 0; }
+
+.vault-app .vault-masonry .vault-masonry-item { display: inline-block; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
+.vault-app .vault-masonry .vault-masonry-item > .vault-resource-item { width: 100%; }
+
+.vault-app .vault-strip-view .vault-strip-item { flex: 0 0 min(82vw, 19rem); width: min(82vw, 19rem); }

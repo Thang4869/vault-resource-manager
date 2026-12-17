@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Plus, Search, SlidersHorizontal, Tag as TagIcon, X } from 'lucide-react';
-import { SortOption, VaultResource } from './domain/types';
+import { ResourceViewMode, SortOption, VaultResource } from './domain/types';
+import { useWorkspacePreferences } from './hooks/useWorkspacePreferences';
+import { CanvasLayoutUtils } from './utils/CanvasLayoutUtils';
 import { useVault } from './hooks/useVault';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastContainer } from './components/common/ToastContainer';
@@ -22,12 +24,71 @@ function VaultAppContent() {
   const [editingResource, setEditingResource] = useState<VaultResource | null>(null);
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode } = useWorkspacePreferences();
+  const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
+  const [canvasPointerDrag, setCanvasPointerDrag] = useState<{ resourceId: string; pointerId: number; startX: number; startY: number; originX: number; originY: number; x: number; y: number } | null>(null);
+  const [previousLayout, setPreviousLayout] = useState<{ order: string[]; positions: Record<string, { x: number; y: number }> } | null>(null);
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const viewOptions: Array<{ id: ResourceViewMode; label: string }> = [
+    { id: 'list', label: 'List' }, { id: 'compact-list', label: 'Compact' },
+    { id: 'grid', label: 'Grid' }, { id: 'cards', label: 'Cards' },
+    { id: 'masonry', label: 'Masonry' }, { id: 'tiles', label: 'Tiles' },
+    { id: 'table', label: 'Table' }, { id: 'strip', label: 'Strip' }, { id: 'board', label: 'Board' }
+  ];
+  const viewClasses: Record<ResourceViewMode, string> = {
+    list: 'grid grid-cols-1 gap-3', 'compact-list': 'grid grid-cols-1 gap-1.5',
+    grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3',
+    cards: 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3',
+    masonry: 'vault-masonry columns-1 gap-4 sm:columns-2 xl:columns-3',
+    tiles: 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5',
+    table: 'vault-table-view',
+    strip: 'vault-strip-view flex gap-3 overflow-x-auto pb-2',
+    board: 'vault-board relative min-h-[720px] min-w-[980px]'
+  };
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
+  const resourceOrderIndex = new Map(preferences.resourceOrder.map((id, index) => [id, index]));
+  const orderedResources = [...filteredResources].sort((left, right) =>
+    (resourceOrderIndex.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (resourceOrderIndex.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+  );
+  const moveResource = (resourceId: string, targetId: string) => {
+    if (resourceId === targetId) return;
+    const nextOrder = orderedResources.map((resource) => resource.id);
+    const from = nextOrder.indexOf(resourceId);
+    const to = nextOrder.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
+    nextOrder.splice(to, 0, nextOrder.splice(from, 1)[0]);
+    void setResourceOrder(nextOrder);
+  };
+  const getDefaultCanvasPosition = (resourceId: string) => {
+    const index = allResources.findIndex((resource) => resource.id === resourceId);
+    return CanvasLayoutUtils.getDefaultPosition(index);
+  };
+
+  const moveCanvasItem = (resourceId: string, x: number, y: number) => {
+    setPreviousLayout({ order: preferences.resourceOrder, positions: preferences.canvasPositions });
+    const maxX = boardRef.current ? Math.max(0, boardRef.current.clientWidth - 300) : Math.max(0, x);
+    const occupied = allResources
+      .filter((resource) => resource.id !== resourceId)
+      .map((resource) => preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id));
+    const position = CanvasLayoutUtils.findAvailablePosition({ x, y }, occupied, maxX);
+    void setCanvasPosition(resourceId, position);
+  };
+
+  const canvasHeight = Math.max(720, ...orderedResources.map((resource) =>
+    (preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id )).y + 480
+  ));
+  const undoLayout = () => {
+    if (!previousLayout) return;
+    void setResourceOrder(previousLayout.order);
+    void setCanvasPositions(previousLayout.positions);
+    setPreviousLayout(null);
+  };
 
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
 
   return (
-    <div className="min-h-screen flex bg-[#f5f1e8] text-[#38362f]">
+    <div className="vault-app min-h-screen flex bg-[#f5f1e8] text-[#38362f]" data-density={preferences.density} data-view-mode={preferences.viewMode}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => setCollectionModalOpen(true)} onDeleteCollection={deleteCollection}
@@ -44,7 +105,25 @@ function VaultAppContent() {
                   placeholder="Tìm một ý tưởng, đường dẫn, màu sắc..." aria-label="Tìm kiếm ghi chú" className="paper-control w-full rounded-2xl py-3 pl-10 pr-4 text-sm" />
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e4dccf] bg-[#fffdf8]/75 p-1" role="group" aria-label="Chế độ xem ghi chú">
+                {viewOptions.map((option) => <button key={option.id} type="button" onClick={() => void setViewMode(option.id)}
+                  aria-pressed={preferences.viewMode === option.id}
+                  className={preferences.viewMode === option.id ? 'paper-button shrink-0 rounded-lg bg-[#eae1d2] px-2.5 py-2 text-[11px] font-medium text-[#51432f] shadow-sm' : 'paper-button shrink-0 rounded-lg px-2.5 py-2 text-[11px] font-medium text-[#8c8171] hover:bg-[#f3eee5]'}>
+                  {option.label}
+                </button>)}
+              </div>
+              <button type="button" onClick={() => void setArrangeMode(!preferences.arrangeMode)}
+                aria-pressed={preferences.arrangeMode}
+                className={preferences.arrangeMode ? 'paper-button rounded-xl bg-[#eae1d2] px-3 py-2.5 text-[11px] font-medium text-[#51432f]' : 'paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]'}>
+                {preferences.arrangeMode ? 'Xong sắp xếp' : 'Sắp xếp'}
+              </button>
+              {previousLayout && <button type="button" onClick={undoLayout} className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]">Undo</button>}
+              <button type="button" onClick={() => void setDensity(preferences.density === 'compact' ? 'comfortable' : 'compact')}
+                aria-pressed={preferences.density === 'compact'} aria-label="Đổi mật độ giao diện"
+                className="paper-button rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 text-[11px] font-medium text-[#756b5d]">
+                {preferences.density === 'compact' ? 'Thoáng' : 'Gọn'}
+              </button>
               <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e4dccf] bg-[#fffdf8]/80 px-3 py-2.5 sm:flex-none">
                 <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#938a7d]" />
                 <select value={filter.sortBy ?? 'pinned_newest'} onChange={(event) => setFilter((previous) => ({ ...previous, sortBy: event.target.value as SortOption }))}
@@ -84,13 +163,117 @@ function VaultAppContent() {
               <h3 className="font-serif text-xl font-semibold text-[#514838]">{allResources.length === 0 ? 'Bắt đầu từ một tờ giấy trắng' : 'Chưa tìm thấy ghi chú'}</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#918779]">{allResources.length === 0 ? 'Lưu lại một ý tưởng, đường dẫn, màu sắc hoặc đoạn mã mà bạn muốn giữ bên mình.' : 'Thử từ khóa khác hoặc thay đổi bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-6 inline-flex items-center gap-2 rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]"><Plus className="h-4 w-4" />Tạo ghi chú đầu tiên</button>}
-            </div> : <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredResources.map((resource) => <ResourceCard key={resource.id} resource={resource}
+            </div> : preferences.viewMode === 'board' ? <div className="overflow-auto rounded-2xl border border-[#e7e0d4] bg-[#f0eadf]/70 p-3">
+              <div ref={boardRef} className={viewClasses.board} style={{ minHeight: canvasHeight }} onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const resourceId = draggedResourceId ?? event.dataTransfer.getData('text/plain');
+                  if (!resourceId || !boardRef.current) return;
+                  const bounds = boardRef.current.getBoundingClientRect();
+                  moveCanvasItem(resourceId, event.clientX - bounds.left - 120, event.clientY - bounds.top - 20);
+                  setDraggedResourceId(null);
+                }}>
+                {orderedResources.map((resource) => {
+                  const position = preferences.canvasPositions[resource.id] ?? getDefaultCanvasPosition(resource.id);
+                  return <div key={resource.id} draggable={preferences.arrangeMode}
+                    onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
+                    onDragEnd={() => setDraggedResourceId(null)}
+                    onKeyDown={(event) => {
+                      if (!preferences.arrangeMode || !event.altKey) return;
+                      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+                        event.preventDefault();
+                        const delta = event.key === 'ArrowLeft' ? [-24, 0] : event.key === 'ArrowRight' ? [24, 0] : event.key === 'ArrowUp' ? [0, -24] : [0, 24];
+                        moveCanvasItem(resource.id, position.x + delta[0], position.y + delta[1]);
+                      }
+                    }}
+                    tabIndex={preferences.arrangeMode ? 0 : -1}
+                    aria-label={preferences.arrangeMode ? resource.title + ', dùng Alt và phím mũi tên để di chuyển' : resource.title}
+                    className="absolute w-[280px] cursor-grab active:cursor-grabbing"
+                    style={{ left: canvasPointerDrag?.resourceId === resource.id ? canvasPointerDrag.x : position.x, top: canvasPointerDrag?.resourceId === resource.id ? canvasPointerDrag.y : position.y }}>
+                    {preferences.arrangeMode && <button type="button" aria-label={`Di chuyển ${resource.title}`}
+                      className="vault-canvas-drag-handle mb-1 rounded-md border border-[#d8cdbb] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]"
+                      onPointerDown={(event) => {
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        setCanvasPointerDrag({ resourceId: resource.id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: position.x, originY: position.y, x: position.x, y: position.y });
+                      }}
+                      onPointerMove={(event) => setCanvasPointerDrag((current) => current && current.resourceId === resource.id && current.pointerId === event.pointerId
+                        ? { ...current, x: current.originX + event.clientX - current.startX, y: current.originY + event.clientY - current.startY }
+                        : current)}
+                      onPointerUp={(event) => {
+                        if (canvasPointerDrag?.resourceId === resource.id && canvasPointerDrag.pointerId === event.pointerId) {
+                          moveCanvasItem(resource.id, canvasPointerDrag.x, canvasPointerDrag.y);
+                        }
+                        setCanvasPointerDrag(null);
+                      }}
+                      onPointerCancel={() => setCanvasPointerDrag(null)}>Kéo để di chuyển</button>}
+                    <ResourceCard resource={resource} collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
+                      onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
+                      onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
+                      onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
+                      onNotify={(message) => pushToast('success', message)} />
+                  </div>;
+                })}
+              </div>
+            </div> : preferences.viewMode === 'table' ? <div className="vault-table-view overflow-x-auto rounded-2xl border border-[#e7e0d4] bg-[#fffdf8]/90">
+              <table className="w-full min-w-[620px] border-collapse text-left text-xs">
+                <thead className="border-b border-[#e7e0d4] bg-[#f4efe6] text-[10px] uppercase tracking-wide text-[#8b806f]">
+                  <tr><th scope="col" className="px-4 py-3">Tên tài nguyên</th><th scope="col" className="px-4 py-3">Loại</th><th scope="col" className="px-4 py-3">Bộ sưu tập</th><th scope="col" className="px-4 py-3">Tags</th><th scope="col" className="px-4 py-3">Thao tác</th></tr>
+                </thead>
+                <tbody className="divide-y divide-[#eee8dd]">
+                  {orderedResources.map((resource) => <tr key={resource.id} className="hover:bg-[#f8f4ec]">
+                    <td className="max-w-[240px] truncate px-4 py-3 font-medium text-[#514838]">{resource.title}</td>
+                    <td className="px-4 py-3 capitalize text-[#817767]">{resource.type}</td>
+                    <td className="px-4 py-3 text-[#817767]">{resource.collectionId ? collectionMap.get(resource.collectionId)?.name ?? '—' : '—'}</td>
+                    <td className="max-w-[180px] truncate px-4 py-3 text-[#817767]">{resource.tags.join(', ') || '—'}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <button type="button" onClick={() => void toggleFavorite(resource.id)} className="mr-2 rounded-md px-2 py-1 text-[#8b7250] hover:bg-[#eee7da]" aria-label={resource.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}>{resource.isFavorite ? '♥' : '♡'}</button>
+                      <button type="button" onClick={() => void togglePin(resource.id)} className="mr-2 rounded-md px-2 py-1 text-[#8b7250] hover:bg-[#eee7da]">{resource.isPinned ? 'Bỏ ghim' : 'Ghim'}</button>
+                      <button type="button" onClick={() => { setEditingResource(resource); setResourceModalOpen(true); }} className="rounded-md px-2 py-1 text-[#75634b] hover:bg-[#eee7da]">Sửa</button>
+                      <button type="button" onClick={() => void deleteResource(resource.id)} className="rounded-md px-2 py-1 text-[#a35f5f] hover:bg-[#f6e5e2]">Xóa</button>
+                    </td>
+                  </tr>)}
+                </tbody>
+              </table>
+            </div> : <div className={viewClasses[preferences.viewMode]}>
+              {orderedResources.map((resource) => <div key={resource.id} className={preferences.viewMode === 'masonry' ? 'vault-masonry-item' : preferences.viewMode === 'strip' ? 'vault-strip-item' : ''}
+                draggable={preferences.arrangeMode && !['strip', 'masonry'].includes(preferences.viewMode)}
+                onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
+                onDragOver={(event) => { if (preferences.arrangeMode) event.preventDefault(); }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const draggedId = draggedResourceId ?? event.dataTransfer.getData('text/plain');
+                  if (draggedId) moveResource(draggedId, resource.id);
+                  setDraggedResourceId(null);
+                }}
+                onDragEnd={() => setDraggedResourceId(null)}
+                onKeyDown={(event) => {
+                  if (!preferences.arrangeMode || !event.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                  event.preventDefault();
+                  const index = orderedResources.findIndex((item) => item.id === resource.id);
+                  const target = orderedResources[index + (event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1)];
+                  if (target) moveResource(resource.id, target.id);
+                }}
+                tabIndex={preferences.arrangeMode ? 0 : -1}
+                aria-label={preferences.arrangeMode ? resource.title + ', dùng Alt và phím mũi tên để sắp xếp' : undefined}>
+                {preferences.arrangeMode && <div className="mb-1 flex items-center gap-1">
+                  <button type="button" onClick={() => {
+                    const index = orderedResources.findIndex((item) => item.id === resource.id);
+                    const target = orderedResources[index - 1];
+                    if (target) moveResource(resource.id, target.id);
+                  }} className="rounded-md border border-[#e4dccf] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]" aria-label={`Di chuyển ${resource.title} lên`}>↑</button>
+                  <button type="button" onClick={() => {
+                    const index = orderedResources.findIndex((item) => item.id === resource.id);
+                    const target = orderedResources[index + 1];
+                    if (target) moveResource(resource.id, target.id);
+                  }} className="rounded-md border border-[#e4dccf] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]" aria-label={`Di chuyển ${resource.title} xuống`}>↓</button>
+                </div>}
+                <ResourceCard key={resource.id} resource={resource}
                 collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
                 onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
                 onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
                 onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
-                onNotify={(message) => pushToast('success', message)} />)}
+                onNotify={(message) => pushToast('success', message)} />
+              </div>)}
             </div>}
         </section>
       </main>

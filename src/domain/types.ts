@@ -52,3 +52,16 @@ export interface RestoreReport {
   mode: RestoreMode; resourcesImported: number; collectionsImported: number;
   tagsImported: number; skippedDuplicates: number; snapshotCreatedAt: number;
 }
+
+
+export type WorkspaceDensity = 'comfortable' | 'compact';
+export type ResourceViewMode = 'list' | 'compact-list' | 'grid' | 'cards' | 'masonry' | 'tiles' | 'table' | 'strip' | 'board';
+
+export interface WorkspacePreferences {
+  key: 'workspace';
+  density: WorkspaceDensity;
+  viewMode: ResourceViewMode;
+  arrangeMode: boolean;
+  resourceOrder: string[];
+  canvasPositions: Record<string, { x: number; y: number }>;
+}

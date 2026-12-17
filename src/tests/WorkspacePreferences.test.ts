@@ -1,0 +1,63 @@
+import Dexie from 'dexie';
+import { afterEach, describe, expect, it } from 'vitest';
+import { VaultDatabase } from '../infrastructure/db/VaultDatabase';
+
+const databases: VaultDatabase[] = [];
+
+afterEach(async () => {
+  await Promise.all(databases.splice(0).map(async (database) => {
+    database.close();
+    await database.delete();
+  }));
+});
+
+describe('VaultDatabase workspace preferences', () => {
+  it('persists density, view mode, ordering, and canvas positions', async () => {
+    const db = new VaultDatabase('VaultWorkspacePreferencesTest');
+    databases.push(db);
+    await db.open();
+
+    const preferences = {
+      key: 'workspace' as const,
+      density: 'compact' as const,
+      viewMode: 'board' as const,
+      arrangeMode: true,
+      resourceOrder: ['resource-a', 'resource-b'],
+      canvasPositions: { 'resource-a': { x: 120, y: 240 } }
+    };
+    await db.preferences.put(preferences);
+
+    expect(await db.preferences.get('workspace')).toEqual(preferences);
+  });
+
+  it('upgrades a version 1 database without losing existing resources', async () => {
+    const name = 'VaultWorkspaceMigrationTest';
+    const legacy = new Dexie(name);
+    legacy.version(1).stores({
+      resources: 'id, type, collectionId, isFavorite, isPinned, createdAt, updatedAt, *tags',
+      collections: 'id, name, createdAt',
+      tags: 'name, createdAt'
+    });
+    await legacy.open();
+    await legacy.table('resources').put({
+      id: 'legacy-resource',
+      type: 'text',
+      title: 'Keep this note',
+      collectionId: null,
+      tags: [],
+      isFavorite: false,
+      isPinned: false,
+      createdAt: 1,
+      updatedAt: 1,
+      content: 'Existing local data'
+    });
+    legacy.close();
+
+    const upgraded = new VaultDatabase(name);
+    databases.push(upgraded);
+    await upgraded.open();
+
+    expect((await upgraded.resources.get('legacy-resource'))?.title).toBe('Keep this note');
+    expect(await upgraded.preferences.count()).toBe(0);
+  });
+});
