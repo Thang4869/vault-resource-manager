@@ -355,13 +355,13 @@ test('resource modal traps keyboard focus and restores the opener', async ({ pag
   const dialog = page.getByRole('dialog', { name: 'Tạo ghi chú mới' });
   await expect(page.getByLabel('Tiêu đề *')).toBeFocused();
 
-  const firstTypeButton = dialog.getByRole('button', { name: 'Link', exact: true });
+  const firstFocusable = dialog.getByRole('button', { name: 'Đóng' });
   const saveButton = dialog.getByRole('button', { name: 'Lưu ghi chú' });
-  await firstTypeButton.focus();
+  await firstFocusable.focus();
   await page.keyboard.press('Shift+Tab');
   await expect(saveButton).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(firstTypeButton).toBeFocused();
+  await expect(firstFocusable).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
