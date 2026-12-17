@@ -105,13 +105,13 @@ test('resource modal resets drafts when switching between create and edit sessio
     .locator('xpath=ancestor::article');
   await created.getByRole('button', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Unsaved draft must not leak');
-  await page.getByRole('button', { name: 'Đóng' }).click();
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
   await page.getByRole('button', { name: 'Note' }).click();
   await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('');
   await expect(page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...')).toHaveValue('');
-  await page.getByRole('button', { name: 'Đóng' }).click();
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
 
   const seeded = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
