@@ -6,7 +6,10 @@ import { defaultVaultDb } from '../infrastructure/db/VaultDatabase';
 const DEFAULT_PREFERENCES: WorkspacePreferences = {
   key: 'workspace',
   density: 'comfortable',
-  viewMode: 'cards'
+  viewMode: 'cards',
+  arrangeMode: false,
+  resourceOrder: [],
+  canvasPositions: {}
 };
 
 export function useWorkspacePreferences() {
@@ -21,7 +24,7 @@ export function useWorkspacePreferences() {
     : DEFAULT_PREFERENCES;
 
   const updatePreferences = useCallback(
-    async (patch: Partial<Pick<WorkspacePreferences, 'density' | 'viewMode'>>) => {
+    async (patch: Partial<Omit<WorkspacePreferences, 'key'>>) => {
       const current = await defaultVaultDb.preferences.get('workspace');
       await defaultVaultDb.preferences.put({
         ...DEFAULT_PREFERENCES,
@@ -42,5 +45,24 @@ export function useWorkspacePreferences() {
     [updatePreferences]
   );
 
-  return { preferences, setDensity, setViewMode };
+  const setResourceOrder = useCallback(
+    (resourceOrder: string[]) => updatePreferences({ resourceOrder }),
+    [updatePreferences]
+  );
+  const setCanvasPosition = useCallback(
+    async (resourceId: string, position: { x: number; y: number }) => {
+      const current = await defaultVaultDb.preferences.get('workspace');
+      await updatePreferences({ canvasPositions: { ...(current?.canvasPositions ?? {}), [resourceId]: position } });
+    },
+    [updatePreferences]
+  );
+  const setCanvasPositions = useCallback(
+    (canvasPositions: WorkspacePreferences['canvasPositions']) => updatePreferences({ canvasPositions }),
+    [updatePreferences]
+  );
+  const setArrangeMode = useCallback(
+    (arrangeMode: boolean) => updatePreferences({ arrangeMode }),
+    [updatePreferences]
+  );
+  return { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode };
 }
