@@ -389,7 +389,7 @@ function VaultAppContent() {
                   </div>}
                 </div>
               </details>
-              <button type="button" onClick={openNewResource}
+              <button type="button" onClick={openNewResource} aria-label="Ghi chú mới"
                 className="paper-button inline-flex items-center gap-2 rounded-xl bg-[var(--vault-accent)] px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-95">
                 <Plus className="h-4 w-4" /><span className="hidden sm:inline">Thêm mới</span>
               </button>
