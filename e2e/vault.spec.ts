@@ -308,6 +308,7 @@ test('resource action menu supports keyboard navigation and escape', async ({ pa
   await page.keyboard.press('End');
   await expect(items.last()).toBeFocused();
   await page.keyboard.press('Escape');
+  await expect(menu).toHaveClass(/vault-resource-menu--exiting/);
   await expect(menu).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
