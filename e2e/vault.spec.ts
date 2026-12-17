@@ -53,8 +53,9 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
   await expect(page.getByText(/Đã chọn 2/)).toBeVisible();
   await page.getByRole('button', { name: 'Yêu thích đã chọn' }).click();
 
-  await page.getByRole('button', { name: 'Gallery' }).click();
-  await expect(page.getByRole('button', { name: 'Gallery' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByText('Tùy chọn', { exact: true }).click();
+  await page.getByRole('button', { name: 'Gallery', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Gallery', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('offline create and reload remains usable', async ({ page, context, isMobile }) => {
