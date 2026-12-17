@@ -45,9 +45,9 @@ export function ResourceCard({
   const contextMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const contextMenuCloseTimeoutRef = useRef<number | null>(null);
 
-  const closeContextMenu = useCallback(() => {
+  const closeContextMenu = useCallback((animate = true) => {
     if (contextMenuCloseTimeoutRef.current !== null) window.clearTimeout(contextMenuCloseTimeoutRef.current);
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) {
+    if (!animate || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)) {
       setContextMenuOpen(false);
       setContextMenuPresent(false);
       setContextMenuClosing(false);
@@ -93,8 +93,10 @@ export function ResourceCard({
     getMenuItems()[0]?.focus();
 
     const closeOnOutsideClick = (event: PointerEvent) => {
-      if (event.target instanceof Node && !contextMenuRef.current?.contains(event.target)) {
-        closeContextMenu();
+      if (event.target instanceof Node &&
+        !contextMenuRef.current?.contains(event.target) &&
+        !contextMenuTriggerRef.current?.contains(event.target)) {
+        closeContextMenu(false);
       }
     };
     const handleMenuKeyboard = (event: KeyboardEvent) => {
