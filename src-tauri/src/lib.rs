@@ -4,7 +4,7 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Manager, PhysicalPosition, Position, Size, WebviewWindow, WindowEvent,
 };
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_global_shortcut::ShortcutState;
 
 struct PinState(AtomicBool);
 
@@ -127,7 +127,17 @@ fn apply_native_backdrop(_window: &WebviewWindow) {}
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_shortcut("Alt+V")
+                .expect("Alt+V is a valid global shortcut")
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == ShortcutState::Pressed {
+                        toggle_flyout(app);
+                    }
+                })
+                .build(),
+        )
         .manage(PinState(AtomicBool::new(false)))
         .invoke_handler(tauri::generate_handler![set_pinned_window, set_window_mode])
         .setup(|app| {
@@ -186,18 +196,6 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
-
-            if let Err(error) =
-                app.handle()
-                    .global_shortcut()
-                    .on_shortcut("Alt+V", |app, _shortcut, event| {
-                        if event.state() == ShortcutState::Pressed {
-                            toggle_flyout(app);
-                        }
-                    })
-            {
-                log::error!("Unable to register Alt+V global shortcut: {error}");
-            }
 
             let window = app
                 .get_webview_window("main")
