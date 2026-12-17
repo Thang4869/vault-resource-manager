@@ -160,6 +160,7 @@ export function ResourceCard({
       event.preventDefault();
       openContextMenu(event);
     }}
+    data-resource-type={resource.type}
     className={`vault-resource-item paper-card group relative flex min-h-[250px] flex-col overflow-visible rounded-[20px] border p-4 sm:p-5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'ring-2 ring-[#b99d6d]/35' : ''}`}
     style={{ backgroundColor: tone.color, borderColor: tone.border }}>
     <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-black/[0.035]" />
@@ -199,7 +200,7 @@ export function ResourceCard({
       </div>
       <h3 className="vault-card-title mt-3 min-w-0 break-words font-serif text-[17px] font-semibold leading-snug tracking-tight">{resource.title}</h3>
       {resource.description && <p className="vault-card-description mt-1.5 line-clamp-2 text-xs leading-5 opacity-70">{resource.description}</p>}
-      <div className="vault-card-body min-w-0 overflow-hidden">{renderBody()}</div>
+      <div className={`vault-card-body vault-card-body--${resource.type} min-w-0 overflow-hidden`}>{renderBody()}</div>
       {resource.tags.length > 0 && <div className="vault-card-tags mt-3 flex min-w-0 flex-wrap gap-1.5">
         {resource.tags.slice(0, 3).map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)} className="paper-button max-w-full truncate rounded-md bg-white/40 px-2 py-1 text-[10px] opacity-75 hover:bg-white/70 hover:opacity-100">#{tag}</button>)}
         {resource.tags.length > 3 && <span className="px-1 py-1 text-[10px] opacity-55">+{resource.tags.length - 3}</span>}

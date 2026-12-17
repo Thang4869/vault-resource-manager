@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Grid2X2, X } from 'lucide-react';
 import { GridSize } from '../../utils/GridDensityUtils';
 
@@ -9,36 +10,80 @@ interface GridPopoverProps {
 }
 
 const PRESETS: Array<'3x3' | '5x5' | '7x7' | '9x9'> = ['3x3', '5x5', '7x7', '9x9'];
+const POPOVER_WIDTH = 288;
+const VIEWPORT_PADDING = 8;
 
 export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ top: VIEWPORT_PADDING, left: VIEWPORT_PADDING });
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const updatePosition = () => {
+      const bounds = triggerRef.current?.getBoundingClientRect();
+      if (!bounds) return;
+
+      const width = Math.min(POPOVER_WIDTH, window.innerWidth - VIEWPORT_PADDING * 2);
+      const maxHeight = Math.min(384, window.innerHeight - VIEWPORT_PADDING * 2);
+      const top = Math.min(
+        bounds.bottom + VIEWPORT_PADDING,
+        Math.max(VIEWPORT_PADDING, window.innerHeight - maxHeight - VIEWPORT_PADDING)
+      );
+      const left = Math.max(
+        VIEWPORT_PADDING,
+        Math.min(bounds.right - width, window.innerWidth - width - VIEWPORT_PADDING)
+      );
+
+      setPosition({ top, left });
+    };
+
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open]);
 
   return (
-    <div className="relative">
-      <button type="button" className="paper-button inline-flex items-center gap-2 rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] px-3 py-2.5 text-xs text-[var(--vault-ink)]"
+    <div>
+      <button ref={triggerRef} type="button" className="paper-button inline-flex items-center gap-2 rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] px-3 py-2.5 text-xs text-[var(--vault-ink)]"
         aria-expanded={open} aria-label="Điều chỉnh lưới" onClick={() => setOpen((value) => !value)}>
         <Grid2X2 className="h-4 w-4" /> {size.columns}×{size.rows}
       </button>
-      {open && <div className="glass-panel vault-popover-panel absolute right-0 top-full z-40 mt-2 rounded-2xl p-4 shadow-xl" role="dialog" aria-label="Tùy chỉnh lưới">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Mật độ lưới</h2>
-          <button type="button" className="paper-button rounded-lg p-1.5" aria-label="Đóng tùy chỉnh lưới" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>
-        </div>
-        <div className="mb-4 grid grid-cols-4 gap-1.5">
-          {PRESETS.map((preset) => <button key={preset} type="button" onClick={() => onPreset(preset)}
-            className={`paper-button rounded-lg border border-[var(--vault-line)] px-2 py-2 text-xs ${size.columns === Number(preset[0]) && size.rows === Number(preset[2]) ? 'bg-[var(--vault-accent)] text-white' : ''}`}>
-            {preset.replace('x', '×')}
-          </button>)}
-        </div>
-        <label className="mb-3 block text-xs">Cột ngang · {size.columns}
-          <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.columns}
-            onChange={(event) => onChange({ ...size, columns: Number(event.target.value) })} />
-        </label>
-        <label className="block text-xs">Hàng dọc · {size.rows}
-          <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.rows}
-            onChange={(event) => onChange({ ...size, rows: Number(event.target.value) })} />
-        </label>
-      </div>}
+      {open && createPortal(
+        <div className="glass-panel vault-popover-panel fixed z-[80] overflow-y-auto rounded-2xl p-4 shadow-xl"
+          style={{
+            top: position.top,
+            left: position.left,
+            width: `min(${POPOVER_WIDTH}px, calc(100vw - ${VIEWPORT_PADDING * 2}px))`,
+            maxHeight: `calc(100dvh - ${VIEWPORT_PADDING * 2}px)`
+          }}
+          role="dialog" aria-label="Tùy chỉnh lưới">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Mật độ lưới</h2>
+            <button type="button" className="paper-button rounded-lg p-1.5" aria-label="Đóng tùy chỉnh lưới" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>
+          </div>
+          <div className="mb-4 grid grid-cols-4 gap-1.5">
+            {PRESETS.map((preset) => <button key={preset} type="button" onClick={() => onPreset(preset)}
+              className={`paper-button rounded-lg border border-[var(--vault-line)] px-2 py-2 text-xs ${size.columns === Number(preset[0]) && size.rows === Number(preset[2]) ? 'bg-[var(--vault-accent)] text-white' : ''}`}>
+              {preset.replace('x', '×')}
+            </button>)}
+          </div>
+          <label className="mb-3 block text-xs">Cột ngang · {size.columns}
+            <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.columns}
+              onChange={(event) => onChange({ ...size, columns: Number(event.target.value) })} />
+          </label>
+          <label className="block text-xs">Hàng dọc · {size.rows}
+            <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.rows}
+              onChange={(event) => onChange({ ...size, rows: Number(event.target.value) })} />
+          </label>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
