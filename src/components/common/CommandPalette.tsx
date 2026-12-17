@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Collection, VaultResource } from '../../domain/types';
 import { ModalShell } from './ModalShell';
+import { useModalCloseTransition } from '../../hooks/useModalCloseTransition';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -25,6 +26,7 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { isClosing, requestClose } = useModalCloseTransition(onClose);
 
   useEffect(() => {
     if (open) {
@@ -69,14 +71,15 @@ export function CommandPalette({
       } else {
         onOpenResource(results[activeIndex - actionResults.length - collectionResults.length]);
       }
-      onClose();
+      requestClose();
     }
   };
 
   return (
     <ModalShell
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
+      closing={isClosing}
       titleId="command-palette-title"
       panelClassName="w-full max-w-xl overflow-hidden rounded-t-[24px] border border-[#dcd3c3] bg-[#fffdf8]/95 shadow-2xl backdrop-blur-xl md:mb-[20vh] md:rounded-[24px]"
     >
@@ -95,14 +98,14 @@ export function CommandPalette({
           placeholder="Tìm tài nguyên, bộ sưu tập..."
           className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
         />
-        <button type="button" onClick={onClose} aria-label="Đóng tìm kiếm"
+        <button type="button" onClick={requestClose} aria-label="Đóng tìm kiếm"
           className="rounded-lg p-2 text-[#918675] hover:bg-[#f1ece3]">
           <X className="h-4 w-4" />
         </button>
       </div>
       <div className="max-h-[58vh] overflow-y-auto p-2">
         {actionResults.map((action, index) => (
-          <button key={action.id} type="button" onClick={() => { action.run(); onClose(); }}
+          <button key={action.id} type="button" onClick={() => { action.run(); requestClose(); }}
             className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
             <span className="block truncate">{action.label}</span>
             {action.hint && <span className="block truncate text-[11px] opacity-60">{action.hint}</span>}
@@ -110,7 +113,7 @@ export function CommandPalette({
         ))}
         {collectionResults.map((collection, index) => (
           <button key={collection.id} type="button"
-            onClick={() => { onFilterCollection(collection.id); onClose(); }}
+            onClick={() => { onFilterCollection(collection.id); requestClose(); }}
             className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === actionResults.length + index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
             Bộ sưu tập · {collection.name}
           </button>
@@ -119,7 +122,7 @@ export function CommandPalette({
           const absoluteIndex = actionResults.length + collectionResults.length + index;
           return (
             <button key={resource.id} type="button"
-              onClick={() => { onOpenResource(resource); onClose(); }}
+              onClick={() => { onOpenResource(resource); requestClose(); }}
               className={`w-full rounded-xl px-3 py-2.5 text-left ${activeIndex === absoluteIndex ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
               <span className="block truncate text-sm font-medium">{resource.title}</span>
               <span className="mt-0.5 block truncate text-[11px] opacity-65">{resource.type} · {resource.tags.slice(0, 3).join(', ')}</span>
