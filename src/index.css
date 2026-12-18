@@ -569,7 +569,15 @@ body {
 
 /* Browser-only flyout simulation mirrors the compact desktop window footprint. */
 @media (min-width: 640px) {
-  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] {
+  .vault-app[data-window-mode='flyout'] .vault-resource-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-rows: auto !important;
+}
+.vault-app[data-window-mode='flyout'] .vault-resource-item {
+  min-height: 0 !important;
+  height: auto !important;
+}
+.vault-app[data-window-simulation='true'][data-window-mode='flyout'] {
     position: fixed;
     z-index: 100;
     right: 1rem;
