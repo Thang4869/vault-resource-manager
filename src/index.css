@@ -1370,3 +1370,19 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
   flex-wrap: wrap !important;
 }
 
+/* Color swatches must size from their own content, not inherit the legacy 100% tile height. */
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--color > button {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: auto !important;
+  min-height: 4.5rem !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding: .55rem;
+  overflow: visible !important;
+}
+
