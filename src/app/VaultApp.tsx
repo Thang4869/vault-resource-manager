@@ -45,6 +45,7 @@ function VaultAppContent() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [flyoutHidden, setFlyoutHidden] = useState(false);
   const [quickCapture, setQuickCapture] = useState('');
+  const [quickCaptureSaving, setQuickCaptureSaving] = useState(false);
   const { preferences, setResourceOrder, setTheme, setGridSize } = useWorkspacePreferences();
   const gridPrefs = useGridPrefs(
     { columns: preferences.gridCols, rows: preferences.gridRows },
@@ -57,7 +58,7 @@ function VaultAppContent() {
     : 'global';
   const collectionLayout = preferences.collectionLayouts?.[layoutKey];
   const effectiveDensity = collectionLayout?.density ?? preferences.density;
-  const effectiveViewMode = 'tiles' as const;
+  const effectiveViewMode = 'cards' as const;
   const openCommandPalette = useCallback(() => setCommandPaletteOpen(true), []);
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsed((collapsed) => !collapsed);
@@ -228,16 +229,20 @@ function VaultAppContent() {
                 <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:items-center">
                 <form className="vault-quick-capture flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border px-2.5 py-1" onSubmit={(event) => {
                   event.preventDefault();
-                  if (!quickCapture.trim()) return;
-                  void captureText(quickCapture).then(() => setQuickCapture('')).catch((error: unknown) =>
-                    pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung.')
-                  );
+                  if (!quickCapture.trim() || quickCaptureSaving) return;
+                  setQuickCaptureSaving(true);
+                  void captureText(quickCapture)
+                    .then(() => setQuickCapture(''))
+                    .catch((error: unknown) =>
+                      pushToast('error', error instanceof Error ? error.message : 'Không thể lưu nội dung.')
+                    )
+                    .finally(() => setQuickCaptureSaving(false));
                 }}>
                   <span className="shrink-0 text-[var(--vault-accent)]">✧</span>
                   <input type="text" value={quickCapture} onChange={(event) => setQuickCapture(event.target.value)}
                     placeholder="Ghi nháp nhanh: dán URL, mã màu, code hoặc ý tưởng rồi Enter…"
-                    aria-label="Ghi nháp nhanh" className="min-w-0 flex-1 bg-transparent py-1 text-xs text-[var(--vault-ink)] outline-none placeholder:text-[var(--vault-muted)]" />
-                  <button type="submit" disabled={!quickCapture.trim()} className="paper-button shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold">Lưu</button>
+                    aria-label="Ghi nháp nhanh" data-quick-capture-input className="min-w-0 flex-1 bg-transparent py-1 text-xs text-[var(--vault-ink)] outline-none placeholder:text-[var(--vault-muted)]" />
+                  <button type="submit" disabled={!quickCapture.trim() || quickCaptureSaving} className="paper-button shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold disabled:cursor-wait disabled:opacity-50">{quickCaptureSaving ? 'Đang lưu…' : 'Lưu'}</button>
                 </form>
                 <div className="vault-type-pills flex min-w-0 items-center gap-1 overflow-x-auto pb-0.5 sm:mt-0" aria-label="Lọc theo loại tài nguyên">
                   {([{ id: 'all', label: 'All' }, { id: 'link', label: 'Links' }, { id: 'image', label: 'Images' }, { id: 'color', label: 'Colors' }, { id: 'text', label: 'Notes' }, { id: 'code', label: 'Code' }] as const).map((item) => (
