@@ -9,9 +9,9 @@ interface ToastContainerProps {
 }
 
 const TOAST_STYLES = {
-  success: { container: 'border-[#cbdccf] bg-[#f0f6ef] text-[#405d48]', icon: 'text-[#72947a]' },
-  error: { container: 'border-[#edcfca] bg-[#fbefec] text-[#8f4f49]', icon: 'text-[#b86e66]' },
-  info: { container: 'border-[#d7dfdf] bg-[#f0f5f4] text-[#50696a]', icon: 'text-[#769395]' }
+  success: { container: 'border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)]', icon: 'text-[var(--vault-accent)]' },
+  error: { container: 'border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)]', icon: 'text-[var(--vault-accent)]' },
+  info: { container: 'border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)]', icon: 'text-[var(--vault-accent)]' }
 };
 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
@@ -24,7 +24,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         const Icon = toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? AlertCircle : Info;
         return (
           <div key={toast.id} role={toast.type === 'error' ? 'alert' : 'status'}
-            className={`vault-toast flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg shadow-[#524430]/10 backdrop-blur-md ${style.container}`}>
+            className={`vault-toast flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-lg backdrop-blur-md ${style.container}`}>
             <Icon className={`h-4 w-4 shrink-0 ${style.icon}`} />
             <span className="min-w-0 flex-1 leading-snug">{toast.message}</span>
             {toast.actionLabel && toast.onAction && (

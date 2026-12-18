@@ -15,6 +15,7 @@ export function useWindowControls() {
   const isBrowserSimulation = !isDesktop;
   const [isPinnedWindow, setIsPinnedWindow] = useState(false);
   const [mode, setMode] = useState<WindowMode>(() => isDesktop ? 'flyout' : 'expanded');
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     document.documentElement.dataset.desktop = isDesktop ? 'true' : 'false';
@@ -37,16 +38,32 @@ export function useWindowControls() {
       await invoke('set_window_mode', { mode: nextMode });
     }
     setMode(nextMode);
+    setIsVisible(true);
   }, [isDesktop]);
 
   const hideWindow = useCallback(async () => {
     if (!isDesktop) {
       setMode('flyout');
+      setIsVisible(false);
       return;
     }
     const { getCurrentWindow } = await import('@tauri-apps/api/window');
     await getCurrentWindow().hide();
   }, [isDesktop]);
 
-  return { isDesktop, isBrowserSimulation, isPinnedWindow, mode, setPinned, setWindowMode, hideWindow };
+  const setSimulationVisible = useCallback((visible: boolean) => {
+    if (!isDesktop) setIsVisible(visible);
+  }, [isDesktop]);
+
+  return {
+    isDesktop,
+    isBrowserSimulation,
+    isPinnedWindow,
+    mode,
+    isVisible,
+    setPinned,
+    setWindowMode,
+    hideWindow,
+    setSimulationVisible
+  };
 }

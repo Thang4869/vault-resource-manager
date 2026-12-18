@@ -10,8 +10,8 @@ export default {
       },
       colors: {
         vault: {
-          bg: '#F5F1E8', surface: '#FFFDF8', elevated: '#FFFFFF', border: '#E7E0D4',
-          accent: '#7C6B55', accentHover: '#5F503E', ink: '#38362F', muted: '#817B70'
+          bg: 'var(--vault-paper)', surface: 'var(--vault-surface)', elevated: 'var(--vault-glass-strong)', border: 'var(--vault-line)',
+          accent: 'var(--vault-accent)', accentHover: 'var(--vault-accent)', ink: 'var(--vault-ink)', muted: 'var(--vault-muted)'
         }
       }
     }

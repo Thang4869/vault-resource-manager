@@ -1,11 +1,25 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ThemeMode, WorkspaceDensity, WorkspacePreferences, ResourceViewMode } from '../domain/types';
 import { defaultVaultDb } from '../infrastructure/db/VaultDatabase';
+import { GridConfigUtils } from '../utils/GridConfigUtils';
+import { GridSize } from '../utils/GridDensityUtils';
 
-const DEFAULT_PREFERENCES: WorkspacePreferences = {
+export interface ResolvedWorkspacePreferences extends WorkspacePreferences {
+  theme: ThemeMode;
+  sidebarCollapsed: boolean;
+  gridCols: number;
+  gridRows: number;
+}
+
+const LEGACY_GRID_STORAGE_KEY = 'vault_grid_preferences';
+
+const DEFAULT_PREFERENCES: ResolvedWorkspacePreferences = {
   key: 'workspace',
   theme: 'light',
+  sidebarCollapsed: true,
+  gridCols: 5,
+  gridRows: 5,
   density: 'comfortable',
   viewMode: 'cards',
   arrangeMode: false,
@@ -14,16 +28,65 @@ const DEFAULT_PREFERENCES: WorkspacePreferences = {
   collectionLayouts: {}
 };
 
+function readLegacyGridSize(): GridSize | null {
+  try {
+    const raw = localStorage.getItem(LEGACY_GRID_STORAGE_KEY);
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (typeof value !== 'object' || value === null || !('columns' in value) || !('rows' in value)) return null;
+    if (typeof value.columns !== 'number' || typeof value.rows !== 'number') return null;
+    return GridConfigUtils.normalize({ columns: value.columns, rows: value.rows });
+  } catch (error) {
+    console.warn('Unable to read legacy grid preferences:', error);
+    return null;
+  }
+}
+
 export function useWorkspacePreferences() {
+  const migrationStarted = useRef(false);
   const stored = useLiveQuery(
     () => defaultVaultDb.preferences.get('workspace'),
     [],
     undefined
   );
 
-  const preferences: WorkspacePreferences = stored
-    ? { ...DEFAULT_PREFERENCES, ...stored }
+  const preferences: ResolvedWorkspacePreferences = stored
+    ? {
+        ...DEFAULT_PREFERENCES,
+        ...stored,
+        gridCols: GridConfigUtils.normalize({
+          columns: stored.gridCols ?? DEFAULT_PREFERENCES.gridCols,
+          rows: stored.gridRows ?? DEFAULT_PREFERENCES.gridRows
+        }).columns,
+        gridRows: GridConfigUtils.normalize({
+          columns: stored.gridCols ?? DEFAULT_PREFERENCES.gridCols,
+          rows: stored.gridRows ?? DEFAULT_PREFERENCES.gridRows
+        }).rows
+      }
     : DEFAULT_PREFERENCES;
+
+  useEffect(() => {
+    if (migrationStarted.current) return;
+    migrationStarted.current = true;
+
+    void (async () => {
+      const legacyGridSize = readLegacyGridSize();
+      if (!legacyGridSize) return;
+
+      const current = await defaultVaultDb.preferences.get('workspace');
+      if (current?.gridCols !== undefined && current.gridRows !== undefined) return;
+
+      await defaultVaultDb.preferences.put({
+        ...DEFAULT_PREFERENCES,
+        ...current,
+        gridCols: current?.gridCols ?? legacyGridSize.columns,
+        gridRows: current?.gridRows ?? legacyGridSize.rows
+      });
+      localStorage.removeItem(LEGACY_GRID_STORAGE_KEY);
+    })().catch((error: unknown) => {
+      console.error('Unable to migrate legacy grid preferences:', error);
+    });
+  }, []);
 
   const updatePreferences = useCallback(
     async (patch: Partial<Omit<WorkspacePreferences, 'key'>>) => {
@@ -70,6 +133,17 @@ export function useWorkspacePreferences() {
     (theme: ThemeMode) => updatePreferences({ theme }),
     [updatePreferences]
   );
+  const setSidebarCollapsed = useCallback(
+    (sidebarCollapsed: boolean) => updatePreferences({ sidebarCollapsed }),
+    [updatePreferences]
+  );
+  const setGridSize = useCallback(
+    (size: GridSize) => {
+      const normalized = GridConfigUtils.normalize(size);
+      return updatePreferences({ gridCols: normalized.columns, gridRows: normalized.rows });
+    },
+    [updatePreferences]
+  );
   const setCollectionLayout = useCallback(
     (collectionId: string, layout: { density: WorkspaceDensity; viewMode: ResourceViewMode }) => {
       return updatePreferences({
@@ -81,5 +155,17 @@ export function useWorkspacePreferences() {
     },
     [preferences.collectionLayouts, updatePreferences]
   );
-  return { preferences, setDensity, setViewMode, setResourceOrder, setCanvasPosition, setCanvasPositions, setArrangeMode, setCollectionLayout, setTheme };
+  return {
+    preferences,
+    setDensity,
+    setViewMode,
+    setResourceOrder,
+    setCanvasPosition,
+    setCanvasPositions,
+    setArrangeMode,
+    setCollectionLayout,
+    setTheme,
+    setSidebarCollapsed,
+    setGridSize
+  };
 }

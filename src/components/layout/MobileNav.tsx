@@ -22,7 +22,7 @@ export function MobileNav({ filter, onFilterChange, onOpenNewResource, onOpenNew
           type="button"
           onClick={() => onFilterChange({ type: 'all', favoritesOnly: false, pinnedOnly: false })}
           aria-pressed={allActive}
-          className={`flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] ${allActive ? 'text-[#67543b] font-semibold' : 'text-[#938a7d]'}`}
+          className={`flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] ${allActive ? 'text-[var(--vault-accent)] font-semibold' : 'text-[var(--vault-muted)]'}`}
         >
           <Layers className="h-5 w-5" />
           <span>Tất cả</span>
@@ -31,7 +31,7 @@ export function MobileNav({ filter, onFilterChange, onOpenNewResource, onOpenNew
           type="button"
           onClick={() => onFilterChange({ favoritesOnly: !filter.favoritesOnly, pinnedOnly: false, type: 'all' })}
           aria-pressed={filter.favoritesOnly}
-          className={`flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] ${filter.favoritesOnly ? 'text-[#a45f64] font-semibold' : 'text-[#938a7d]'}`}
+          className={`flex flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] ${filter.favoritesOnly ? 'text-[var(--vault-accent)] font-semibold' : 'text-[var(--vault-muted)]'}`}
         >
           <Heart className="h-5 w-5" />
           <span>Yêu thích</span>
@@ -41,7 +41,7 @@ export function MobileNav({ filter, onFilterChange, onOpenNewResource, onOpenNew
             type="button"
             onClick={onOpenNewResource}
             aria-label="Thêm ghi chú"
-            className="paper-button -mt-5 flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-[#76634b] text-white shadow-lg shadow-[#76634b]/20 hover:bg-[#62513d]"
+            className="paper-button -mt-5 flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-[var(--vault-accent)] text-white shadow-lg"
           >
             <Plus className="h-6 w-6" />
           </button>
@@ -50,7 +50,7 @@ export function MobileNav({ filter, onFilterChange, onOpenNewResource, onOpenNew
           type="button"
           onClick={onOpenNewCollection}
           aria-label="Tạo bộ sưu tập"
-          className="flex flex-col items-center justify-center gap-1.5 px-1 py-1.5 text-[10px] text-[#938a7d]"
+          className="flex flex-col items-center justify-center gap-1.5 px-1 py-1.5 text-[10px] text-[var(--vault-muted)]"
         >
           <FolderPlus className="h-5 w-5" />
           <span>Bộ sưu tập</span>
@@ -59,7 +59,7 @@ export function MobileNav({ filter, onFilterChange, onOpenNewResource, onOpenNew
           type="button"
           onClick={onOpenBackup}
           aria-label="Mở sao lưu và khôi phục"
-          className="flex flex-col items-center justify-center gap-1.5 px-1 py-1.5 text-[10px] text-[#938a7d]"
+          className="flex flex-col items-center justify-center gap-1.5 px-1 py-1.5 text-[10px] text-[var(--vault-muted)]"
         >
           <Database className="h-5 w-5" />
           <span>Sao lưu</span>

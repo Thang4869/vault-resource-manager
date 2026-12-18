@@ -52,6 +52,15 @@ export function useVault() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isOnline) return;
+    const timer = window.setTimeout(
+      () => pushToast('info', 'Đang ngoại tuyến · dữ liệu vẫn được lưu trên thiết bị.'),
+      0
+    );
+    return () => window.clearTimeout(timer);
+  }, [isOnline, pushToast]);
+
   const allResources = useLiveQuery(() => defaultVaultDb.resources.toArray(), [], []);
   const collections = useLiveQuery(
     () => defaultVaultDb.collections.orderBy('createdAt').toArray(),
@@ -107,8 +116,10 @@ export function useVault() {
   }, []);
 
   const togglePin = useCallback(async (id: string) => {
+    const resource = allResources.find((item) => item.id === id);
     await vaultServices.resourceService.togglePin(id);
-  }, []);
+    if (resource) pushToast('info', resource.isPinned ? 'Đã bỏ ghim tài nguyên.' : 'Đã ghim tài nguyên.');
+  }, [allResources, pushToast]);
   const duplicateResource = useCallback(async (id: string) => {
     const duplicated = await vaultServices.resourceService.duplicate(id);
     pushToast('success', `Đã nhân đôi "${duplicated.title}".`);
