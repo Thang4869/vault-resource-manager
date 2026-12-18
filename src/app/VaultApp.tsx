@@ -86,7 +86,7 @@ function VaultAppContent() {
     if (!value) throw new Error('Hãy nhập nội dung trước khi lưu.');
     const input = ClipboardSmartParser.parse(value) ?? {
       type: 'text' as const,
-      title: value.split(/\\r?\\n/, 1)[0].slice(0, 80) || 'Quick capture',
+      title: value.split(/\r?\n/, 1)[0].slice(0, 80) || 'Quick capture',
       content: value
     };
     return createResource(input);
