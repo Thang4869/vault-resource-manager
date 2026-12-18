@@ -8,7 +8,6 @@ import {
   UpdateResourceInput
 } from '../domain/types';
 import { vaultServices } from '../services/ServiceContainer';
-import { ToastMessage } from '../shared/types/toast';
 import { useToastQueue } from '../shared/hooks/useToastQueue';
 import { useDebouncedValue } from './useDebouncedValue';
 
