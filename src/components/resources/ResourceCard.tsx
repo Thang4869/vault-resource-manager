@@ -210,16 +210,6 @@ export function ResourceCard({
     data-resource-type={resource.type}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-[14px] border p-2 sm:p-2.5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
-    <div className="vault-card-actions absolute right-1 top-1 z-10 flex items-center gap-0.5 rounded-lg border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] p-0.5 shadow-sm backdrop-blur-xl opacity-0 pointer-events-none transition-[opacity,transform] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto">
-      <button type="button" onClick={() => void togglePin()} className="paper-button rounded-full p-1.5" title={isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'} aria-label={isPinned ? 'Bỏ ghim' : 'Ghim ghi chú'}>
-        <Pin className={`h-3.5 w-3.5 ${isPinned ? 'fill-current' : ''}`} />
-      </button>
-      <button type="button" onClick={() => void toggleFavorite()} className="paper-button rounded-full p-1.5" title={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}>
-        <Heart className={`h-3.5 w-3.5 ${isFavorite ? 'fill-current' : ''}`} />
-      </button>
-      <button type="button" onClick={() => onEdit(resource)} className="paper-button rounded-full p-1.5" title="Chỉnh sửa" aria-label="Chỉnh sửa"><Pencil className="h-3.5 w-3.5" /></button>
-      <button type="button" onClick={() => void deleteOptimistically()} className="paper-button rounded-full p-1.5" title="Xóa" aria-label="Xóa"><Trash2 className="h-3.5 w-3.5" /></button>
-    </div>
     <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
       aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
       className="vault-card-menu-trigger paper-button absolute right-1 top-1 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"

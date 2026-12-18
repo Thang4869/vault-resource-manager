@@ -81,9 +81,14 @@ function VaultAppContent() {
   });
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
   const captureText = async (text: string) => {
-    const input = ClipboardSmartParser.parse(text);
-    if (!input) return;
-    await createResource(input);
+    const value = text.trim();
+    if (!value) throw new Error('Hãy nhập nội dung trước khi lưu.');
+    const input = ClipboardSmartParser.parse(value) ?? {
+      type: 'text' as const,
+      title: value.split(/\\r?\\n/, 1)[0].slice(0, 80) || 'Quick capture',
+      content: value
+    };
+    return createResource(input);
   };
   const runWindowAction = async (action: () => Promise<void>) => {
     try {
