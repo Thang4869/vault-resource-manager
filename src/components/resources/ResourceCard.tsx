@@ -224,7 +224,7 @@ export function ResourceCard({
       className="vault-card-menu-trigger paper-button absolute right-1 top-1 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"
       title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-1.5">
+      <div className="flex shrink-0 items-center justify-between gap-1.5 pr-7">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           {onSelectionChange && <input type="checkbox" checked={selected}
             onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
