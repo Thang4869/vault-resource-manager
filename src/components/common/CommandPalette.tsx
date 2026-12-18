@@ -1,26 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { Collection, VaultResource } from '../../domain/types';
+import { VaultResource } from '../../domain/types';
 import { ModalShell } from './ModalShell';
 import { useModalCloseTransition } from '../../hooks/useModalCloseTransition';
 
 interface CommandPaletteProps {
   open: boolean;
   resources: VaultResource[];
-  collections: Collection[];
   onClose: () => void;
-  onOpenResource: (resource: VaultResource) => void;
-  onFilterCollection: (collectionId: string) => void;
+  onCopyResource?: (resource: VaultResource) => void | Promise<void>;
   actions?: Array<{ id: string; label: string; hint?: string; run: () => void }>;
 }
 
 export function CommandPalette({
   open,
   resources,
-  collections,
   onClose,
-  onOpenResource,
-  onFilterCollection,
+  onCopyResource = () => undefined,
   actions = []
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
@@ -30,29 +26,23 @@ export function CommandPalette({
 
   useEffect(() => {
     if (open) {
+      setQuery('');
+      setActiveIndex(0);
       window.requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
 
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return resources.slice(0, 8);
-    return resources.filter((resource) =>
-      [resource.title, resource.description ?? '', ...resource.tags].join(' ').toLowerCase().includes(normalized)
-    ).slice(0, 8);
-  }, [query, resources]);
-
-  const collectionResults = useMemo(() => {
+  const copyResults = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (!normalized) return [];
-    return collections.filter((collection) => collection.name.toLowerCase().includes(normalized)).slice(0, 4);
-  }, [collections, query]);
+    return resources.filter((resource) => resource.title.toLowerCase().includes(normalized)).slice(0, 4);
+  }, [query, resources]);
 
   const actionResults = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return actions.filter((action) => !normalized || `${action.label} ${action.hint ?? ''}`.toLowerCase().includes(normalized));
   }, [actions, query]);
-  const itemCount = results.length + collectionResults.length + actionResults.length;
+  const itemCount = actionResults.length + copyResults.length;
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
@@ -65,11 +55,8 @@ export function CommandPalette({
       event.preventDefault();
       if (activeIndex < actionResults.length) {
         actionResults[activeIndex].run();
-      } else if (activeIndex < actionResults.length + collectionResults.length) {
-        const collection = collectionResults[activeIndex - actionResults.length];
-        onFilterCollection(collection.id);
       } else {
-        onOpenResource(results[activeIndex - actionResults.length - collectionResults.length]);
+        void onCopyResource(copyResults[activeIndex - actionResults.length]);
       }
       requestClose();
     }
@@ -83,7 +70,7 @@ export function CommandPalette({
       titleId="command-palette-title"
       panelClassName="w-full max-w-xl overflow-hidden rounded-t-[24px] border border-[#dcd3c3] bg-[#fffdf8]/95 shadow-2xl backdrop-blur-xl md:mb-[20vh] md:rounded-[24px]"
     >
-      <h2 id="command-palette-title" className="sr-only">Tìm kiếm toàn ứng dụng</h2>
+      <h2 id="command-palette-title" className="sr-only">Command Palette</h2>
       <div className="flex items-center gap-3 border-b border-[#eee8dd] px-4 py-3">
         <Search className="h-5 w-5 text-[#918675]" />
         <input
@@ -94,8 +81,8 @@ export function CommandPalette({
             setActiveIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          aria-label="Tìm tài nguyên hoặc bộ sưu tập"
-          placeholder="Tìm tài nguyên, bộ sưu tập..."
+          aria-label="Tìm hành động hoặc tiêu đề tài nguyên"
+          placeholder="Tìm hành động hoặc tài nguyên..."
           className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
         />
         <button type="button" onClick={requestClose} aria-label="Đóng tìm kiếm"
@@ -105,29 +92,22 @@ export function CommandPalette({
       </div>
       <div className="max-h-[58vh] overflow-y-auto p-2">
         {actionResults.map((action, index) => (
-          <button key={action.id} type="button" onClick={() => { action.run(); onClose(); }}
+          <button key={action.id} type="button" onClick={() => { action.run(); requestClose(); }}
             className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
             <span className="block truncate">{action.label}</span>
             {action.hint && <span className="block truncate text-[11px] opacity-60">{action.hint}</span>}
           </button>
         ))}
-        {collectionResults.map((collection, index) => (
-          <button key={collection.id} type="button"
-            onClick={() => { onFilterCollection(collection.id); onClose(); }}
-            className={`w-full rounded-xl px-3 py-2.5 text-left text-sm ${activeIndex === actionResults.length + index ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
-            Bộ sưu tập · {collection.name}
-          </button>
-        ))}
-        {results.map((resource, index) => {
-          const absoluteIndex = actionResults.length + collectionResults.length + index;
-          return (
-            <button key={resource.id} type="button"
-              onClick={() => { onOpenResource(resource); onClose(); }}
-              className={`w-full rounded-xl px-3 py-2.5 text-left ${activeIndex === absoluteIndex ? 'bg-[#eee7da] text-[#594a36]' : 'text-[#756b5d] hover:bg-[#f5f1e8]'}`}>
-              <span className="block truncate text-sm font-medium">{resource.title}</span>
-              <span className="mt-0.5 block truncate text-[11px] opacity-65">{resource.type} · {resource.tags.slice(0, 3).join(', ')}</span>
-            </button>
-          );
+        {copyResults.map((resource, index) => {
+          const absoluteIndex = actionResults.length + index;
+          return <button key={resource.id} type="button"
+            onClick={() => { void onCopyResource(resource); requestClose(); }}
+            className={activeIndex === absoluteIndex
+              ? 'w-full rounded-xl bg-[var(--vault-accent-soft)] px-3 py-2.5 text-left text-[var(--vault-ink)]'
+              : 'w-full rounded-xl px-3 py-2.5 text-left text-[var(--vault-muted)] hover:bg-[var(--vault-accent-soft)]'}>
+            <span className="block truncate text-sm font-medium">Copy: {resource.title}</span>
+            <span className="mt-0.5 block truncate text-[11px] opacity-65">Sao chép nội dung chính của tài nguyên</span>
+          </button>;
         })}
         {itemCount === 0 && <p className="px-3 py-8 text-center text-sm text-[#918675]">Không tìm thấy kết quả.</p>}
       </div>

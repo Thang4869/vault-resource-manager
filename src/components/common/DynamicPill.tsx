@@ -2,13 +2,14 @@ import { X } from 'lucide-react';
 
 interface DynamicPillProps {
   message: string;
+  type?: 'success' | 'error' | 'info';
   actionLabel?: string;
   onAction?: () => void | Promise<void>;
   onDismiss?: () => void;
   isExiting?: boolean;
 }
 
-export function DynamicPill({ message, actionLabel, onAction, onDismiss, isExiting = false }: DynamicPillProps) {
+export function DynamicPill({ message, type = 'success', actionLabel, onAction, onDismiss, isExiting = false }: DynamicPillProps) {
   if (!message) return null;
 
   return (
@@ -17,9 +18,10 @@ export function DynamicPill({ message, actionLabel, onAction, onDismiss, isExiti
       aria-live="polite"
       className={`glass-panel vault-dynamic-pill fixed left-1/2 top-3 z-[60] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full px-4 py-2 text-xs shadow-lg safe-pt ${isExiting ? 'vault-pill-exit' : 'vault-pill-enter'}`}
     >
+      <span className={`vault-dynamic-dot vault-dynamic-dot--${type} h-2 w-2 shrink-0 rounded-full`} aria-hidden="true" />
       <span className="max-w-[65vw] truncate">{message}</span>
       {!isExiting && actionLabel && onAction && (
-        <button type="button" onClick={() => void onAction()} className="shrink-0 font-semibold underline underline-offset-2">
+        <button type="button" onClick={() => void onAction()} className="paper-button shrink-0 rounded-full bg-[var(--vault-accent)] px-2.5 py-1 text-[11px] font-semibold text-white">
           {actionLabel}
         </button>
       )}
