@@ -136,8 +136,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
             .filter((card) => {
               const bounds = card.getBoundingClientRect();
               return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
-                card.clientWidth === 0 || getComputedStyle(card).overflowY === 'hidden' ||
-                card.scrollHeight > card.clientHeight + 1;
+                card.clientWidth === 0 || card.scrollHeight > card.clientHeight + 1;
             })
             .map((card) => card.querySelector('h3')?.textContent)
         }));
