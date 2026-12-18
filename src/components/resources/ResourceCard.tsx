@@ -1,4 +1,4 @@
-import { Check, Copy, CopyPlus, ExternalLink, Heart, Pencil, Pin, Trash2 } from 'lucide-react';
+import { Copy, CopyPlus, ExternalLink, Heart, Pencil, Pin, Trash2 } from 'lucide-react';
 import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Collection, VaultResource } from '../../domain/types';
@@ -28,7 +28,6 @@ export function ResourceCard({
   selected = false,
   onSelectionChange
 }: ResourceCardProps) {
-  const [copied, setCopied] = useState(false);
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const [contextMenuPresent, setContextMenuPresent] = useState(false);
   const [contextMenuClosing, setContextMenuClosing] = useState(false);
@@ -152,9 +151,7 @@ export function ResourceCard({
       onNotify(`Không thể sao chép ${label}.`, 'error');
       return;
     }
-    setCopied(true);
     onNotify(`Đã sao chép ${label}`);
-    window.setTimeout(() => setCopied(false), 1600);
   };
 
   const renderBody = () => {
