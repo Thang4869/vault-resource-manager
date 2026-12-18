@@ -10,7 +10,7 @@ test('first launch seeds exactly once and command palette searches', async ({ pa
   await expect(page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Tìm hành động hoặc tiêu đề tài nguyên' }).fill('Tailwind');
   const palette = page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' });
-  await expect(palette.getByText('Tailwind CSS Documentation', { exact: true })).toBeVisible();
+  await expect(palette.getByText('Copy: Tailwind CSS Documentation', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(palette).toHaveClass(/vault-modal-panel--exiting/);
   await expect(palette).toHaveCount(0);
