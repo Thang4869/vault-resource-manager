@@ -716,6 +716,7 @@ body {
 /* Mobile modal ergonomics: follow the visual viewport when the iOS keyboard opens. */
 .vault-modal-overlay {
   inset: auto 0 auto;
+  padding-bottom: 1px;
   top: var(--vault-visual-offset-top, 0px);
   height: min(var(--vault-visual-height, 100dvh), 100dvh);
   max-height: 100dvh;
