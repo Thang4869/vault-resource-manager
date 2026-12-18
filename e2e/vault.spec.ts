@@ -454,7 +454,7 @@ test('resource cards keep note, image, color, link and code content readable at 
 
   const createResource = async (type: string, title: string, field: string, value: string) => {
     await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
-    await page.getByRole('button', { name: type, exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: type, exact: true }).click();
     await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);
     await page.getByPlaceholder(field).fill(value);
     await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
