@@ -15,7 +15,7 @@ import { BackupModal } from '../components/settings/BackupModal';
 import { CommandPalette } from '../components/common/CommandPalette';
 import { useGridPrefs } from '../hooks/useGridPrefs';
 import { useWindowControls } from '../hooks/useWindowControls';
-import { ClipboardSmartParser } from '../utils/ClipboardSmartParser';
+import { ClipboardSmartParser } from '../services/ClipboardSmartParser';
 import { ClipboardService } from '../services/ClipboardService';
 import { useClipboardCapture } from './hooks/useClipboardCapture';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
@@ -25,7 +25,7 @@ import { useSystemTheme } from './hooks/useSystemTheme';
 function VaultAppContent() {
   const windowControls = useWindowControls();
   const { isDesktop, isBrowserSimulation, mode, setWindowMode } = windowControls;
-  const gridPrefs = useGridPrefs();
+
   const {
     ready, isOnline, allResources, filteredResources, collections, filter, setFilter,
     toasts, pushToast, dismissToast, createResource, updateResource, deleteResource,
@@ -45,7 +45,11 @@ function VaultAppContent() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [flyoutHidden, setFlyoutHidden] = useState(false);
   const [quickCapture, setQuickCapture] = useState('');
-  const { preferences, setResourceOrder, setTheme } = useWorkspacePreferences();
+  const { preferences, setResourceOrder, setTheme, setGridSize } = useWorkspacePreferences();
+  const gridPrefs = useGridPrefs(
+    { columns: preferences.gridCols, rows: preferences.gridRows },
+    setGridSize
+  );
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
   const layoutKey = filter.collectionId && filter.collectionId !== 'all'
