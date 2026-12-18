@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { CreateResourceInput } from '../../domain/types';
 import { ToastMessage } from '../../shared/types/toast';
-import { ClipboardSmartParser } from '../../utils/ClipboardSmartParser';
+import { ClipboardSmartParser } from '../../services/ClipboardSmartParser';
 
 interface UseClipboardCaptureOptions {
   createResource: (input: CreateResourceInput) => Promise<unknown>;
