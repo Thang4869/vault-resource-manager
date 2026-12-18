@@ -442,7 +442,7 @@ test('flyout uses a readable single-column resource layout', async ({ page, isMo
   await page.getByRole('button', { name: 'Thu về Flyout' }).click();
   await expect(page.locator('.vault-app')).toHaveAttribute('data-window-mode', 'flyout');
   const grid = page.locator('.vault-resource-grid');
-  await expect(grid).toHaveCSS('grid-template-columns', /^\\d+(?:\\.\\d+)?px$/);
+  await expect(grid).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
   const firstCard = page.locator('.vault-resource-item').first();
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
