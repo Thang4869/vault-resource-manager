@@ -19,6 +19,7 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
   const [isClosing, setIsClosing] = useState(false);
   const [position, setPosition] = useState({ top: VIEWPORT_PADDING, left: VIEWPORT_PADDING });
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const closeTimeoutRef = useRef<number | null>(null);
 
   const closePopover = useCallback(() => {
@@ -68,6 +69,17 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
 
   useEffect(() => {
     if (!open) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      if (panelRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return;
+      closePopover();
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
+  }, [open, closePopover]);
+
+  useEffect(() => {
+    if (!open) return;
 
     const updatePosition = () => {
       const bounds = triggerRef.current?.getBoundingClientRect();
@@ -98,12 +110,12 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
 
   return (
     <div>
-      <button ref={triggerRef} type="button" className="paper-button inline-flex items-center gap-2 rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass)] px-3 py-2.5 text-xs text-[var(--vault-ink)]"
+      <button ref={triggerRef} type="button" className="paper-button inline-flex items-center gap-2 rounded-xl border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] px-3 py-2.5 text-xs text-[var(--vault-ink)]"
         aria-expanded={open && !isClosing} aria-label="Điều chỉnh lưới" onClick={togglePopover}>
         <Grid2X2 className="h-4 w-4" /> {size.columns}×{size.rows}
       </button>
       {isPresent && createPortal(
-        <div className={`glass-panel vault-popover-panel fixed z-[80] overflow-y-auto rounded-2xl p-4 shadow-xl ${isClosing ? "vault-popover-panel--exiting" : ""}`}
+        <div ref={panelRef} className={`glass-panel vault-popover-panel fixed z-[80] overflow-y-auto rounded-2xl p-4 shadow-xl ${isClosing ? "vault-popover-panel--exiting" : ""}`}
           style={{
             top: position.top,
             left: position.left,

@@ -16,12 +16,12 @@ interface SidebarProps {
 }
 
 const TYPE_ITEMS: { id: ResourceType | 'all'; label: string; icon: typeof Layers }[] = [
-  { id: 'all', label: 'Tất cả ghi chú', icon: Layers },
-  { id: 'link', label: 'Liên kết', icon: Link2 },
-  { id: 'image', label: 'Hình ảnh', icon: ImageIcon },
-  { id: 'color', label: 'Bảng màu', icon: Palette },
-  { id: 'text', label: 'Văn bản', icon: FileText },
-  { id: 'code', label: 'Đoạn mã', icon: Code2 }
+  { id: 'all', label: 'Tất cả', icon: Layers },
+  { id: 'link', label: 'Links', icon: Link2 },
+  { id: 'image', label: 'Images', icon: ImageIcon },
+  { id: 'color', label: 'Colors', icon: Palette },
+  { id: 'text', label: 'Notes', icon: FileText },
+  { id: 'code', label: 'Code', icon: Code2 }
 ];
 
 export function Sidebar({ resources, collections, filter, isOnline, onFilterChange, onOpenNewCollection, onEditCollection, onDeleteCollection, onOpenBackup, collapsed, onToggleCollapsed }: SidebarProps) {
@@ -29,16 +29,13 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
   const isAllActive = (filter.type ?? 'all') === 'all' && !filter.favoritesOnly && !filter.pinnedOnly;
 
   return (
-    <aside aria-hidden={collapsed} className={`hidden md:flex md:flex-col border-r border-[var(--vault-line)] bg-[var(--vault-glass)] backdrop-blur-2xl h-screen sticky top-0 select-none transition-[width] duration-200 ${collapsed ? 'md:w-0 invisible overflow-hidden border-0' : 'md:w-[244px]'}`}>
-      <div className={`pt-7 pb-6 border-b border-[var(--vault-line)] ${collapsed ? 'px-3' : 'px-6'}`}>
+    <aside aria-hidden={collapsed} className={`hidden md:flex md:flex-col border-r border-[var(--vault-line)] bg-[var(--vault-glass-strong)] backdrop-blur-2xl h-screen sticky top-0 select-none transition-[width] duration-200 ${collapsed ? 'md:w-0 invisible overflow-hidden border-0' : 'md:w-[244px]'}`}>
+      <div className={`py-3 border-b border-[var(--vault-line)] ${collapsed ? 'px-3' : 'px-6'}`}>
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-[#e9dfcc] flex items-center justify-center text-[#5f503e] font-serif text-xl shadow-sm">v.</div>
-          {!collapsed && <div><h1 className="text-lg font-semibold tracking-tight text-[var(--vault-ink)]">VAULT</h1><p className="text-[11px] text-[#948b7d]">your little idea desk</p></div>}
+          <div className="logo-paper flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold shadow-md">V</div>
+          {!collapsed && <div><h1 className="text-sm font-bold tracking-wide text-[var(--vault-ink)]">VAULT</h1><p className="text-[10px] text-[var(--vault-muted)]">Paper • Local-first</p></div>}
         </div>
-        {!collapsed && <div className="mt-5 inline-flex items-center gap-2 text-xs text-[#8c8478]">
-          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#86a88f]' : 'bg-[#d5a35f]'}`} />
-          {isOnline ? 'Lưu trữ trên thiết bị' : 'Đang ngoại tuyến'}
-        </div>}
+        {!collapsed && <span className="mt-2 inline-flex w-fit items-center rounded-full bg-[var(--vault-accent-soft)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--vault-muted)]" title={isOnline ? 'Cơ sở dữ liệu cục bộ khả dụng' : 'Đang ngoại tuyến'}>IDB</span>}
         <button type="button" onClick={onToggleCollapsed}
           className="paper-button mt-3 hidden rounded-lg border border-[#e4dccf] bg-[var(--vault-glass-strong)] p-1.5 text-[#8b806f] md:block"
           aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}>
@@ -46,9 +43,9 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-7">
+      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
         <section className="space-y-1">
-          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Không gian của bạn</p>
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Loại</p>
           {TYPE_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = item.id === 'all' ? isAllActive : filter.type === item.id && !filter.favoritesOnly && !filter.pinnedOnly;
@@ -76,7 +73,7 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
 
         <section className="space-y-1">
           <div className="flex items-center justify-between px-3 mb-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Bộ sưu tập</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#aaa092]">Collections</p>
             <button type="button" onClick={onOpenNewCollection} className="paper-button rounded-lg p-1.5 text-[#8b806f] hover:bg-[#eee7da]" title="Tạo bộ sưu tập" aria-label="Tạo bộ sưu tập"><FolderPlus className="h-4 w-4" /></button>
           </div>
           <button type="button" onClick={() => onFilterChange({ collectionId: 'all' })}
@@ -106,7 +103,7 @@ export function Sidebar({ resources, collections, filter, isOnline, onFilterChan
 
       <div className="p-4 border-t border-[var(--vault-line)]">
         <button type="button" onClick={onOpenBackup} className="paper-button w-full flex items-center justify-center gap-2 rounded-xl border border-[#e3dacb] bg-[var(--vault-glass-strong)] px-3 py-3 text-[13px] font-medium text-[#6c604f] hover:bg-white hover:shadow-sm">
-          <Database className="h-4 w-4" /> Sao lưu & khôi phục
+          <Database className="h-4 w-4" /> Backup & Restore
         </button>
       </div>
     </aside>
