@@ -20,7 +20,7 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   test.skip(isMobile, 'Mobile navigation is exercised separately');
   await page.goto('/');
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
-  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Resource');
   await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Persisted text resource');
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
@@ -47,7 +47,8 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
   await page.goto('/');
 
   const firstArticle = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true }).locator('xpath=ancestor::article').first();
-  await firstArticle.getByRole('button', { name: 'Nhân đôi' }).click();
+  await firstArticle.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Nhân đôi' }).click();
   await expect(page.getByText('Dexie.js Transaction Pattern — Copy', { exact: true })).toBeVisible();
 
   const checkboxes = page.getByRole('checkbox');
@@ -78,7 +79,7 @@ test('offline create and reload remains usable', async ({ page, context, isMobil
   await context.setOffline(true);
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
-  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Offline E2E');
   await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Created without a network');
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
@@ -154,7 +155,7 @@ test('resource modal resets drafts when switching between create and edit sessio
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
-  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Modal lifecycle resource');
   await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Original content');
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
@@ -166,7 +167,7 @@ test('resource modal resets drafts when switching between create and edit sessio
   await page.getByRole('button', { name: 'Đóng', exact: true }).click();
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
-  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Note', exact: true }).click();
   await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('');
   await expect(page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...')).toHaveValue('');
   await page.getByRole('button', { name: 'Đóng', exact: true }).click();
@@ -182,7 +183,7 @@ test('mobile users can create and edit a local note with touch controls', async 
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Thêm ghi chú' }).click();
-  await page.getByRole('button', { name: 'Note' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Mobile touch workflow');
   await page.getByPlaceholder('Một ý tưởng, prompt hay điều cần nhớ...').fill('Created on a mobile viewport');
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
@@ -216,7 +217,7 @@ test('all remaining resource types can be created and persisted locally', async 
   await expect(page.getByRole('heading', { name: 'E2E Color Resource', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
-  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Code', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Code Resource');
   await page.getByPlaceholder('Dán đoạn mã tại đây...').fill('export const answer = 42;');
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
@@ -283,13 +284,12 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
 test('quick capture saves a note without opening the full editor', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop quick-capture disclosure workflow');
   await page.goto('/');
-  await page.getByText('Ghi nhanh', { exact: true }).click();
   const quickCapture = page.getByRole('textbox', { name: 'Ghi nháp nhanh' });
   await expect(quickCapture).toBeVisible();
   await quickCapture.fill('E2E quick capture note');
   await quickCapture.press('Enter');
   await expect(page.getByRole('heading', { name: 'E2E quick capture note', exact: true })).toBeVisible();
-  await expect(page.locator('.vault-quick-capture')).not.toHaveAttribute('open', '');
+  await expect(quickCapture).toHaveValue('');
 
   const toast = page.locator('.vault-dynamic-pill');
   await expect(toast).toBeVisible();
