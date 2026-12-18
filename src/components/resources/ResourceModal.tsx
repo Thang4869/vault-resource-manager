@@ -94,7 +94,7 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
         {!editing && <div className="grid grid-cols-5 gap-1 rounded-2xl bg-[#f3eee5] p-1">
           {(['link', 'image', 'color', 'text', 'code'] as ResourceType[]).map((item) => <button key={item} type="button" onClick={() => { setType(item); setErrors({}); }}
-            aria-label={`Loại tài nguyên: ${{ link: 'Link', image: 'Ảnh', color: 'Màu', text: 'Note', code: 'Code' }[item]}`}
+            aria-label={{{ link: 'Link', image: 'Ảnh', color: 'Màu', text: 'Note', code: 'Code' }[item]}}
             className={`paper-button rounded-xl py-2.5 text-[11px] font-medium capitalize sm:text-xs ${type === item ? 'bg-[#fffdf8] text-[#594a36] shadow-sm' : 'text-[#948a7b] hover:text-[#554936]'}`}>
             {{ link: 'Link', image: 'Ảnh', color: 'Màu', text: 'Note', code: 'Code' }[item]}
           </button>)}
