@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { CreateResourceInput } from '../../domain/types';
-import { ToastMessage } from '../../components/common/ToastContainer';
+import { ToastMessage } from '../../shared/types/toast';
 import { ClipboardSmartParser } from '../../utils/ClipboardSmartParser';
 
 interface UseClipboardCaptureOptions {
