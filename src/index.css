@@ -1161,3 +1161,11 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Keep the mobile sheet inside the overlay despite fractional flex rounding. */
+@media (max-width: 639px) {
+  .vault-app .vault-modal-overlay {
+    box-sizing: border-box;
+    padding-bottom: 4px !important;
+  }
+}
