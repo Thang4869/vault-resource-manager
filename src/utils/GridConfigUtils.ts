@@ -21,11 +21,11 @@ export class GridConfigUtils {
   public static cssVariables(size: GridSize): Record<string, string | number> {
     const config = this.getConfig(size);
     const dimensions = Math.max(config.columns, config.rows);
-    const gap = config.density === 'spacious' ? 10 : config.density === 'balanced' ? 7 : config.density === 'micro' ? 5 : 4;
-    const padding = config.density === 'spacious' ? 12 : config.density === 'balanced' ? 8 : config.density === 'micro' ? 6 : 4;
-    const radius = config.density === 'spacious' ? 16 : config.density === 'balanced' ? 13 : config.density === 'micro' ? 11 : 9;
-    const titleSize = dimensions >= 9 ? 9 : dimensions >= 7 ? 10 : dimensions >= 5 ? 11 : 13;
-    const bodySize = dimensions >= 9 ? 8 : dimensions >= 7 ? 9 : dimensions >= 5 ? 10 : 12;
+    const gap = dimensions >= 8 ? 8 : dimensions >= 5 ? 10 : 14;
+    const padding = dimensions >= 8 ? 8 : dimensions >= 5 ? 10 : 14;
+    const radius = dimensions >= 8 ? 14 : 16;
+    const titleSize = dimensions >= 9 ? 12 : dimensions >= 7 ? 13 : dimensions >= 5 ? 14 : 16;
+    const bodySize = dimensions >= 7 ? 12 : 13;
 
     return {
       '--grid-cols': config.columns,
@@ -36,7 +36,7 @@ export class GridConfigUtils {
       '--tile-radius': `${radius}px`,
       '--tile-title-size': `${titleSize}px`,
       '--tile-body-size': `${bodySize}px`,
-      '--tile-h': `max(68px, calc((100dvh - var(--vault-header-height, 136px) - (${config.rows} - 1) * var(--grid-gap)) / ${config.rows}))`
+      '--tile-h': `max(88px, calc((100dvh - var(--vault-header-height, 184px) - (${config.rows} - 1) * var(--grid-gap)) / ${config.rows}))`
     };
   }
 }

@@ -1,4 +1,5 @@
-import { CSSProperties, useCallback, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BatteryCharging, ChevronRight, Maximize2, Minimize2, Moon, Pin, Plus, Search, Sun, Tag as TagIcon, Volume2, Wifi, X } from 'lucide-react';
 import { Collection, VaultResource } from '../domain/types';
 import { useWorkspacePreferences } from '../hooks/useWorkspacePreferences';
@@ -21,6 +22,7 @@ import { useClipboardCapture } from './hooks/useClipboardCapture';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useResourceOrdering } from './hooks/useResourceOrdering';
 import { useSystemTheme } from './hooks/useSystemTheme';
+import { GridConfigUtils } from '../utils/GridConfigUtils';
 
 function VaultAppContent() {
   const windowControls = useWindowControls();
@@ -148,23 +150,7 @@ function VaultAppContent() {
       run: () => void runWindowAction(windowControls.hideWindow)
     }] : [])] : [])
   ];
-  const gridDensity = Math.max(gridPrefs.size.columns, gridPrefs.size.rows);
-  const gridGap = gridDensity >= 8 ? 4 : gridDensity >= 6 ? 5 : gridDensity >= 4 ? 7 : 10;
-  const tilePad = gridDensity >= 8 ? 4 : gridDensity >= 6 ? 6 : gridDensity >= 4 ? 8 : 11;
-  const tileRadius = gridDensity >= 8 ? 9 : gridDensity >= 6 ? 11 : gridDensity >= 4 ? 13 : 16;
-  const tileTitleSize = gridDensity >= 9 ? 8.5 : gridDensity >= 7 ? 9.5 : gridDensity >= 5 ? 11 : 12.5;
-  const tileBodySize = gridDensity >= 9 ? 7.5 : gridDensity >= 7 ? 8.5 : gridDensity >= 5 ? 10 : 11.5;
-  const gridStyle = {
-    '--grid-cols': gridPrefs.size.columns,
-    '--grid-rows': gridPrefs.size.rows,
-    '--grid-template-cols': `repeat(${gridPrefs.size.columns}, minmax(0, 1fr))`,
-    '--grid-gap': `${gridGap}px`,
-    '--tile-pad': `${tilePad}px`,
-    '--tile-radius': `${tileRadius}px`,
-    '--tile-title-size': `${tileTitleSize}px`,
-    '--tile-body-size': `${tileBodySize}px`,
-    '--tile-h': 'max(68px, calc((100dvh - 134px - (var(--grid-rows) - 1) * var(--grid-gap)) / var(--grid-rows)))'
-  } as CSSProperties;
+  const gridStyle = GridConfigUtils.cssVariables(gridPrefs.size);
   const updateSelection = (resourceId: string, selected: boolean) => {
     setSelectedResourceIds((current) => {
       const next = new Set(current);
@@ -201,7 +187,7 @@ function VaultAppContent() {
 
   return (
     <>
-    <div className="vault-app min-h-screen flex text-[var(--vault-ink)]" data-density={effectiveDensity} data-grid-density={gridPrefs.density} data-view-mode={effectiveViewMode} data-theme={effectiveTheme} data-window-mode={windowControls.mode} data-window-simulation={windowControls.isBrowserSimulation} data-flyout-hidden={flyoutHidden} style={gridStyle}>
+    <div className="vault-app min-h-screen flex text-[var(--vault-ink)]" data-density={effectiveDensity} data-grid-density={gridPrefs.density} data-view-mode={effectiveViewMode} data-theme={effectiveTheme} data-window-mode={windowControls.mode} data-window-simulation={windowControls.isBrowserSimulation} data-flyout-hidden={flyoutHidden} style={gridStyle as CSSProperties}>
       <Sidebar resources={allResources} collections={collections} filter={filter} isOnline={isOnline}
         onFilterChange={(next) => setFilter((previous) => ({ ...previous, ...next }))}
         onOpenNewCollection={() => { setEditingCollection(null); setCollectionModalOpen(true); }}

@@ -1,137 +1,273 @@
-/* Adaptive card system and lightweight React workspace motion.
-   Content is allowed to determine card height; density never removes resource data. */
+/* Density changes the grid's rhythm, never the visibility of saved information. */
 .vault-app .vault-resource-grid {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)) !important;
-  grid-auto-rows: auto;
-  align-items: stretch;
-  gap: clamp(.5rem, 1vw, .85rem) !important;
+  grid-template-columns: var(--grid-template-cols, repeat(5, minmax(0, 1fr))) !important;
+  grid-auto-rows: minmax(var(--tile-h, 8rem), auto) !important;
+  align-items: start;
+  gap: var(--grid-gap, .75rem) !important;
   min-width: 0;
 }
+
 .vault-app .vault-resource-grid-item {
   display: flex;
+  align-self: start;
   min-width: 0;
-  min-height: 0;
-  align-items: stretch;
-  animation: vault-card-enter 240ms var(--motion-ease) both;
+  min-height: var(--tile-h, 8rem);
+  align-items: flex-start;
 }
+
 .vault-app .vault-resource-item {
-  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
   width: 100%;
   height: auto !important;
   min-width: 0;
-  min-height: 9.5rem;
+  min-height: var(--tile-h, 8rem) !important;
+  max-height: none !important;
   overflow: visible !important;
-  align-self: stretch;
-  padding: clamp(.45rem, 3cqi, .8rem) !important;
-  border-radius: clamp(.7rem, 5cqi, 1rem) !important;
-  transition:
-    transform var(--motion-base) var(--motion-ease),
-    box-shadow var(--motion-base) var(--motion-ease),
-    border-color var(--motion-base) var(--motion-ease),
-    opacity var(--motion-fast) var(--motion-ease);
+  align-self: start;
+  padding: var(--tile-pad, .75rem) !important;
+  border: 1px solid var(--vault-line) !important;
+  border-left: 4px solid var(--vault-card-accent, var(--vault-accent)) !important;
+  border-radius: var(--tile-radius, 1rem) !important;
+  background: var(--vault-card-paper, #FBF6EB) !important;
+  color: var(--vault-ink) !important;
+  box-shadow: 0 8px 24px var(--vault-shadow);
+  transition: transform var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease);
 }
+
+.vault-app .vault-resource-item[style] {
+  border-color: var(--resource-border, var(--vault-line)) !important;
+  border-left-color: var(--vault-card-accent, var(--vault-accent)) !important;
+  background: var(--resource-paper, var(--vault-card-paper, #FBF6EB)) !important;
+  color: var(--resource-ink, var(--vault-ink)) !important;
+}
+
+.vault-app .vault-resource-item[style] :where(
+  .vault-card-title,
+  .vault-card-collection,
+  .vault-card-description,
+  .vault-card-body--text p,
+  .vault-card-url,
+  .vault-card-image figcaption,
+  .vault-card-tags button,
+  .vault-card-link button
+) {
+  color: var(--resource-ink, var(--vault-ink)) !important;
+}
+
 .vault-app .vault-resource-item > .relative {
-  min-width: 0;
-  min-height: 0;
+  display: flex;
   flex: 1 1 auto;
-}
-.vault-app .vault-card-title {
-  min-width: 0;
-  overflow: visible !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  font-size: clamp(.68rem, 5cqi, .86rem) !important;
-  line-height: 1.25 !important;
-}
-.vault-app .vault-card-body {
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
-  flex: 0 0 auto !important;
-  overflow: visible !important;
-  font-size: clamp(.62rem, 4.2cqi, .78rem);
 }
-.vault-app .vault-card-body :where(p, span, a, code, pre) {
+
+.vault-app .vault-card-heading {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+.vault-app .vault-card-meta {
+  min-width: 0;
+  min-height: 2.75rem;
+}
+
+.vault-app .vault-card-select-control {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.vault-app .vault-card-select {
+  width: 1rem !important;
+  height: 1rem !important;
+  min-width: 1rem !important;
+  min-height: 1rem !important;
+}
+
+.vault-app .vault-card-title {
+  display: block !important;
+  min-width: 0;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+  font-size: clamp(12px, var(--tile-title-size, 14px), 16px) !important;
+  line-height: 1.3 !important;
+}
+
+.vault-app .vault-card-collection,
+.vault-app .vault-card-description,
+.vault-app .vault-card-body,
+.vault-app .vault-card-tags {
+  display: block !important;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible !important;
+  overflow-wrap: anywhere;
+}
+
+.vault-app .vault-card-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+}
+
+.vault-app .vault-resource-item .vault-card-description {
+  display: block !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+.vault-app .vault-resource-item .vault-card-body {
+  font-size: clamp(12px, var(--tile-body-size, 13px), 14px);
+  line-height: 1.55;
+}
+
+.vault-app .vault-card-body {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+
+.vault-app .vault-card-body :where(p, span, a, code, pre, figure, figcaption) {
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  word-break: normal;
 }
+
 .vault-app .vault-card-body--text p,
 .vault-app .vault-card-body--code pre {
   display: block !important;
+  height: auto !important;
   max-height: none !important;
   overflow: visible !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal;
   -webkit-line-clamp: unset !important;
-  white-space: pre-wrap;
 }
-.vault-app .vault-card-body--image {
-  width: 100%;
-  min-height: 0;
+
+.vault-app .vault-card-code {
+  overflow: visible !important;
+  background: var(--code-bg, #29251f);
 }
-.vault-app .vault-card-body--image img {
+
+.vault-app .vault-card-image img {
   display: block;
   width: 100%;
   height: auto !important;
-  max-height: 12rem;
+  max-height: 18rem !important;
   object-fit: contain !important;
 }
-.vault-app .vault-card-tags {
-  min-width: 0;
-  flex-wrap: wrap;
-  padding-right: 0;
+
+.vault-app .vault-card-color {
+  min-height: 7rem;
+  overflow-wrap: anywhere;
 }
+
+.vault-app .vault-card-tags {
+  display: flex !important;
+  height: auto !important;
+  max-height: none !important;
+  flex: 0 0 auto;
+  flex-wrap: wrap !important;
+  gap: .375rem;
+}
+
 .vault-app .vault-card-tags > * {
   max-width: 100%;
+  white-space: normal !important;
   overflow-wrap: anywhere;
-  white-space: normal;
 }
-.vault-app .vault-card-actions {
-  top: .25rem !important;
-  right: .25rem !important;
-  bottom: auto !important;
+
+.vault-app .vault-card-menu-trigger {
+  min-width: 2.5rem !important;
+  min-height: 2.5rem !important;
 }
-.vault-app .vault-resource-item [aria-haspopup='menu'] {
-  min-width: var(--vault-touch-target, 44px);
-  min-height: var(--vault-touch-target, 44px);
-}
+
 @media (hover: hover) and (pointer: fine) {
   .vault-app .vault-resource-item:hover {
     transform: translateY(-2px);
+    box-shadow: 0 14px 30px var(--vault-shadow);
   }
 }
-@media (max-width: 639px) {
+
+@media (max-width: 767px) {
   .vault-app .vault-resource-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: .5rem !important;
+    grid-template-columns: repeat(min(var(--grid-cols, 5), 2), minmax(0, 1fr)) !important;
+    gap: max(6px, var(--grid-gap, .75rem)) !important;
   }
+
+  .vault-app .vault-resource-item .vault-card-title {
+    font-size: clamp(12px, var(--tile-title-size, 14px), 15px) !important;
+  }
+
   .vault-app .vault-resource-item {
-    min-height: 8.5rem;
-    padding: .45rem !important;
+    padding: .75rem !important;
   }
-  .vault-app .vault-card-actions { display: none !important; }
-  .vault-app .vault-resource-item [aria-haspopup='menu'] {
-    min-width: 44px;
-    min-height: 44px;
+
+  .vault-app .vault-card-menu-trigger {
+    min-width: 44px !important;
+    min-height: 44px !important;
   }
 }
-@keyframes vault-card-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 399px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: repeat(min(var(--grid-cols, 5), 3), minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: repeat(min(var(--grid-cols, 5), 4), minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1499px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: repeat(min(var(--grid-cols, 5), 5), minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1500px) and (max-width: 1899px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: repeat(min(var(--grid-cols, 5), 7), minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1900px) and (max-width: 2399px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: repeat(min(var(--grid-cols, 5), 9), minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] .vault-resource-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)) !important;
+    grid-auto-rows: minmax(min(var(--tile-h, 8rem), 9rem), auto) !important;
+  }
+
+  .vault-app[data-window-simulation='true'][data-window-mode='flyout'] .vault-resource-item {
+    padding: .75rem !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .vault-app .vault-resource-grid-item { animation: none !important; }
-  .vault-app .vault-resource-item { transition: none !important; }
-}
-
-
-/* Dynamic-height cards must not reserve stale virtual sizes off-screen.
-   The overflow menu remains the single action entry point to avoid overlays
-   covering titles, previews, notes, or tags. */
-.vault-app .vault-resource-item {
-  content-visibility: visible;
-  contain-intrinsic-size: none;
-}
-.vault-app .vault-card-actions {
-  display: none !important;
+  .vault-app .vault-resource-item {
+    transition: none !important;
+  }
 }

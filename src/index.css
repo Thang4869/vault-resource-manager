@@ -127,10 +127,6 @@
 .vault-app[data-view-mode='tiles'] .paper-card { min-height: 0; padding: .75rem; border-radius: 1rem; }
 .vault-app[data-view-mode='gallery'] .paper-card { min-height: 180px; padding: .65rem; border-radius: 1rem; }
 .vault-app[data-view-mode='gallery'] .paper-card img { height: 140px; }
-.vault-resource-item {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 250px;
-}
 .vault-app[data-density='compact'] header { padding-top: .65rem; padding-bottom: .65rem; }
 @media (max-width: 639px) {
   .vault-app[data-density='compact'] main > section { padding-left: .75rem; padding-right: .75rem; }
@@ -340,30 +336,6 @@ body {
   height: calc(var(--tile-h) * .45);
   object-fit: cover;
 }
-.vault-app[data-grid-density='spacious'] .vault-resource-item { padding: 1rem; }
-.vault-app[data-grid-density='spacious'] .vault-card-title { font-size: clamp(.9rem, 1.1vw, 1.1rem); }
-.vault-app[data-grid-density='balanced'] .vault-card-title { overflow: hidden; font-size: var(--tile-title-size); text-overflow: ellipsis; white-space: nowrap; }
-.vault-app[data-grid-density='micro'] .vault-card-title {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: clamp(.62rem, .8vw, .78rem);
-  line-height: 1.25;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-}
-.vault-app[data-grid-density='micro'] .vault-card-description,
-.vault-app[data-grid-density='micro'] .vault-card-tags,
-.vault-app[data-grid-density='micro'] .vault-card-body .mt-4 > .grid.grid-cols-2,
-.vault-app[data-grid-density='micro'] .vault-card-body .mt-4 > button:not(:first-child) {
-  display: none;
-}
-.vault-app[data-grid-density='micro'] .vault-card-body { font-size: var(--tile-body-size); }
-.vault-app[data-grid-density='micro'] .vault-card-body .mt-4 { margin-top: .35rem; }
-.vault-app[data-grid-density='micro'] .vault-card-body p { -webkit-line-clamp: 2; overflow: hidden; }
-.vault-app[data-grid-density='micro'] .vault-card-body pre { max-height: 2.5rem; overflow: hidden; }
-.vault-app[data-grid-density='micro'] .vault-card-body img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vault-app[data-grid-density='micro'] .vault-card-body > div:has(> img) { position: static; }
-.vault-app[data-grid-density='micro'] .paper-card > .relative:first-of-type > .flex.items-start > button { padding: .2rem; }
 :root[data-theme='dark'] .vault-app .paper-card,
 :root[data-theme='dark'] .vault-app .paper-surface,
 :root[data-theme='dark'] .vault-app .glass-panel {
@@ -453,107 +425,6 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Resource-type layouts adapt content instead of shrinking one generic card. */
-.vault-app[data-grid-density='spacious'] .vault-resource-item { min-height: 15rem; padding: 1rem; }
-.vault-app[data-grid-density='spacious'] .vault-card-body--image img { height: 12rem; object-fit: contain; }
-.vault-app[data-grid-density='spacious'] .vault-card-body--color > div > button:first-child { height: 6rem; }
-.vault-app[data-grid-density='balanced'] .vault-resource-item { min-height: 11rem; padding: .75rem; }
-.vault-app[data-grid-density='balanced'] .vault-card-body--image img { height: 8rem; object-fit: cover; }
-.vault-app[data-grid-density='balanced'] .vault-card-body--color > div > button:first-child { height: 4.5rem; }
-.vault-app[data-grid-density='balanced'] .vault-card-body--text p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-.vault-app[data-grid-density='balanced'] .vault-card-body--code pre { max-height: 4.5rem; overflow: hidden; }
-.vault-app[data-grid-density='balanced'] .vault-card-body--color .grid > button:last-child { display: none; }
-
-.vault-app[data-grid-density='micro'] .vault-resource-item {
-  min-height: 7.5rem;
-  padding: .55rem;
-  border-radius: .85rem;
-}
-.vault-app[data-grid-density='micro'] .vault-card-title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  font-size: .78rem;
-  line-height: 1.25;
-}
-.vault-app[data-grid-density='micro'] .vault-card-description,
-.vault-app[data-grid-density='micro'] .vault-card-tags { display: none; }
-.vault-app[data-grid-density='micro'] .vault-card-body { margin-top: .35rem; font-size: .7rem; }
-.vault-app[data-grid-density='micro'] .vault-card-body--image img { height: 6rem; object-fit: cover; }
-.vault-app[data-grid-density='micro'] .vault-card-body--color > div > button:first-child { height: 3.5rem; }
-.vault-app[data-grid-density='micro'] .vault-card-body--color .grid { display: none; }
-.vault-app[data-grid-density='micro'] .vault-card-body--text { margin-top: .3rem; }
-.vault-app[data-grid-density='micro'] .vault-card-body--text p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: .68rem;
-  line-height: 1.4;
-}
-.vault-app[data-grid-density='micro'] .vault-card-body--text button,
-.vault-app[data-grid-density='micro'] .vault-card-body--code button { display: none; }
-.vault-app[data-grid-density='micro'] .vault-card-body--code pre {
-  display: -webkit-box;
-  max-height: 2.8rem;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: .62rem;
-  line-height: 1.35;
-}
-.vault-app[data-grid-density='micro'] .vault-card-body--link { margin-top: .35rem; padding: .4rem; }
-.vault-app[data-grid-density='micro'] .vault-card-body--link p:last-child { display: none; }
-.vault-app[data-grid-density='micro'] .vault-card-body--link button { padding: .3rem; }
-.vault-app[data-grid-density='micro'] .vault-card-actions { display: none; }
-
-/* Ultra density (9–10 columns/rows) is an index-first view, not a miniature document. */
-.vault-app[data-grid-density='ultra'] .vault-resource-item {
-  min-height: 5.25rem;
-  padding: .35rem;
-  border-radius: .7rem;
-  box-shadow: 0 2px 8px var(--vault-shadow);
-}
-.vault-app[data-grid-density='ultra'] .vault-card-title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  margin-top: .25rem;
-  font-size: .66rem;
-  line-height: 1.2;
-}
-.vault-app[data-grid-density='ultra'] .vault-card-description,
-.vault-app[data-grid-density='ultra'] .vault-card-tags,
-.vault-app[data-grid-density='ultra'] .vault-card-actions,
-.vault-app[data-grid-density='ultra'] .vault-resource-item > .relative > .flex.items-start > div > span:nth-of-type(2) { display: none; }
-.vault-app[data-grid-density='ultra'] .vault-card-body { margin-top: .2rem; font-size: .62rem; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--image { margin-top: .25rem; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--image img { height: 3.4rem; object-fit: cover; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--color > div > button:first-child { height: 2.8rem; border-radius: .5rem; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--color > div > button:first-child span:first-child { font-size: .65rem; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--color .grid,
-.vault-app[data-grid-density='ultra'] .vault-card-body--text button,
-.vault-app[data-grid-density='ultra'] .vault-card-body--code button { display: none; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--text p {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  font-size: .6rem;
-  line-height: 1.25;
-}
-.vault-app[data-grid-density='ultra'] .vault-card-body--code pre {
-  max-height: 1.7rem;
-  overflow: hidden;
-  font-size: .56rem;
-  line-height: 1.2;
-}
-.vault-app[data-grid-density='ultra'] .vault-card-body--link { margin-top: .2rem; padding: .25rem; border: 0; background: transparent; }
-.vault-app[data-grid-density='ultra'] .vault-card-body--link p:last-child,
-.vault-app[data-grid-density='ultra'] .vault-card-body--link button { display: none; }
-
 /* Keep motion restrained and avoid decorative rotation while browsing dense collections. */
 @media (hover: hover) and (pointer: fine) {
   .vault-app .paper-card:hover { transform: translateY(-2px); }
@@ -569,14 +440,6 @@ body {
 
 /* Browser-only flyout simulation mirrors the compact desktop window footprint. */
 @media (min-width: 640px) {
-  .vault-app[data-window-mode='flyout'] .vault-resource-grid {
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-auto-rows: auto !important;
-}
-.vault-app[data-window-mode='flyout'] .vault-resource-item {
-  min-height: 0 !important;
-  height: auto !important;
-}
 .vault-app[data-window-simulation='true'][data-window-mode='flyout'] {
     position: fixed;
     z-index: 100;
@@ -1029,45 +892,15 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-app .paper-control{border:1px solid var(--vault-glass-border)!important;background:rgba(250,244,231,.72)!important;color:var(--vault-ink)!important;box-shadow:inset 0 1px 0 rgba(255,252,245,.34)}:root[data-theme='dark'] .vault-app .paper-control{background:rgba(20,17,14,.72)!important}.vault-app .paper-control::placeholder{color:var(--vault-muted)!important;opacity:.82}
 .vault-app .paper-button{border-radius:10px;transition:transform .22s var(--spring-bounce),background-color .18s var(--spring),color .18s var(--spring),box-shadow .18s var(--spring),border-color .18s var(--spring)}.vault-app .paper-button:active:not(:disabled){transform:scale(.96)}.vault-app :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--vault-accent);outline-offset:2px}
 .vault-app .vault-quick-capture{border-color:var(--vault-glass-border);background:var(--vault-surface);box-shadow:var(--vault-glass-rim)}.vault-app .vault-quick-capture input{min-height:28px!important} .vault-app .vault-type-pills button{background:var(--vault-glass-strong)!important;color:var(--vault-muted)!important;border:1px solid transparent}.vault-app .vault-type-pills button[aria-pressed='true']{background:var(--vault-accent)!important;color:#FAF5EB!important;border-color:var(--vault-accent)!important}
-.vault-app .vault-resource-grid{display:grid;grid-template-columns:repeat(var(--grid-cols,5),minmax(0,1fr));grid-auto-rows:var(--tile-h,68px);gap:var(--grid-gap,8px);align-items:stretch}.vault-app .vault-resource-grid-item{min-width:0;min-height:0}
-.vault-app .vault-resource-item{height:100%;min-height:0!important;min-width:0;overflow:hidden!important;padding:var(--tile-pad,8px)!important;border:1px solid var(--vault-glass-border)!important;border-radius:var(--tile-radius,14px)!important;background:var(--vault-surface)!important;color:var(--vault-ink)!important;backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%);box-shadow:var(--vault-glass-rim),0 8px 24px var(--vault-shadow);transition:transform .26s var(--spring),box-shadow .26s var(--spring),background-color .25s var(--spring),border-color .25s var(--spring)}
-.vault-app .vault-resource-item.is-pinned{background:rgba(235,221,194,.56)!important;border-color:rgba(140,114,78,.34)!important}:root[data-theme='dark'] .vault-app .vault-resource-item.is-pinned{background:rgba(74,62,46,.50)!important}
-@media(hover:hover) and (pointer:fine){.vault-app .vault-resource-item:hover{background:var(--vault-glass-strong)!important;box-shadow:var(--vault-glass-rim),0 14px 34px var(--vault-shadow);transform:translateY(-2px)}}
-.vault-app .vault-resource-item>div.relative{display:flex;min-height:0;height:100%;flex-direction:column}.vault-app .vault-resource-item .vault-card-title{margin-top:4px!important;font-family:Inter,system-ui,sans-serif!important;font-size:var(--tile-title-size,11px)!important;line-height:1.2!important;font-weight:600!important;color:var(--vault-ink)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vault-app .vault-resource-item .vault-card-description{margin-top:2px!important;font-size:var(--tile-body-size,10px)!important;line-height:1.3!important}.vault-app .vault-resource-item .vault-card-body{margin-top:4px!important;min-height:0;flex:1}.vault-app .vault-resource-item .vault-card-body>div{margin-top:0!important;min-height:0}.vault-app .vault-resource-item .vault-card-body img{height:100%;min-height:40px;max-height:100%;object-fit:cover}.vault-app .vault-resource-item .vault-card-body button[title='Nhấn để sao chép HEX']{height:100%;min-height:38px}.vault-app .vault-resource-item .vault-card-body pre{max-height:100%;font-size:var(--tile-body-size,10px);line-height:1.25}
-.vault-app .vault-resource-item .vault-card-tags{margin-top:3px!important;gap:3px!important;max-height:18px;overflow:hidden;flex-shrink:0}.vault-app .vault-resource-item .vault-card-tags button{padding:2px 5px!important;font-size:9px!important;line-height:1.2}.vault-app .vault-resource-item .vault-card-actions{right:4px!important;bottom:4px!important;top:auto!important;gap:2px!important;padding:2px 3px!important;border:1px solid var(--vault-glass-border);border-radius:8px;background:var(--vault-glass-strong)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 12px var(--vault-shadow)}.vault-app .vault-resource-item .vault-card-actions button{padding:3px!important}.vault-app .vault-resource-item .vault-card-actions svg{width:12px;height:12px}.vault-app .vault-resource-item [aria-haspopup='menu']{min-width:24px;min-height:24px;padding:3px!important}
 .vault-app .vault-modal-panel,.vault-app .vault-modal-panel--sheet{border-color:var(--vault-glass-border)!important;background:var(--vault-glass-strong)!important;color:var(--vault-ink)!important;backdrop-filter:blur(36px) saturate(155%);-webkit-backdrop-filter:blur(36px) saturate(155%);box-shadow:var(--vault-glass-rim),0 24px 60px var(--vault-shadow)}.vault-app .vault-modal-actions{border-color:var(--vault-glass-border)!important;background:rgba(250,244,231,.94)!important}:root[data-theme='dark'] .vault-app .vault-modal-actions{background:rgba(34,29,24,.96)!important}
 .vault-app nav[aria-label='Điều hướng chính']{border-top:1px solid var(--vault-glass-border)!important;background:var(--vault-glass-strong)!important;backdrop-filter:blur(30px) saturate(155%);-webkit-backdrop-filter:blur(30px) saturate(155%);box-shadow:var(--vault-glass-rim),0 -8px 26px var(--vault-shadow)}.vault-app nav[aria-label='Điều hướng chính'] button{min-height:48px}
 .vault-app .vault-dynamic-pill,.vault-app .vault-toast{border:1px solid var(--vault-glass-border);background:var(--vault-glass-strong);color:var(--vault-ink);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:var(--vault-glass-rim),0 12px 30px var(--vault-shadow)}
 .vault-app[data-window-simulation='true'][data-window-mode='flyout']{position:fixed;right:14px;bottom:62px;width:min(410px,calc(100vw - 28px));height:min(620px,calc(100dvh - 82px));min-height:0!important;overflow:hidden;z-index:40;border:1px solid var(--vault-glass-border);border-radius:24px;background:var(--vault-glass-strong);backdrop-filter:blur(40px) saturate(165%);-webkit-backdrop-filter:blur(40px) saturate(165%);box-shadow:var(--vault-glass-rim),0 28px 70px rgba(42,34,24,.28)}
 .vault-app[data-window-simulation='true'][data-window-mode='flyout'] aside,.vault-app[data-window-simulation='true'][data-window-mode='flyout'] nav{display:none!important}.vault-app[data-window-simulation='true'][data-window-mode='flyout']>main{height:100%;overflow-y:auto;padding-bottom:1rem!important}.vault-simulated-tray-bar{border-color:var(--vault-glass-border)!important;background:var(--vault-glass-strong)!important;color:var(--vault-ink);backdrop-filter:blur(36px) saturate(155%);-webkit-backdrop-filter:blur(36px) saturate(155%);box-shadow:var(--vault-glass-rim),0 -8px 24px var(--vault-shadow)}
 @media(max-width:767px){.vault-app[data-window-simulation='true'][data-window-mode='flyout']{position:relative;right:auto;bottom:auto;width:100%;height:auto;min-height:100vh;border:0;border-radius:0;overflow:visible}.vault-app[data-window-simulation='true'][data-window-mode='flyout'] aside{display:none!important}.vault-app[data-window-simulation='true'][data-window-mode='flyout']>main{height:auto;overflow:visible}.vault-simulated-tray-bar{display:none!important}}
-@media(max-width:639px){.vault-app .vault-resource-grid{grid-template-columns:repeat(min(var(--grid-cols,5),3),minmax(0,1fr));gap:max(4px,var(--grid-gap,8px))}.vault-app .vault-resource-item{border-radius:12px!important}.vault-app .vault-resource-item .vault-card-title{font-size:clamp(9px,var(--tile-title-size,11px),11px)!important}.vault-app .vault-resource-item .vault-card-description{font-size:9px!important}.vault-app nav[aria-label='Điều hướng chính']{padding-bottom:max(.6rem,env(safe-area-inset-bottom))}}
+@media(max-width:639px){.vault-app .glass-header{padding-inline:.65rem}.vault-app nav[aria-label='Điều hướng chính']{padding-bottom:max(.6rem,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.vault-app .paper-button,.vault-app .vault-resource-item,.vault-app nav[aria-label='Điều hướng chính'] button{transition-duration:.01ms!important;animation-duration:.01ms!important}.vault-app .paper-button:active:not(:disabled),.vault-app .vault-resource-item:hover{transform:none!important}}
 
-/* Keep each resource type's preview contained inside the adaptive paper tile. */
-.vault-app .vault-resource-item .vault-card-body--image>div,
-.vault-app .vault-resource-item .vault-card-body--text>div,
-.vault-app .vault-resource-item .vault-card-body--code>div,
-.vault-app .vault-resource-item .vault-card-body--color>div,
-.vault-app .vault-resource-item .vault-card-body--link>div{height:100%;min-height:0;overflow:hidden}
-.vault-app .vault-resource-item .vault-card-body--image>div img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
-.vault-app .vault-resource-item .vault-card-body--text>div,
-.vault-app .vault-resource-item .vault-card-body--code>div{display:flex;flex-direction:column;gap:4px;padding:6px}
-.vault-app .vault-resource-item .vault-card-body--text>div p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;line-height:1.35}
-.vault-app .vault-resource-item .vault-card-body--text>div>div{margin-top:auto!important}
-.vault-app .vault-resource-item .vault-card-body--code>div pre{flex:1;min-height:0;max-height:100%;overflow:hidden;font-size:10px;line-height:1.3}
-.vault-app .vault-resource-item .vault-card-body--code>div>button{margin-top:0!important;align-self:flex-start;padding:3px 6px!important;font-size:9px}
-.vault-app .vault-resource-item .vault-card-body--color>div{display:flex;flex-direction:column;gap:4px}
-.vault-app .vault-resource-item .vault-card-body--color>div>button:first-child{flex:1;min-height:36px;padding:4px}
-.vault-app .vault-resource-item .vault-card-body--color>div>button:first-child span:first-child{font-size:12px}
-.vault-app .vault-resource-item .vault-card-body--color>div>button:first-child span:nth-child(2){font-size:9px}
-.vault-app .vault-resource-item .vault-card-body--color>div>div{gap:4px}
-.vault-app .vault-resource-item .vault-card-body--color>div>div button{padding:3px 5px;font-size:9px}
-.vault-app .vault-resource-item .vault-card-body--link>div{padding:5px;gap:5px}
-.vault-app .vault-resource-item .vault-card-body--link>div>div:first-child p{font-size:10px}
-.vault-app .vault-resource-item .vault-card-body--link>div>div:first-child p:nth-child(2){font-size:9px}
-
-.vault-app .vault-resource-item>div.relative{padding-bottom:16px}
 .vault-app .vault-dynamic-dot{box-shadow:0 0 0 3px rgba(164,170,148,.16)}
 .vault-app .vault-dynamic-dot--success{background:#A4AA94}
 .vault-app .vault-dynamic-dot--info{background:#B8A286;box-shadow:0 0 0 3px rgba(184,162,134,.16)}
@@ -1082,18 +915,12 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-simulated-tray-bar{position:fixed;z-index:50;inset-inline:0;bottom:0;height:48px}
 @media(max-width:767px){.vault-flyout-backdrop-hint{display:none!important}}
 
-.vault-app .vault-resource-item .vault-card-title{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2!important}
-.vault-app .vault-resource-item .vault-card-tags{margin-top:3px!important;max-height:14px;flex-wrap:nowrap!important;white-space:nowrap}
-.vault-app .vault-resource-item .vault-card-tags button{padding:1px 4px!important;font-size:8px!important}
 .vault-app .vault-resource-item .vault-card-select{opacity:0;transition:opacity .16s var(--spring)}
 .vault-app .vault-resource-item:hover .vault-card-select,.vault-app .vault-resource-item .vault-card-select:focus-visible{opacity:1}
 @media(hover:none){.vault-app .vault-resource-item .vault-card-actions{opacity:1!important;pointer-events:auto!important}.vault-app .vault-resource-item .vault-card-select{opacity:.72}}
 
 .logo-paper{background:linear-gradient(145deg,#927D60 0%,#6E5B45 100%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 5px 12px rgba(75,58,38,.18)}
 :root[data-theme='dark'] .logo-paper{background:linear-gradient(145deg,#9A8260 0%,#6F5A3E 100%)}
-.vault-app .vault-resource-item .vault-card-body--color>button{display:flex;min-height:0;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
-.vault-app .vault-resource-item .vault-card-body--link>div{display:flex;min-height:0;height:100%;flex-direction:column;justify-content:space-between;padding:5px 7px}
-.vault-app .vault-resource-item .vault-card-body--image>div{display:block;height:100%;min-height:0}
 
 /* Final surface contrast: keep controls and the app canvas readable over paper texture. */
 #root{background:transparent!important}
@@ -1134,34 +961,12 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
   object-fit: contain !important;
 }
 .vault-app .vault-card-actions { display: none !important; }
-.vault-app[data-grid-density='micro'] .vault-resource-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)) !important;
-  grid-auto-rows: auto !important;
-}
-.vault-app[data-grid-density='micro'] .vault-resource-item {
-  min-height: 9rem !important;
-  height: auto !important;
-}
 .vault-app[data-window-simulation='true'][data-window-mode='flyout'] {
   width: min(100%, 410px);
   max-width: 410px;
   max-height: min(620px, 100dvh);
   overflow: auto;
 }
-.vault-app[data-window-simulation='true'][data-window-mode='flyout'] .vault-resource-grid {
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-auto-rows: auto !important;
-}
-.vault-app[data-window-simulation='true'][data-window-mode='flyout'] .vault-resource-item {
-  min-height: 0 !important;
-  height: auto !important;
-}
-@media (max-width: 639px) {
-  .vault-app[data-window-mode='flyout'] .vault-resource-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
 /* Keep the mobile sheet inside the overlay despite fractional flex rounding. */
 @media (max-width: 639px) {
   .vault-app .vault-modal-overlay {
@@ -1170,118 +975,6 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
   }
 }
 
-/* Final resource-card contract: content determines card height at every grid density. */
-.vault-app .vault-resource-grid {
-  display: grid;
-  grid-template-columns: var(--grid-template-cols, repeat(5, minmax(0, 1fr)));
-  grid-auto-rows: auto;
-  align-items: start;
-  gap: var(--grid-gap, 8px);
-}
-.vault-app .vault-resource-grid-item {
-  min-width: 0;
-  height: auto;
-  align-self: start;
-}
-.vault-app .vault-resource-item {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: auto !important;
-  min-width: 0;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-  align-self: start;
-}
-.vault-app .vault-resource-item > .relative {
-  min-width: 0;
-  min-height: 0;
-  flex: 0 0 auto;
-}
-.vault-app .vault-resource-item > .relative > div:first-child {
-  min-height: 2.25rem;
-  padding-right: 2.5rem;
-}
-.vault-app .vault-card-title {
-  display: block !important;
-  min-width: 0;
-  overflow: visible !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-  text-overflow: clip !important;
-  -webkit-line-clamp: unset !important;
-}
-.vault-app .vault-card-body {
-  display: block;
-  flex: 0 0 auto !important;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-height: none !important;
-  margin-top: .45rem;
-  overflow: visible !important;
-}
-.vault-app .vault-card-body--text p,
-.vault-app .vault-card-body--code pre {
-  display: block !important;
-  max-height: none !important;
-  overflow: visible !important;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  -webkit-line-clamp: unset !important;
-}
-.vault-app .vault-card-body--image > div {
-  width: 100%;
-  min-width: 0;
-  height: auto !important;
-  min-height: 0;
-  aspect-ratio: 4 / 3;
-}
-.vault-app .vault-card-body--image img {
-  display: block;
-  width: 100%;
-  height: 100% !important;
-  max-height: none !important;
-  object-fit: contain !important;
-}
-.vault-app .vault-card-body--color > button {
-  display: flex;
-  width: 100%;
-  min-height: 4.5rem;
-  height: auto;
-  flex: 0 0 auto;
-  gap: .25rem;
-  padding: .55rem;
-  overflow-wrap: anywhere;
-}
-.vault-app .vault-card-body--link {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.vault-app .vault-card-body--link > span {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.vault-app .vault-card-tags {
-  min-width: 0;
-  max-width: 100%;
-  flex: 0 0 auto;
-}
-.vault-app .vault-card-tags button {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.vault-app .vault-card-menu-trigger {
-  width: 2.25rem !important;
-  height: 2.25rem !important;
-  min-width: 2.25rem !important;
-  min-height: 2.25rem !important;
-}
 .vault-app .vault-quick-capture {
   width: 100%;
   min-width: 0;
@@ -1317,72 +1010,3 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
     transition: none;
   }
 }
-
-/* Density selectors above are legacy; these scoped rules take precedence and never clip content. */
-.vault-app[data-grid-density] .vault-resource-item {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-.vault-app[data-grid-density] .vault-resource-item .vault-card-title {
-  display: block !important;
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-  white-space: normal !important;
-  text-overflow: clip !important;
-  -webkit-line-clamp: unset !important;
-}
-.vault-app[data-grid-density] .vault-resource-item .vault-card-body {
-  display: block !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-.vault-app[data-grid-density] .vault-resource-item .vault-card-body--text p,
-.vault-app[data-grid-density] .vault-resource-item .vault-card-body--code pre {
-  display: block !important;
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-  white-space: pre-wrap !important;
-  overflow-wrap: anywhere !important;
-  -webkit-line-clamp: unset !important;
-}
-.vault-app[data-grid-density] .vault-resource-item .vault-card-body--image img {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  object-fit: contain !important;
-}
-.vault-app[data-grid-density] .vault-resource-item .vault-card-body--image > div {
-  height: auto !important;
-  min-height: 0 !important;
-  aspect-ratio: 4 / 3;
-}
-.vault-app[data-grid-density] .vault-resource-item .vault-card-tags {
-  display: flex !important;
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-  flex-wrap: wrap !important;
-}
-
-/* Color swatches must size from their own content, not inherit the legacy 100% tile height. */
-.vault-app[data-grid-density] .vault-resource-item .vault-card-body--color > button {
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  height: auto !important;
-  min-height: 4.5rem !important;
-  max-height: none !important;
-  flex: 0 0 auto !important;
-  align-items: center;
-  justify-content: center;
-  gap: .25rem;
-  padding: .55rem;
-  overflow: visible !important;
-}
-

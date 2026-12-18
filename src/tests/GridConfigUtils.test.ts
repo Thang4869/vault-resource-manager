@@ -15,12 +15,21 @@ describe('GridConfigUtils', () => {
     expect(GridConfigUtils.density(size)).toBe(density);
   });
 
-  it('provides viewport-based tile sizing and grid CSS variables', () => {
+  it('provides content-first tile sizing and readable grid CSS variables', () => {
     const variables = GridConfigUtils.cssVariables({ columns: 5, rows: 5 });
 
     expect(variables['--grid-cols']).toBe(5);
     expect(variables['--grid-rows']).toBe(5);
-    expect(variables['--tile-h']).toContain('max(68px, calc(');
+    expect(variables['--tile-h']).toContain('max(88px, calc(');
     expect(variables['--grid-template-cols']).toBe('repeat(5, minmax(0, 1fr))');
+    expect(variables['--tile-title-size']).toBe('14px');
+    expect(variables['--tile-body-size']).toBe('13px');
+  });
+
+  it('does not make text illegible at the densest preset', () => {
+    const variables = GridConfigUtils.cssVariables({ columns: 9, rows: 9 });
+
+    expect(variables['--tile-title-size']).toBe('12px');
+    expect(variables['--tile-body-size']).toBe('12px');
   });
 });
