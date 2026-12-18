@@ -1,4 +1,4 @@
-import { Copy, CopyPlus, ExternalLink, Heart, Pencil, Pin, Trash2 } from 'lucide-react';
+import { Copy, CopyPlus, ExternalLink, Heart, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react';
 import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Collection, VaultResource } from '../../domain/types';
@@ -33,6 +33,7 @@ export function ResourceCard({
   const [contextMenuClosing, setContextMenuClosing] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const contextMenuRef = useRef<HTMLDivElement | null>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const contextMenuCloseTimeoutRef = useRef<number | null>(null);
 
   const closeContextMenu = useCallback((animate = true) => {
@@ -89,6 +90,7 @@ export function ResourceCard({
       if (event.key === 'Escape') {
         event.preventDefault();
         closeContextMenu();
+        window.requestAnimationFrame(() => menuTriggerRef.current?.focus());
         return;
       }
 
@@ -217,6 +219,10 @@ export function ResourceCard({
       <button type="button" onClick={() => onEdit(resource)} className="paper-button rounded-full p-1.5" title="Chỉnh sửa" aria-label="Chỉnh sửa"><Pencil className="h-3.5 w-3.5" /></button>
       <button type="button" onClick={() => void deleteOptimistically()} className="paper-button rounded-full p-1.5" title="Xóa" aria-label="Xóa"><Trash2 className="h-3.5 w-3.5" /></button>
     </div>
+    <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
+      aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
+      className="vault-card-menu-trigger paper-button absolute right-1 top-1 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"
+      title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-1.5">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
