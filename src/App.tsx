@@ -344,6 +344,7 @@ function VaultAppContent() {
         </header>
 
         <section className="mx-auto w-full px-2 py-3 md:px-3 md:py-4">
+          <h1 className="mb-2 font-serif text-lg font-semibold tracking-tight text-[var(--vault-ink)]">Tất cả ghi chú</h1>
           {selectedResourceIds.size > 0 && <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#d9cfbd] bg-[#fffdf8]/95 px-3 py-2 shadow-sm">
             <span className="text-xs font-semibold text-[#625744]">Đã chọn {selectedResourceIds.size}</span>
             <select value={bulkCollectionId} onChange={(event) => void moveSelectedResources(event.target.value)}
