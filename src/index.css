@@ -1169,3 +1169,220 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
     padding-bottom: 4px !important;
   }
 }
+
+/* Final resource-card contract: content determines card height at every grid density. */
+.vault-app .vault-resource-grid {
+  display: grid;
+  grid-template-columns: var(--grid-template-cols, repeat(5, minmax(0, 1fr)));
+  grid-auto-rows: auto;
+  align-items: start;
+  gap: var(--grid-gap, 8px);
+}
+.vault-app .vault-resource-grid-item {
+  min-width: 0;
+  height: auto;
+  align-self: start;
+}
+.vault-app .vault-resource-item {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto !important;
+  min-width: 0;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-self: start;
+}
+.vault-app .vault-resource-item > .relative {
+  min-width: 0;
+  min-height: 0;
+  flex: 0 0 auto;
+}
+.vault-app .vault-resource-item > .relative > div:first-child {
+  min-height: 2.25rem;
+  padding-right: 2.5rem;
+}
+.vault-app .vault-card-title {
+  display: block !important;
+  min-width: 0;
+  overflow: visible !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+}
+.vault-app .vault-card-body {
+  display: block;
+  flex: 0 0 auto !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none !important;
+  margin-top: .45rem;
+  overflow: visible !important;
+}
+.vault-app .vault-card-body--text p,
+.vault-app .vault-card-body--code pre {
+  display: block !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset !important;
+}
+.vault-app .vault-card-body--image > div {
+  width: 100%;
+  min-width: 0;
+  height: auto !important;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+.vault-app .vault-card-body--image img {
+  display: block;
+  width: 100%;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.vault-app .vault-card-body--color > button {
+  display: flex;
+  width: 100%;
+  min-height: 4.5rem;
+  height: auto;
+  flex: 0 0 auto;
+  gap: .25rem;
+  padding: .55rem;
+  overflow-wrap: anywhere;
+}
+.vault-app .vault-card-body--link {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.vault-app .vault-card-body--link > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.vault-app .vault-card-tags {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 0 auto;
+}
+.vault-app .vault-card-tags button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vault-app .vault-card-menu-trigger {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  min-height: 2.25rem !important;
+}
+.vault-app .vault-quick-capture {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  background: var(--vault-menu-surface);
+  border-color: var(--vault-line);
+}
+.vault-app .vault-quick-capture:focus-within {
+  border-color: var(--vault-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vault-accent) 18%, transparent);
+}
+.vault-app .vault-quick-capture input {
+  min-width: 0;
+  min-height: 2rem;
+}
+.vault-app .vault-quick-capture button {
+  min-height: 1.75rem;
+}
+@media (max-width: 639px) {
+  .vault-app .vault-resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vault-app .vault-resource-item > .relative > div:first-child {
+    padding-right: 2.5rem;
+  }
+  .vault-app .vault-quick-capture {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-app .vault-resource-item,
+  .vault-app .vault-quick-capture {
+    transition: none;
+  }
+}
+
+/* Density selectors above are legacy; these scoped rules take precedence and never clip content. */
+.vault-app[data-grid-density] .vault-resource-item {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-title {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--text p,
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--code pre {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  -webkit-line-clamp: unset !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--image img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--image > div {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 4 / 3;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-tags {
+  display: flex !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  flex-wrap: wrap !important;
+}
+
+/* Color swatches must size from their own content, not inherit the legacy 100% tile height. */
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--color > button {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: auto !important;
+  min-height: 4.5rem !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding: .55rem;
+  overflow: visible !important;
+}
+
