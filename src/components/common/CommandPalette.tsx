@@ -68,7 +68,7 @@ export function CommandPalette({
       titleId="command-palette-title"
       panelClassName="w-full max-w-xl overflow-hidden rounded-t-[24px] border border-[#dcd3c3] bg-[#fffdf8]/95 shadow-2xl backdrop-blur-xl md:mb-[20vh] md:rounded-[24px]"
     >
-      <h2 id="command-palette-title" className="sr-only">Command Palette</h2>
+      <h2 id="command-palette-title" className="sr-only">Tìm kiếm toàn ứng dụng</h2>
       <div className="flex items-center gap-3 border-b border-[#eee8dd] px-4 py-3">
         <Search className="h-5 w-5 text-[#918675]" />
         <input
