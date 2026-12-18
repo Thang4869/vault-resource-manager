@@ -20,6 +20,7 @@ import { ClipboardService } from './services/ClipboardService';
 
 function VaultAppContent() {
   const windowControls = useWindowControls();
+  const { isDesktop, isBrowserSimulation, mode, setWindowMode } = windowControls;
   const gridPrefs = useGridPrefs();
   const {
     ready, isOnline, allResources, filteredResources, collections, filter, setFilter,
@@ -163,21 +164,21 @@ function VaultAppContent() {
     toggleFlyoutMode();
   };
   useEffect(() => {
-    if (!windowControls.isDesktop && !windowControls.isBrowserSimulation) return;
+    if (!isDesktop && !isBrowserSimulation) return;
     const toggleFlyout = (event: KeyboardEvent) => {
       if (!event.altKey || event.key.toLowerCase() !== 'v') return;
       event.preventDefault();
-      if (windowControls.isBrowserSimulation && windowControls.mode === 'flyout' && window.innerWidth >= 768) {
+      if (isBrowserSimulation && mode === 'flyout' && window.innerWidth >= 768) {
         setFlyoutHidden((hidden) => !hidden);
         return;
       }
       setFlyoutHidden(false);
-      void windowControls.setWindowMode(windowControls.mode === 'flyout' ? 'expanded' : 'flyout')
+      void setWindowMode(mode === 'flyout' ? 'expanded' : 'flyout')
         .catch((error: unknown) => pushToast('error', error instanceof Error ? error.message : 'Không thể chuyển chế độ cửa sổ.'));
     };
     window.addEventListener('keydown', toggleFlyout);
     return () => window.removeEventListener('keydown', toggleFlyout);
-  }, [windowControls.isDesktop, windowControls.isBrowserSimulation, windowControls.mode, windowControls.setWindowMode, pushToast]);
+  }, [isDesktop, isBrowserSimulation, mode, setWindowMode, pushToast]);
   const latestToast = toasts[toasts.length - 1];
   const commandActions = [
     { id: 'create', label: 'Tạo tài nguyên mới', hint: 'Mở biểu mẫu tạo ghi chú', run: openNewResource },
@@ -433,6 +434,7 @@ function VaultAppContent() {
         onUpdate={async (id, patch) => { await updateCollection(id, patch); }} />
       <BackupModal key={backupModalOpen ? 'open' : 'closed'} open={backupModalOpen} onClose={() => setBackupModalOpen(false)} onRestore={restoreBackup} onNotify={pushToast} />
       <CommandPalette
+        key={commandPaletteOpen ? 'open' : 'closed'}
         open={commandPaletteOpen}
         resources={allResources}
         onClose={() => setCommandPaletteOpen(false)}
