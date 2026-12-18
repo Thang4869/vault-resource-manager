@@ -1,4 +1,4 @@
-import { CSSProperties, useEffect, useState } from 'react';
+import { CSSProperties, useCallback, useEffect, useState } from 'react';
 import { BatteryCharging, ChevronRight, Maximize2, Minimize2, Moon, Pin, Plus, Search, Sun, Tag as TagIcon, Volume2, Wifi, X } from 'lucide-react';
 import { Collection, VaultResource } from '../domain/types';
 import { useWorkspacePreferences } from '../hooks/useWorkspacePreferences';
@@ -45,7 +45,6 @@ function VaultAppContent() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [flyoutHidden, setFlyoutHidden] = useState(false);
   const [quickCapture, setQuickCapture] = useState('');
-  const systemDark = useSystemTheme();
   const { preferences, setResourceOrder, setTheme } = useWorkspacePreferences();
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
@@ -55,19 +54,14 @@ function VaultAppContent() {
   const collectionLayout = preferences.collectionLayouts?.[layoutKey];
   const effectiveDensity = collectionLayout?.density ?? preferences.density;
   const effectiveViewMode = 'tiles' as const;
-  useEffect(() => {
-    const handleCommandShortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setCommandPaletteOpen(true);
-      } else if ((event.ctrlKey || event.metaKey) && event.key === '\\') {
-        event.preventDefault();
-        setSidebarCollapsed((collapsed) => !collapsed);
-      }
-    };
-    window.addEventListener('keydown', handleCommandShortcut);
-    return () => window.removeEventListener('keydown', handleCommandShortcut);
+  const openCommandPalette = useCallback(() => setCommandPaletteOpen(true), []);
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((collapsed) => !collapsed);
   }, []);
+  useGlobalShortcuts({
+    onOpenCommandPalette: openCommandPalette,
+    onToggleSidebar: toggleSidebar
+  });
   useClipboardCapture({ createResource, pushToast });
   const systemDark = useSystemTheme();
   const effectiveTheme = preferences.theme === 'system'
