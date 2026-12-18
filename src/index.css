@@ -1318,3 +1318,55 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
   }
 }
 
+/* Density selectors above are legacy; these scoped rules take precedence and never clip content. */
+.vault-app[data-grid-density] .vault-resource-item {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-title {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--text p,
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--code pre {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  -webkit-line-clamp: unset !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--image img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-body--image > div {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 4 / 3;
+}
+.vault-app[data-grid-density] .vault-resource-item .vault-card-tags {
+  display: flex !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  flex-wrap: wrap !important;
+}
+
