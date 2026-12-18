@@ -25,11 +25,9 @@ export function CommandPalette({
   const { isClosing, requestClose } = useModalCloseTransition(onClose);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setActiveIndex(0);
-      window.requestAnimationFrame(() => inputRef.current?.focus());
-    }
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
   }, [open]);
 
   const copyResults = useMemo(() => {
