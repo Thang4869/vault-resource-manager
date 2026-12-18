@@ -123,3 +123,15 @@
   .vault-app .vault-resource-grid-item { animation: none !important; }
   .vault-app .vault-resource-item { transition: none !important; }
 }
+
+
+/* Dynamic-height cards must not reserve stale virtual sizes off-screen.
+   The overflow menu remains the single action entry point to avoid overlays
+   covering titles, previews, notes, or tags. */
+.vault-app .vault-resource-item {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+.vault-app .vault-card-actions {
+  display: none !important;
+}
