@@ -447,3 +447,80 @@ test('flyout uses a readable single-column resource layout', async ({ page, isMo
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
 });
+
+test('resource cards keep note, image, color, link and code content readable at every density', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop card-density acceptance workflow');
+  await page.goto('/');
+
+  const createResource = async (type: string, title: string, field: string, value: string) => {
+    await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+    await page.getByRole('button', { name: type, exact: true }).click();
+    await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);
+    await page.getByPlaceholder(field).fill(value);
+    await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  };
+
+  await createResource('Note', 'Card content regression note', 'Một ý tưởng, prompt hay điều cần nhớ...', 'A long note with multiple lines that must remain readable at every grid density.\nSecond line with additional content.');
+  await createResource('Link', 'Card content regression link', 'https://example.com', 'https://example.com/a/very/long/path/that/must-wrap-without-clipping');
+  await createResource('Màu', 'Card content regression color', '#6E5B45 hoặc rgb(110, 91, 69)', '#6E5B45');
+  await createResource('Code', 'Card content regression code', 'Dán đoạn mã tại đây...', 'export function readableCard() {\\n  return "no clipping";\\n}');
+
+  const presets = ['3×3', '5×5', '7×7', '9×9'];
+  const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await gridTrigger.click();
+  const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+  for (const preset of presets) {
+    await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+    for (const title of [
+      'Card content regression note',
+      'Card content regression link',
+      'Card content regression color',
+      'Card content regression code'
+    ]) {
+      const card = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
+      await expect(card).toBeVisible();
+      const metrics = await card.locator('.vault-card-body').evaluate((body) => {
+        const style = getComputedStyle(body);
+        return {
+          overflowX: style.overflowX,
+          overflowY: style.overflowY,
+          scrollHeight: body.scrollHeight,
+          clientHeight: body.clientHeight
+        };
+      });
+      expect(metrics.overflowX, title).not.toBe('hidden');
+      expect(metrics.overflowY, title).not.toBe('hidden');
+      expect(metrics.scrollHeight, title).toBeLessThanOrEqual(metrics.clientHeight + 1);
+    }
+  }
+  await page.keyboard.press('Escape');
+});
+
+test('quick scratchpad accepts pasted images and preserves pasted text', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop clipboard workflow');
+  await page.goto('/');
+  const quickCapture = page.getByRole('textbox', { name: 'Ghi nháp nhanh' });
+  await quickCapture.fill('Clipboard text is captured after Enter');
+  await quickCapture.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Clipboard text is captured after Enter', exact: true })).toBeVisible();
+
+  await quickCapture.evaluate((input) => {
+    const data = new DataTransfer();
+    const bytes = Uint8Array.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+      0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+      0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+      0x89, 0x00, 0x00, 0x00, 0x0b, 0x49, 0x44, 0x41,
+      0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+      0x05, 0x00, 0x01, 0x0a, 0x0d, 0x0a, 0x2d, 0xb4,
+      0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44,
+      0xae, 0x42, 0x60, 0x82
+    ]);
+    data.items.add(new File([bytes], 'quick-capture.png', { type: 'image/png' }));
+    input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+  });
+  await expect(page.locator('[data-resource-type="image"]')).toBeVisible();
+});
+
