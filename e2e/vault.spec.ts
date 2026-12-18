@@ -426,7 +426,7 @@ test('quick capture stores plain text and resource actions have one entry point'
   const quickCapture = page.getByRole('textbox', { name: 'Ghi nháp nhanh' });
   await quickCapture.fill('A plain scratchpad note without a URL or code');
   await quickCapture.press('Enter');
-  await expect(page.getByText('A plain scratchpad note without a URL or code', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A plain scratchpad note without a URL or code', exact: true })).toBeVisible();
   await expect(quickCapture).toHaveValue('');
 
   const article = page.getByRole('heading', { name: 'A plain scratchpad note without a URL or code', exact: true })
@@ -442,7 +442,7 @@ test('flyout uses a readable single-column resource layout', async ({ page, isMo
   await page.getByRole('button', { name: 'Thu về Flyout' }).click();
   await expect(page.locator('.vault-app')).toHaveAttribute('data-window-mode', 'flyout');
   const grid = page.locator('.vault-resource-grid');
-  await expect(grid).toHaveCSS('grid-template-columns', /^(\\d+(?:\\.\\d+)?px)$/);
+  await expect(grid).toHaveCSS('grid-template-columns', /^\\d+(?:\\.\\d+)?px$/);
   const firstCard = page.locator('.vault-resource-item').first();
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
