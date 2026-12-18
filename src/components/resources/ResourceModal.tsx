@@ -13,9 +13,9 @@ interface ResourceModalProps {
   onClose: () => void; onCreate: (input: CreateResourceInput) => Promise<void>;
   onUpdate: (id: string, patch: UpdateResourceInput) => Promise<void>;
 }
-const CODE_LANGUAGES = ['typescript', 'javascript', 'python', 'html', 'css', 'sql', 'json', 'bash', 'swift', 'csharp'];
+const CODE_LANGUAGES = ['typescript', 'javascript', 'python', 'rust', 'html', 'css', 'sql', 'json', 'bash', 'swift', 'csharp'];
 const fieldClass = 'paper-control w-full rounded-xl px-3.5 py-3 text-sm';
-const labelClass = 'mb-1.5 block text-xs font-medium text-[#756b5d]';
+const labelClass = 'mb-1.5 block text-xs font-medium text-[var(--vault-secondary)]';
 
 export function ResourceModal({ open, editing, collections, defaultCollectionId, onClose, onCreate, onUpdate }: ResourceModalProps) {
   const { isClosing, requestClose } = useModalCloseTransition(onClose);
@@ -84,17 +84,17 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
     onClose={requestClose}
     closing={isClosing}
     titleId="resource-modal-title"
-    panelClassName="vault-modal-panel--sheet w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
+    panelClassName="vault-modal-panel--sheet w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] p-5 text-[var(--vault-ink)] shadow-2xl safe-pb md:rounded-[28px] md:p-7"
   >
-      <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
-        <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Một điều muốn lưu lại</p><h2 id="resource-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa ghi chú' : 'Tạo ghi chú mới'}</h2></div>
-        <button type="button" onClick={requestClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
+      <div className="flex items-center justify-between border-b border-[var(--vault-line)] pb-4">
+        <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--vault-muted)]">Một điều muốn lưu lại</p><h2 id="resource-modal-title" className="mt-1 font-serif text-xl font-semibold text-[var(--vault-ink)]">{editing ? 'Chỉnh sửa ghi chú' : 'Tạo ghi chú mới'}</h2></div>
+        <button type="button" onClick={requestClose} className="paper-button rounded-xl p-2 text-[var(--vault-muted)] hover:bg-[var(--vault-accent-soft)]" aria-label="Đóng"><X className="h-5 w-5" /></button>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-        {!editing && <div className="grid grid-cols-5 gap-1 rounded-2xl bg-[#f3eee5] p-1">
+        {!editing && <div className="grid grid-cols-5 gap-1 rounded-2xl bg-[var(--vault-accent-soft)] p-1">
           {(['link', 'image', 'color', 'text', 'code'] as ResourceType[]).map((item) => <button key={item} type="button" onClick={() => { setType(item); setErrors({}); }}
-            className={`paper-button rounded-xl py-2.5 text-[11px] font-medium capitalize sm:text-xs ${type === item ? 'bg-[#fffdf8] text-[#594a36] shadow-sm' : 'text-[#948a7b] hover:text-[#554936]'}`}>
+            className={`paper-button rounded-xl py-2.5 text-[11px] font-medium capitalize sm:text-xs ${type === item ? 'bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm' : 'text-[var(--vault-muted)] hover:text-[var(--vault-ink)]'}`}>
             {{ link: 'Link', image: 'Ảnh', color: 'Màu', text: 'Note', code: 'Code' }[item]}
           </button>)}
         </div>}
@@ -118,9 +118,9 @@ export function ResourceModal({ open, editing, collections, defaultCollectionId,
         </div>
         <div><label htmlFor="resource-description" className={labelClass}>Mô tả ngắn · không bắt buộc</label><input id="resource-description" type="text" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Thêm một chút ngữ cảnh..." className={fieldClass} /></div>
         {errors.form && <p role="alert" className="rounded-xl bg-[#f9e7e5] px-3 py-2 text-xs text-[#a34e55]">{errors.form}</p>}
-        <div className="vault-modal-actions flex justify-end gap-2 border-t border-[#eee8dd] pt-4">
-          <button type="button" onClick={requestClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button>
-          <button type="submit" disabled={submitting} className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#62513d] disabled:cursor-wait disabled:opacity-60">{submitting ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Lưu ghi chú'}</button>
+        <div className="vault-modal-actions flex justify-end gap-2 border-t border-[var(--vault-line)] pt-4">
+          <button type="button" onClick={requestClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[var(--vault-secondary)] hover:bg-[var(--vault-accent-soft)]">Hủy</button>
+          <button type="submit" disabled={submitting} className="paper-button rounded-xl bg-[var(--vault-accent)] px-5 py-3 text-sm font-medium text-white shadow-sm disabled:cursor-wait disabled:opacity-60">{submitting ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Lưu ghi chú'}</button>
         </div>
       </form>
   </ModalShell>;

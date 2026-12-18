@@ -83,55 +83,55 @@ export function BackupModal({ open, onClose, onRestore, onNotify }: BackupModalP
       closing={isClosing}
       closeOnBackdrop={!busy}
       titleId="backup-modal-title"
-      panelClassName="vault-modal-panel--sheet max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-5 shadow-2xl safe-pb md:rounded-[28px] md:p-7"
+      panelClassName="vault-modal-panel--sheet max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] p-5 text-[var(--vault-ink)] shadow-2xl safe-pb md:rounded-[28px] md:p-7"
     >
       <section>
-        <header className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
+        <header className="flex items-center justify-between border-b border-[var(--vault-line)] pb-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Giữ an toàn những điều đã lưu</p>
-            <h2 id="backup-modal-title" className="mt-1 flex items-center gap-2 font-serif text-xl font-semibold text-[#494235]">
-              <ShieldCheck className="h-5 w-5 text-[#82977d]" /> Sao lưu & khôi phục
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--vault-muted)]">Giữ an toàn những điều đã lưu</p>
+            <h2 id="backup-modal-title" className="mt-1 flex items-center gap-2 font-serif text-xl font-semibold text-[var(--vault-ink)]">
+              <ShieldCheck className="h-5 w-5 text-[var(--vault-accent)]" /> Sao lưu & khôi phục
             </h2>
           </div>
           <button type="button" onClick={requestClose} disabled={busy} aria-label="Đóng cửa sổ sao lưu"
-            className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3] disabled:opacity-40"><X className="h-5 w-5" /></button>
+            className="paper-button rounded-xl p-2 text-[var(--vault-muted)] hover:bg-[var(--vault-accent-soft)] disabled:opacity-40"><X className="h-5 w-5" /></button>
         </header>
 
         <div className="mt-5 space-y-4">
-          <section className="rounded-2xl border border-[#e9e1d5] bg-[#faf7f0] p-4">
-            <h3 className="font-serif text-base font-semibold text-[#514838]">Xuất dữ liệu</h3>
-            <p className="mt-1.5 text-xs leading-5 text-[#8d8375]">
+          <section className="rounded-2xl border border-[var(--vault-glass-border)] bg-[var(--vault-glass)] p-4">
+            <h3 className="font-serif text-base font-semibold text-[var(--vault-ink)]">Xuất dữ liệu</h3>
+            <p className="mt-1.5 text-xs leading-5 text-[var(--vault-secondary)]">
               Dữ liệu được lưu trên thiết bị (IndexedDB). Tạo bản sao lưu JSON định kỳ để chuyển dữ liệu giữa iPhone và máy tính.
             </p>
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button type="button" disabled={busy} onClick={handleExportJson}
-                className={`${buttonClass} bg-[#76634b] text-white hover:bg-[#62513d]`}>
+                className={`${buttonClass} bg-[var(--vault-accent)] text-white`}>
                 <Download className="h-4 w-4" /> Tải bản sao lưu JSON
               </button>
               <button type="button" disabled={busy} onClick={handleExportCss}
-                className={`${buttonClass} border border-[#e3dacb] bg-[#fffdf8] text-[#6c604f] hover:bg-white`}>
+                className={`${buttonClass} border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-secondary)]`}>
                 <FileCode2 className="h-4 w-4" /> Xuất bảng màu CSS
               </button>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#e9e1d5] bg-[#faf7f0] p-4">
-            <h3 className="font-serif text-base font-semibold text-[#514838]">Khôi phục dữ liệu</h3>
-            <p className="mt-1.5 text-xs leading-5 text-[#8d8375]">Chọn cách xử lý dữ liệu hiện có trước khi nhập bản sao lưu.</p>
+          <section className="rounded-2xl border border-[var(--vault-glass-border)] bg-[var(--vault-glass)] p-4">
+            <h3 className="font-serif text-base font-semibold text-[var(--vault-ink)]">Khôi phục dữ liệu</h3>
+            <p className="mt-1.5 text-xs leading-5 text-[var(--vault-secondary)]">Chọn cách xử lý dữ liệu hiện có trước khi nhập bản sao lưu.</p>
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button type="button" disabled={busy} onClick={() => setMode('merge')} aria-pressed={mode === 'merge'}
-                className={`paper-button rounded-xl border px-3 py-3 text-left transition ${mode === 'merge' ? 'border-[#9b8767] bg-[#eee7da] text-[#594a36] ring-2 ring-[#b8a486]/20' : 'border-[#e5ddcf] bg-[#fffdf8] text-[#847b6e] hover:bg-white'}`}>
+                className={`paper-button rounded-xl border px-3 py-3 text-left transition ${mode === 'merge' ? 'border-[var(--vault-accent)] bg-[var(--vault-accent-soft)] text-[var(--vault-ink)] ring-2 ring-[var(--vault-accent-soft)]' : 'border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-secondary)] hover:bg-[var(--vault-glass)]'}`}>
                 <span className="block text-xs font-semibold">Gộp dữ liệu</span>
                 <span className="mt-1 block text-[11px] leading-4 opacity-75">Giữ ghi chú hiện tại, chỉ thêm mục mới.</span>
               </button>
               <button type="button" disabled={busy} onClick={() => setMode('replace')} aria-pressed={mode === 'replace'}
-                className={`paper-button rounded-xl border px-3 py-3 text-left transition ${mode === 'replace' ? 'border-[#c58b82] bg-[#f8e9e5] text-[#8d514b] ring-2 ring-[#c58b82]/20' : 'border-[#e5ddcf] bg-[#fffdf8] text-[#847b6e] hover:bg-white'}`}>
+                className={`paper-button rounded-xl border px-3 py-3 text-left transition ${mode === 'replace' ? 'border-[var(--vault-accent)] bg-[var(--vault-accent-soft)] text-[var(--vault-ink)] ring-2 ring-[var(--vault-accent-soft)]' : 'border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-secondary)] hover:bg-[var(--vault-glass)]'}`}>
                 <span className="block text-xs font-semibold">Thay thế toàn bộ</span>
                 <span className="mt-1 block text-[11px] leading-4 opacity-75">Thay dữ liệu hiện tại bằng bản sao lưu.</span>
               </button>
             </div>
-            {mode === 'replace' && <p className="mt-3 rounded-xl bg-[#f8e9e5] px-3 py-2 text-[11px] leading-5 text-[#94564f]">Lưu ý: dữ liệu hiện tại sẽ bị thay thế. VAULT sẽ tạo snapshot an toàn trước khi khôi phục.</p>}
-            <label className={`paper-button mt-4 flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#cfc3b1] bg-[#fffdf8] px-4 py-4 text-xs font-medium text-[#76664f] hover:border-[#a99472] hover:bg-white ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+            {mode === 'replace' && <p className="mt-3 rounded-xl bg-[var(--vault-accent-soft)] px-3 py-2 text-[11px] leading-5 text-[var(--vault-secondary)]">Lưu ý: dữ liệu hiện tại sẽ bị thay thế. VAULT sẽ tạo snapshot an toàn trước khi khôi phục.</p>}
+            <label className={`paper-button mt-4 flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] px-4 py-4 text-xs font-medium text-[var(--vault-secondary)] hover:border-[var(--vault-accent)] ${busy ? 'pointer-events-none opacity-50' : ''}`}>
               <Upload className="h-4 w-4" />
               <span>{busy ? 'Đang xử lý...' : 'Chọn tệp vault-backup-*.json'}</span>
               <input type="file" accept=".json,application/json" disabled={busy} className="sr-only"

@@ -65,7 +65,10 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 
 export interface WorkspacePreferences {
   key: 'workspace';
-  theme: ThemeMode;
+  theme?: ThemeMode;
+  sidebarCollapsed?: boolean;
+  gridCols?: number;
+  gridRows?: number;
   density: WorkspaceDensity;
   viewMode: ResourceViewMode;
   arrangeMode: boolean;

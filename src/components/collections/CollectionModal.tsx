@@ -48,17 +48,17 @@ export function CollectionModal({ open, onClose, onCreate, editing = null, onUpd
       onClose={requestClose}
       closing={isClosing}
       titleId="collection-modal-title"
-      panelClassName="vault-modal-panel--sheet w-full max-w-md overflow-y-auto rounded-t-[28px] border border-[#e7e0d4] bg-[#fffdf8] p-6 shadow-2xl safe-pb md:rounded-[28px]"
+      panelClassName="vault-modal-panel--sheet w-full max-w-md overflow-y-auto rounded-t-[28px] border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] p-6 text-[var(--vault-ink)] shadow-2xl safe-pb md:rounded-[28px]"
     >
-        <div className="flex items-center justify-between border-b border-[#eee8dd] pb-4">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a69a87]">Sắp xếp ý tưởng</p><h2 id="collection-modal-title" className="mt-1 font-serif text-xl font-semibold text-[#494235]">{editing ? 'Chỉnh sửa bộ sưu tập' : 'Bộ sưu tập mới'}</h2></div>
-          <button type="button" onClick={requestClose} className="paper-button rounded-xl p-2 text-[#938a7d] hover:bg-[#f1ece3]" aria-label="Đóng"><X className="h-5 w-5" /></button>
+        <div className="flex items-center justify-between border-b border-[var(--vault-line)] pb-4">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--vault-muted)]">Sắp xếp ý tưởng</p><h2 id="collection-modal-title" className="mt-1 font-serif text-xl font-semibold text-[var(--vault-ink)]">{editing ? 'Chỉnh sửa bộ sưu tập' : 'Bộ sưu tập mới'}</h2></div>
+          <button type="button" onClick={requestClose} className="paper-button rounded-xl p-2 text-[var(--vault-muted)] hover:bg-[var(--vault-accent-soft)]" aria-label="Đóng"><X className="h-5 w-5" /></button>
         </div>
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div><label htmlFor="collection-name" className="mb-1.5 block text-xs font-medium text-[#756b5d]">Tên bộ sưu tập *</label><input id="collection-name" data-autofocus type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Ví dụ: Cảm hứng giao diện..." className="paper-control w-full rounded-xl px-3.5 py-3 text-sm" />{error && <p role="alert" className="mt-1 text-xs text-[#b45e62]">{error}</p>}</div>
-          <fieldset><legend className="mb-2 block text-xs font-medium text-[#756b5d]">Màu nhận diện</legend><div className="flex flex-wrap gap-3">{PRESET_COLORS.map((preset) => <button key={preset} type="button" onClick={() => setColor(preset)} aria-label={`Chọn màu ${preset}`} aria-pressed={color === preset} style={{ backgroundColor: preset }} className={`h-11 w-11 rounded-full border border-black/5 transition ${color === preset ? 'ring-2 ring-[#77634a] ring-offset-2 ring-offset-[#fffdf8]' : ''}`} />)}</div></fieldset>
+          <fieldset><legend className="mb-2 block text-xs font-medium text-[var(--vault-secondary)]">Màu nhận diện</legend><div className="flex flex-wrap gap-3">{PRESET_COLORS.map((preset) => <button key={preset} type="button" onClick={() => setColor(preset)} aria-label={`Chọn màu ${preset}`} aria-pressed={color === preset} style={{ backgroundColor: preset }} className={`h-11 w-11 rounded-full border border-black/5 transition ${color === preset ? 'ring-2 ring-[var(--vault-accent)] ring-offset-2 ring-offset-[var(--vault-menu-surface)]' : ''}`} />)}</div></fieldset>
           <div><label htmlFor="collection-description" className="mb-1.5 block text-xs font-medium text-[#756b5d]">Mô tả · tùy chọn</label><input id="collection-description" type="text" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Một vài từ về bộ sưu tập..." className="paper-control w-full rounded-xl px-3.5 py-3 text-sm" /></div>
-          <div className="vault-modal-actions flex justify-end gap-2 border-t border-[#eee8dd] pt-4"><button type="button" onClick={requestClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[#7d7468] hover:bg-[#f1ece3]">Hủy</button><button type="submit" className="paper-button rounded-xl bg-[#76634b] px-5 py-3 text-sm font-medium text-white hover:bg-[#62513d]">{editing ? 'Lưu thay đổi' : 'Tạo bộ sưu tập'}</button></div>
+          <div className="vault-modal-actions flex justify-end gap-2 border-t border-[var(--vault-line)] pt-4"><button type="button" onClick={requestClose} className="paper-button rounded-xl px-4 py-3 text-sm text-[var(--vault-secondary)] hover:bg-[var(--vault-accent-soft)]">Hủy</button><button type="submit" className="paper-button rounded-xl bg-[var(--vault-accent)] px-5 py-3 text-sm font-medium text-white">{editing ? 'Lưu thay đổi' : 'Tạo bộ sưu tập'}</button></div>
         </form>
     </ModalShell>
   );
