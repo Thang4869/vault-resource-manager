@@ -8,7 +8,8 @@ import {
   UpdateResourceInput
 } from '../domain/types';
 import { vaultServices } from '../services/ServiceContainer';
-import { ToastMessage } from '../components/common/ToastContainer';
+import { ToastMessage } from '../shared/types/toast';
+import { useToastQueue } from '../shared/hooks/useToastQueue';
 import { useDebouncedValue } from './useDebouncedValue';
 
 export function useVault() {
@@ -25,37 +26,9 @@ export function useVault() {
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const { toasts, pushToast, dismissToast } = useToastQueue();
   const [ready, setReady] = useState(false);
   const debouncedQuery = useDebouncedValue(filter.query ?? '', 160);
-
-  const pushToast = useCallback((
-    type: ToastMessage['type'],
-    message: string,
-    action?: { label: string; onAction: () => void | Promise<void> }
-  ) => {
-    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, {
-      id,
-      type,
-      message,
-      actionLabel: action?.label,
-      onAction: action?.onAction
-    }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.map((item) => item.id === id ? { ...item, isExiting: true } : item));
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((item) => item.id !== id));
-      }, 160);
-    }, action ? 5000 : 3500);
-  }, []);
-
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.map((item) => item.id === id ? { ...item, isExiting: true } : item));
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 160);
-  }, []);
 
   useEffect(() => {
     let active = true;
