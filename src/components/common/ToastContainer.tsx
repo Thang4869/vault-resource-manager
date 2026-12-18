@@ -1,13 +1,7 @@
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { ToastMessage } from '../../shared/types/toast';
 
-export interface ToastMessage {
-  id: string;
-  type: 'success' | 'error' | 'info';
-  message: string;
-  actionLabel?: string;
-  onAction?: () => void | Promise<void>;
-  isExiting?: boolean;
-}
+export type { ToastMessage } from '../../shared/types/toast';
 
 interface ToastContainerProps {
   toasts: ToastMessage[];

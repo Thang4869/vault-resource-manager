@@ -1,0 +1,76 @@
+/* VAULT design-system foundations: Paper Note & Liquid Glass reference. */
+:root {
+  color-scheme: light;
+  --spring: cubic-bezier(.32,.72,0,1);
+  --spring-bounce: cubic-bezier(.22,1.32,.36,1);
+  --vault-paper: #E6DAC3;
+  --vault-wallpaper:
+    radial-gradient(circle at 12% 18%, rgba(168,146,114,.42), transparent 38%),
+    radial-gradient(circle at 86% 14%, rgba(139,126,108,.30), transparent 36%),
+    radial-gradient(circle at 74% 82%, rgba(182,160,125,.45), transparent 40%),
+    radial-gradient(circle at 26% 78%, rgba(154,145,126,.32), transparent 38%),
+    linear-gradient(145deg,#EAE0CC,#DFD1B7 48%,#E7DAC2);
+  --vault-glass: rgba(248,241,227,.46);
+  --vault-glass-strong: rgba(250,244,231,.90);
+  --vault-glass-border: rgba(92,74,52,.14);
+  --vault-glass-rim: inset 0 1px 0 rgba(255,252,244,.88), inset 0 -1px 0 rgba(92,74,52,.08), inset 1px 0 0 rgba(255,250,240,.45);
+  --vault-surface: rgba(251,246,235,.44);
+  --vault-ink: #3A3025;
+  --vault-muted: #8A7A66;
+  --vault-line: rgba(92,74,52,.14);
+  --vault-accent: #6E5B45;
+  --vault-accent-soft: rgba(110,91,69,.14);
+  --vault-shadow: rgba(72,57,39,.10);
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 360ms;
+  --motion-easing: var(--spring);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --vault-paper: #1B1713;
+  --vault-wallpaper:
+    radial-gradient(circle at 14% 18%,rgba(124,102,76,.30),transparent 40%),
+    radial-gradient(circle at 86% 20%,rgba(92,82,69,.32),transparent 38%),
+    radial-gradient(circle at 70% 84%,rgba(138,114,86,.24),transparent 42%),
+    linear-gradient(145deg,#1E1A15,#171410 52%,#201B16);
+  --vault-glass: rgba(40,34,28,.44);
+  --vault-glass-strong: rgba(34,29,24,.94);
+  --vault-glass-border: rgba(226,210,184,.14);
+  --vault-glass-rim: inset 0 1px 0 rgba(242,229,206,.22), inset 0 -1px 0 rgba(0,0,0,.32), inset 1px 0 0 rgba(242,229,206,.08);
+  --vault-surface: rgba(44,38,31,.42);
+  --vault-ink: #EAE0CE;
+  --vault-muted: #8E806A;
+  --vault-line: rgba(226,210,184,.14);
+  --vault-accent: #C7B293;
+  --vault-accent-soft: rgba(199,178,147,.17);
+  --vault-shadow: rgba(0,0,0,.32);
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--vault-paper);
+  color: var(--vault-ink);
+}
+
+body {
+  background: var(--vault-wallpaper);
+  background-attachment: fixed;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: color var(--motion-base) var(--motion-easing);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100%;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-slow: 1ms;
+  }
+}
