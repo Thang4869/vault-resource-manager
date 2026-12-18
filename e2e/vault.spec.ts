@@ -466,6 +466,18 @@ test('resource cards keep note, image, color, link and code content readable at 
   await createResource('Màu', 'Card content regression color', '#6E5B45 hoặc rgb(110, 91, 69)', '#6E5B45');
   await createResource('Code', 'Card content regression code', 'Dán đoạn mã tại đây...', 'export function readableCard() {\\n  return "no clipping";\\n}');
 
+  await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  await page.getByRole('button', { name: 'Ảnh', exact: true }).click();
+  await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Card content regression image');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'card-regression.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aWcAAAAASUVORK5CYII=', 'base64')
+  });
+  await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+  await expect(page.getByRole('heading', { name: 'Card content regression image', exact: true })).toBeVisible();
+
+  await expect(page.locator('.vault-app')).toHaveAttribute('data-view-mode', 'cards');
   const presets = ['3×3', '5×5', '7×7', '9×9'];
   const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
   await gridTrigger.click();
@@ -491,7 +503,7 @@ test('resource cards keep note, image, color, link and code content readable at 
       });
       expect(metrics.overflowX, title).not.toBe('hidden');
       expect(metrics.overflowY, title).not.toBe('hidden');
-      expect(metrics.scrollHeight, title).toBeLessThanOrEqual(metrics.clientHeight + 1);
+      expect(metrics.scrollHeight, title).toBeLessThanOrEqual(metrics.clientHeight + 1);\n      if (title.endsWith('image')) {\n        await expect(card.locator('img')).toBeVisible();\n        await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');\n      }
     }
   }
   await page.keyboard.press('Escape');
