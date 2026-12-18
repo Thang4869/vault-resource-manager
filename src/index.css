@@ -760,6 +760,15 @@ body {
   }
   .vault-modal-panel--sheet {
     width: 100%;
+    min-height: 0;
+    flex-shrink: 1;
+    /* Account for the overlay safe-area padding in the sheet's flex height. */
+    max-height: calc(
+      100% -
+      env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px) -
+      1rem
+    ) !important;
     /* The JS visual-viewport value may lag during a keyboard/resize transition.
        Keep the CSS dynamic viewport as an independent hard ceiling. */
     max-height: min(
