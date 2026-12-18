@@ -418,3 +418,32 @@ test('grid popover closes with Escape and restores trigger focus', async ({ page
   await expect(popover).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
+
+
+test('quick capture stores plain text and resource actions have one entry point', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop quick capture workflow');
+  await page.goto('/');
+  const quickCapture = page.getByRole('textbox', { name: 'Ghi nháp nhanh' });
+  await quickCapture.fill('A plain scratchpad note without a URL or code');
+  await quickCapture.press('Enter');
+  await expect(page.getByText('A plain scratchpad note without a URL or code', { exact: true })).toBeVisible();
+  await expect(quickCapture).toHaveValue('');
+
+  const article = page.getByRole('heading', { name: 'A plain scratchpad note without a URL or code', exact: true })
+    .locator('xpath=ancestor::article');
+  await expect(article.getByRole('button', { name: 'Thao tác' })).toHaveCount(1);
+  await expect(article.locator('.vault-card-actions')).toHaveCount(0);
+});
+
+test('flyout uses a readable single-column resource layout', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop flyout viewport workflow');
+  await page.goto('/');
+  await page.setViewportSize({ width: 410, height: 620 });
+  await page.getByRole('button', { name: 'Thu về Flyout' }).click();
+  await expect(page.locator('.vault-app')).toHaveAttribute('data-window-mode', 'flyout');
+  const grid = page.locator('.vault-resource-grid');
+  await expect(grid).toHaveCSS('grid-template-columns', /^(\\d+(?:\\.\\d+)?px)$/);
+  const firstCard = page.locator('.vault-resource-item').first();
+  await expect(firstCard).toBeVisible();
+  await expect(firstCard.locator('.vault-card-title')).toBeVisible();
+});
