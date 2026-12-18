@@ -8,7 +8,7 @@ test('first launch seeds exactly once and command palette searches', async ({ pa
 
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Tìm tài nguyên hoặc bộ sưu tập' }).fill('Tailwind');
+  await page.getByRole('textbox', { name: 'Tìm hành động hoặc tiêu đề tài nguyên' }).fill('Tailwind');
   const palette = page.getByRole('dialog', { name: 'Tìm kiếm toàn ứng dụng' });
   await expect(palette.getByText('Tailwind CSS Documentation', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -30,13 +30,15 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   await expect(page.getByText('E2E Resource', { exact: true })).toBeVisible();
 
   const resourceArticle = page.getByRole('heading', { name: 'E2E Resource', exact: true }).locator('xpath=ancestor::article');
-  await resourceArticle.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await resourceArticle.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Resource Updated');
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toBeVisible();
 
   const updatedArticle = page.getByRole('heading', { name: 'E2E Resource Updated', exact: true }).locator('xpath=ancestor::article');
-  await updatedArticle.getByRole('button', { name: 'Xóa' }).click();
+  await updatedArticle.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Xóa' }).click();
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Hoàn tác' }).click();
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toBeVisible();
@@ -111,7 +113,6 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
   ];
   const presets = ['3×3', '5×5', '7×7', '9×9'];
   const gridButton = page.getByRole('button', { name: 'Điều chỉnh lưới' });
-  await gridButton.click();
 
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') {
@@ -120,9 +121,12 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
     }
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
+      await gridButton.click();
+      const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+      await expect(gridDialog).toBeVisible();
       for (const preset of presets) {
-        await page.getByRole('button', { name: preset, exact: true }).click();
-        const popover = await page.getByRole('dialog', { name: 'Tùy chỉnh lưới' }).boundingBox();
+        await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+        const popover = await gridDialog.boundingBox();
         expect(popover, `${theme} ${viewport.width}×${viewport.height} popover bounds`).not.toBeNull();
         if (popover) {
           expect(popover.x).toBeGreaterThanOrEqual(0);
@@ -145,6 +149,8 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
           .toEqual([]);
       }
+      await page.keyboard.press('Escape');
+      await expect(gridDialog).toHaveCount(0);
     }
   }
 });
@@ -161,7 +167,8 @@ test('resource modal resets drafts when switching between create and edit sessio
 
   const created = page.getByRole('heading', { name: 'Modal lifecycle resource', exact: true })
     .locator('xpath=ancestor::article');
-  await created.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await created.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Unsaved draft must not leak');
   await page.getByRole('button', { name: 'Đóng', exact: true }).click();
 
@@ -173,7 +180,8 @@ test('resource modal resets drafts when switching between create and edit sessio
 
   const seeded = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
-  await seeded.getByRole('button', { name: 'Chỉnh sửa' }).click();
+  await seeded.getByRole('button', { name: 'Thao tác' }).click();
+  await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('Dexie.js Transaction Pattern');
 });
 
