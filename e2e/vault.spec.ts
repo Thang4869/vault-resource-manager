@@ -504,7 +504,10 @@ test('resource cards keep note, image, color, link and code content readable at 
       expect(metrics.overflowX, title).not.toBe('hidden');
       expect(metrics.overflowY, title).not.toBe('hidden');
       expect(metrics.scrollHeight, title).toBeLessThanOrEqual(metrics.clientHeight + 1);
-      if (title.endsWith('image')) {\n        await expect(card.locator('img')).toBeVisible();\n        await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');\n      }
+      if (title.endsWith('image')) {
+        await expect(card.locator('img')).toBeVisible();
+        await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+      }
     }
   }
   await page.keyboard.press('Escape');
