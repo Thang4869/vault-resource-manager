@@ -184,7 +184,7 @@ export function ResourceCard({
       }
       case 'link':
         return <div className="vault-card-link rounded-xl border border-[var(--vault-line)] p-3">
-          <span className="block break-words text-sm font-semibold text-[var(--vault-accent)]">{resource.domain}</span>
+          <span className="vault-card-domain block min-w-0 break-words text-sm font-semibold text-[var(--vault-accent)]">{resource.domain}</span>
           <a href={resource.url} target="_blank" rel="noopener noreferrer"
             className="vault-card-url mt-1 block break-all text-xs leading-relaxed text-[var(--vault-muted)]">{resource.url}</a>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -247,7 +247,10 @@ export function ResourceCard({
       title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="vault-card-heading flex shrink-0 items-start pr-10">
-        <h3 className="vault-card-title min-w-0 flex-1 break-words text-sm font-semibold leading-snug" title={resource.title}>{resource.title}</h3>
+        <h3 className="vault-card-title min-w-0 flex-1 text-sm font-semibold leading-snug">
+          <button type="button" onClick={() => onEdit(resource)} title={resource.title}
+            className="vault-card-title-open w-full text-left">{resource.title}</button>
+        </h3>
       </div>
       {(collection || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
         {onSelectionChange && <label className="vault-card-select-control inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
@@ -265,12 +268,14 @@ export function ResourceCard({
         {isPinned && <Pin className="h-3.5 w-3.5 text-[#8C724D] dark:text-[#CEB388]" aria-label="Đã ghim" />}
         {isFavorite && <Heart className="h-3.5 w-3.5 fill-current text-[#8F6558] dark:text-[#CCA295]" aria-label="Yêu thích" />}
       </div>}
-      {resource.description && <p className="vault-card-description mt-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
-      <div className={`vault-card-body vault-card-body--${resource.type} min-w-0 flex-1`}>{renderBody()}</div>
-      {resource.tags.length > 0 && <div className="vault-card-tags mt-3 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
-        {resource.tags.map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
-          className="paper-button max-w-full break-words rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] px-2.5 py-1 text-xs text-[var(--vault-muted)] hover:text-[var(--vault-ink)]">#{tag}</button>)}
-      </div>}
+      <div className="vault-card-scroll mt-1 min-h-0 flex-1">
+        {resource.description && <p className="vault-card-description mb-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
+        <div className={`vault-card-body vault-card-body--${resource.type} min-w-0`}>{renderBody()}</div>
+        {resource.tags.length > 0 && <div className="vault-card-tags mt-2 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
+          {resource.tags.map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
+            className="paper-button max-w-full break-words rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] px-2.5 py-1 text-xs text-[var(--vault-muted)] hover:text-[var(--vault-ink)]">#{tag}</button>)}
+        </div>}
+      </div>
     </div>
     </article>
     {contextMenuPresent && contextMenuPosition && createPortal(

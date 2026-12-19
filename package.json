@@ -5,9 +5,9 @@
   "description": "VAULT – Local-first Personal Resource Manager PWA for iPhone and Windows",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --strictPort",
     "build": "tsc && vite build",
-    "preview": "vite preview",
+    "preview": "npm run build && vite preview --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { BatteryCharging, ChevronRight, Maximize2, Minimize2, Moon, Pin, Plus, Search, Sun, Tag as TagIcon, Volume2, Wifi, X } from 'lucide-react';
 import { Collection, VaultResource } from '../domain/types';
 import { useWorkspacePreferences } from '../hooks/useWorkspacePreferences';
@@ -48,12 +48,14 @@ function VaultAppContent() {
   const [flyoutHidden, setFlyoutHidden] = useState(false);
   const [quickCapture, setQuickCapture] = useState('');
   const [quickCaptureSaving, setQuickCaptureSaving] = useState(false);
-  const { preferences, setResourceOrder, setTheme, setGridSize } = useWorkspacePreferences();
+  const { preferences, setResourceOrder, setTheme, setGridSize, setArrangeMode } = useWorkspacePreferences();
   const gridPrefs = useGridPrefs(
     { columns: preferences.gridCols, rows: preferences.gridRows },
     setGridSize
   );
   const [draggedResourceId, setDraggedResourceId] = useState<string | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const collectionMap = new Map(collections.map((collection) => [collection.id, collection]));
   const layoutKey = filter.collectionId && filter.collectionId !== 'all'
     ? filter.collectionId
@@ -79,8 +81,10 @@ function VaultAppContent() {
   }, [effectiveTheme]);
   const { orderedResources, moveResource } = useResourceOrdering({
     resources: filteredResources,
+    allResources,
     resourceOrder: preferences.resourceOrder,
-    saveResourceOrder: setResourceOrder
+    saveResourceOrder: setResourceOrder,
+    gridRef
   });
   const openNewResource = () => { setEditingResource(null); setResourceModalOpen(true); };
   const captureText = async (text: string) => {
@@ -184,6 +188,43 @@ function VaultAppContent() {
     pushToast('success', `Đã gắn thẻ cho ${selectedResourceIds.size} tài nguyên.`);
     setBulkTagInput('');
   };
+  const moveResourceAndReport = (resourceId: string, targetIndex: number) => {
+    void moveResource(resourceId, targetIndex).catch((error: unknown) =>
+      pushToast('error', error instanceof Error ? error.message : 'Không thể sắp xếp tài nguyên.')
+    );
+  };
+  const handleResourceDrop = (event: DragEvent<HTMLDivElement>, targetIndex: number) => {
+    if (!preferences.arrangeMode) return;
+    event.preventDefault();
+    const resourceId = draggedResourceId ?? event.dataTransfer.getData('text/plain');
+    if (resourceId) moveResourceAndReport(resourceId, targetIndex);
+    setDraggedResourceId(null);
+    setDropTargetIndex(null);
+  };
+  const handleResourceKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>, resourceId: string, index: number) => {
+    if (!preferences.arrangeMode || !event.altKey) return;
+    const columns = gridPrefs.size.columns;
+    let targetIndex = index;
+    switch (event.key) {
+      case 'ArrowLeft':
+        if (index % columns > 0) targetIndex--;
+        break;
+      case 'ArrowRight':
+        if (index % columns < columns - 1) targetIndex++;
+        break;
+      case 'ArrowUp':
+        if (index >= columns) targetIndex -= columns;
+        break;
+      case 'ArrowDown':
+        if (index + columns < orderedResources.length) targetIndex += columns;
+        break;
+      default:
+        return;
+    }
+    if (targetIndex === index) return;
+    event.preventDefault();
+    moveResourceAndReport(resourceId, targetIndex);
+  };
 
   return (
     <>
@@ -241,7 +282,8 @@ function VaultAppContent() {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1.5">
-              <GridPopover size={gridPrefs.size} onChange={gridPrefs.saveSize} onPreset={gridPrefs.setPreset} />
+              <GridPopover size={gridPrefs.size} arrangeMode={preferences.arrangeMode}
+                onChange={gridPrefs.saveSize} onPreset={gridPrefs.setPreset} onArrangeModeChange={setArrangeMode} />
               <button type="button"
                 onClick={() => void setTheme(effectiveTheme === 'dark' ? 'light' : 'dark')}
                 aria-label={effectiveTheme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
@@ -312,39 +354,35 @@ function VaultAppContent() {
               <h3 className="text-base font-semibold text-[var(--vault-ink)]">{allResources.length === 0 ? 'Một trang giấy mới' : 'Không tìm thấy ghi chú'}</h3>
               <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[var(--vault-muted)]">{allResources.length === 0 ? 'Dán URL, mã màu, code hoặc ý tưởng vào Quick Scratchpad, hoặc nhấn Ctrl+V ở bất cứ đâu.' : 'Thử từ khóa khác hoặc bỏ bớt bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--vault-accent)] px-4 py-2 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" />Tạo ghi chú đầu tiên</button>}
-            </div> : <div className="vault-resource-grid">
-              {orderedResources.map((resource) => <div key={resource.id} className="vault-resource-grid-item"
+            </div> : <div className="vault-resource-grid-viewport">
+              <div ref={gridRef} className="vault-resource-grid" role="grid"
+                aria-label={`Lưới tài nguyên ${gridPrefs.size.columns} cột × ${gridPrefs.size.rows} hàng`}
+                aria-colcount={gridPrefs.size.columns} aria-rowcount={gridPrefs.size.rows}
+                data-columns={gridPrefs.size.columns} data-rows={gridPrefs.size.rows}
+                data-arranging={preferences.arrangeMode}>
+              {orderedResources.map((resource, index) => <div key={resource.id}
+                className={`vault-resource-grid-item ${dropTargetIndex === index ? 'is-drop-target' : ''} ${draggedResourceId === resource.id ? 'is-dragging' : ''}`}
+                role="gridcell" aria-rowindex={Math.floor(index / gridPrefs.size.columns) + 1}
+                aria-colindex={(index % gridPrefs.size.columns) + 1}
+                data-resource-id={resource.id}
                 draggable={preferences.arrangeMode}
-                onDragStart={(event) => { setDraggedResourceId(resource.id); event.dataTransfer.setData('text/plain', resource.id); }}
-                onDragOver={(event) => { if (preferences.arrangeMode) event.preventDefault(); }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  const draggedId = draggedResourceId ?? event.dataTransfer.getData('text/plain');
-                  if (draggedId) moveResource(draggedId, resource.id);
-                  setDraggedResourceId(null);
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('text/plain', resource.id);
+                  setDraggedResourceId(resource.id);
                 }}
-                onDragEnd={() => setDraggedResourceId(null)}
-                onKeyDown={(event) => {
-                  if (!preferences.arrangeMode || !event.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-                  event.preventDefault();
-                  const index = orderedResources.findIndex((item) => item.id === resource.id);
-                  const target = orderedResources[index + (event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1)];
-                  if (target) moveResource(resource.id, target.id);
+                onDragOver={(event) => {
+                  if (preferences.arrangeMode) {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                  }
                 }}
+                onDragEnter={() => { if (preferences.arrangeMode) setDropTargetIndex(index); }}
+                onDrop={(event) => handleResourceDrop(event, index)}
+                onDragEnd={() => { setDraggedResourceId(null); setDropTargetIndex(null); }}
+                onKeyDown={(event) => handleResourceKeyDown(event, resource.id, index)}
                 tabIndex={preferences.arrangeMode ? 0 : -1}
                 aria-label={preferences.arrangeMode ? resource.title + ', dùng Alt và phím mũi tên để sắp xếp' : undefined}>
-                {preferences.arrangeMode && <div className="mb-1 flex items-center gap-1">
-                  <button type="button" onClick={() => {
-                    const index = orderedResources.findIndex((item) => item.id === resource.id);
-                    const target = orderedResources[index - 1];
-                    if (target) moveResource(resource.id, target.id);
-                  }} className="rounded-md border border-[#e4dccf] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]" aria-label={`Di chuyển ${resource.title} lên`}>↑</button>
-                  <button type="button" onClick={() => {
-                    const index = orderedResources.findIndex((item) => item.id === resource.id);
-                    const target = orderedResources[index + 1];
-                    if (target) moveResource(resource.id, target.id);
-                  }} className="rounded-md border border-[#e4dccf] bg-[#fffdf8] px-2 py-1 text-[10px] text-[#756b5d]" aria-label={`Di chuyển ${resource.title} xuống`}>↓</button>
-                </div>}
                 <ResourceCard key={resource.id} resource={resource}
                 collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
                 onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
@@ -355,6 +393,27 @@ function VaultAppContent() {
                 onDuplicate={(id) => void duplicateResource(id)}
                 onNotify={(message, type = 'success') => pushToast(type, message)} />
               </div>)}
+              {Array.from(
+                { length: Math.max(0, gridPrefs.size.columns * gridPrefs.size.rows - orderedResources.length) },
+                (_, emptyIndex) => {
+                  const index = orderedResources.length + emptyIndex;
+                  return <div key={`empty-${index}`}
+                    className={`vault-grid-empty-cell ${dropTargetIndex === index ? 'is-drop-target' : ''}`}
+                    role="gridcell" aria-rowindex={Math.floor(index / gridPrefs.size.columns) + 1}
+                    aria-colindex={(index % gridPrefs.size.columns) + 1}
+                    aria-label={`Ô trống, hàng ${Math.floor(index / gridPrefs.size.columns) + 1}, cột ${(index % gridPrefs.size.columns) + 1}`}
+                    data-empty-cell="true"
+                    onDragOver={(event) => {
+                      if (preferences.arrangeMode) {
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = 'move';
+                      }
+                    }}
+                    onDragEnter={() => { if (preferences.arrangeMode) setDropTargetIndex(index); }}
+                    onDrop={(event) => handleResourceDrop(event, index)} />;
+                }
+              )}
+              </div>
             </div>}
         </section>
       </main>

@@ -21,22 +21,20 @@ export class GridConfigUtils {
   public static cssVariables(size: GridSize): Record<string, string | number> {
     const config = this.getConfig(size);
     const dimensions = Math.max(config.columns, config.rows);
-    const gap = dimensions >= 8 ? 8 : dimensions >= 5 ? 10 : 14;
-    const padding = dimensions >= 8 ? 8 : dimensions >= 5 ? 10 : 14;
-    const radius = dimensions >= 8 ? 14 : 16;
-    const titleSize = dimensions >= 9 ? 12 : dimensions >= 7 ? 13 : dimensions >= 5 ? 14 : 16;
-    const bodySize = dimensions >= 7 ? 12 : 13;
+    const gap = dimensions >= 7 ? 4 : dimensions >= 5 ? 6 : 8;
+    const padding = dimensions >= 7 ? 4 : dimensions >= 5 ? 6 : 8;
+    const radius = dimensions >= 7 ? 8 : 12;
+    const titleSize = dimensions >= 9 ? 8 : dimensions >= 7 ? 9 : dimensions >= 5 ? 10 : 12;
+    const bodySize = dimensions >= 7 ? 8 : dimensions >= 5 ? 9 : 11;
 
     return {
       '--grid-cols': config.columns,
       '--grid-rows': config.rows,
-      '--grid-template-cols': `repeat(${config.columns}, minmax(0, 1fr))`,
       '--grid-gap': `${gap}px`,
       '--tile-pad': `${padding}px`,
       '--tile-radius': `${radius}px`,
       '--tile-title-size': `${titleSize}px`,
-      '--tile-body-size': `${bodySize}px`,
-      '--tile-h': `max(88px, calc((100dvh - var(--vault-header-height, 184px) - (${config.rows} - 1) * var(--grid-gap)) / ${config.rows}))`
+      '--tile-body-size': `${bodySize}px`
     };
   }
 }
