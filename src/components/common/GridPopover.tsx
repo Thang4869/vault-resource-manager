@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Grid2X2, X } from 'lucide-react';
+import { Grip, Grid2X2, X } from 'lucide-react';
 import { GridSize } from '../../utils/GridDensityUtils';
 
 interface GridPopoverProps {
   size: GridSize;
+  arrangeMode: boolean;
   onChange: (size: GridSize) => void;
   onPreset: (preset: '3x3' | '5x5' | '7x7' | '9x9') => void;
+  onArrangeModeChange: (arrangeMode: boolean) => void;
 }
 
 const PRESETS: Array<'3x3' | '5x5' | '7x7' | '9x9'> = ['3x3', '5x5', '7x7', '9x9'];
 const POPOVER_WIDTH = 288;
 const VIEWPORT_PADDING = 8;
 
-export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
+export function GridPopover({ size, arrangeMode, onChange, onPreset, onArrangeModeChange }: GridPopoverProps) {
   const [open, setOpen] = useState(false);
   const [isPresent, setIsPresent] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -133,9 +135,14 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
               {preset.replace('x', '×')}
             </button>)}
           </div>
-          <p className="mb-4 text-xs leading-relaxed text-[var(--vault-muted)]">
-            Màn hình hẹp tự giảm số cột để giữ thẻ dễ đọc. Nội dung đầy đủ; thẻ tự cao khi cần.
+          <p className="mb-3 text-xs leading-relaxed text-[var(--vault-muted)]">
+            Preset giữ nguyên số hàng và cột. Mỗi thẻ chiếm một ô vuông; nhấn tiêu đề để mở đầy đủ nội dung.
           </p>
+          <button type="button" aria-pressed={arrangeMode} onClick={() => onArrangeModeChange(!arrangeMode)}
+            className={`paper-button mb-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[var(--vault-line)] px-3 py-2 text-xs font-medium ${arrangeMode ? 'bg-[var(--vault-accent)] text-white' : 'text-[var(--vault-ink)]'}`}>
+            <Grip className="h-4 w-4" />
+            {arrangeMode ? 'Tắt sắp xếp thẻ' : 'Bật sắp xếp thẻ'}
+          </button>
           <label className="mb-3 block text-xs">Cột ngang · {size.columns}
             <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.columns}
               onChange={(event) => onChange({ ...size, columns: Number(event.target.value) })} />

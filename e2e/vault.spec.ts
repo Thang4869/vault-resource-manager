@@ -113,14 +113,6 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
   ];
   const presets = ['3×3', '5×5', '7×7', '9×9'];
   const gridButton = page.getByRole('button', { name: 'Điều chỉnh lưới' });
-  const maxColumnsForWidth = (width: number) => width < 400 ? 1
-    : width < 768 ? 2
-    : width < 900 ? 3
-    : width < 1100 ? 4
-    : width < 1500 ? 5
-    : width < 1900 ? 7
-    : width < 2400 ? 9
-    : 10;
 
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') {
@@ -140,12 +132,15 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         );
         const requestedColumns = Number(preset[0]);
         expect(gridColumns, `${theme} ${viewport.width}×${viewport.height} ${preset} columns`)
-          .toBe(Math.min(requestedColumns, maxColumnsForWidth(viewport.width)));
-        const descriptions = await page.locator('.vault-card-description').evaluateAll((items) =>
-          items.map((item) => getComputedStyle(item).display !== 'none')
-        );
-        expect(descriptions, `${theme} ${viewport.width}×${viewport.height} ${preset} descriptions`)
-          .toEqual(Array(descriptions.length).fill(true));
+          .toBe(requestedColumns);
+        const gridCounts = await page.locator('.vault-resource-grid').evaluate((grid) => ({
+          rows: Number(grid.getAttribute('aria-rowcount')),
+          columns: Number(grid.getAttribute('aria-colcount')),
+          cells: grid.querySelectorAll('[role="gridcell"]').length
+        }));
+        expect(gridCounts.rows, `${preset} row count`).toBe(requestedColumns);
+        expect(gridCounts.columns, `${preset} column count`).toBe(requestedColumns);
+        expect(gridCounts.cells, `${preset} visible cell count`).toBeGreaterThanOrEqual(requestedColumns ** 2);
 
         const popover = await gridDialog.boundingBox();
         expect(popover, `${theme} ${viewport.width}×${viewport.height} popover bounds`).not.toBeNull();
@@ -161,7 +156,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
             .filter((card) => {
               const bounds = card.getBoundingClientRect();
               return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
-                card.clientWidth === 0 || card.scrollHeight > card.clientHeight + 1;
+                card.clientWidth === 0 || Math.abs(bounds.width - bounds.height) > 1;
             })
             .map((card) => card.querySelector('h3')?.textContent)
         }));
@@ -197,20 +192,20 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     const columns = await grid.evaluate((element) =>
       getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
     );
-    expect(columns, `${preset} flyout columns`).toBeGreaterThanOrEqual(1);
-    expect(columns, `${preset} flyout columns`).toBeLessThanOrEqual(2);
-    await expect(page.getByText('Màu nhấn chính cho nút bấm và trạng thái active trong VAULT.', { exact: true })).toBeVisible();
-    await expect(page.getByText('Tài liệu tra cứu utility classes và responsive breakpoints.', { exact: true })).toBeVisible();
+    const expectedSize = Number(preset[0]);
+    expect(columns, `${preset} flyout columns`).toBe(expectedSize);
+    await expect(grid).toHaveAttribute('aria-rowcount', String(expectedSize));
+    await expect(grid).toHaveAttribute('aria-colcount', String(expectedSize));
+    const cells = await grid.locator('[role="gridcell"]').count();
+    expect(cells, `${preset} flyout cells`).toBeGreaterThanOrEqual(expectedSize ** 2);
 
-    const clippedCards = await page.locator('.vault-resource-item').evaluateAll((cards) =>
-      cards.filter((card) => {
-        const title = card.querySelector('h3');
-        return card.scrollHeight > card.clientHeight + 1 ||
-          card.scrollWidth > card.clientWidth + 1 ||
-          (title !== null && title.scrollWidth > title.clientWidth + 1);
-      }).map((card) => card.querySelector('h3')?.textContent)
+    const tailwindCard = page.getByRole('heading', { name: 'Tailwind CSS Documentation', exact: true })
+      .locator('xpath=ancestor::article');
+    await tailwindCard.locator('.vault-card-title-open').click();
+    await expect(page.getByLabel('Mô tả ngắn · không bắt buộc')).toHaveValue(
+      'Tài liệu tra cứu utility classes và responsive breakpoints.'
     );
-    expect(clippedCards, `${preset} flyout card clipping`).toEqual([]);
+    await page.getByRole('button', { name: 'Đóng' }).click();
   }
 });
 
@@ -502,17 +497,48 @@ test('quick capture stores plain text and resource actions have one entry point'
   await expect(article.locator('.vault-card-actions')).toHaveCount(0);
 });
 
-test('flyout uses a readable single-column resource layout', async ({ page, isMobile }) => {
+test('flyout preserves the selected grid dimensions at compact window size', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop flyout viewport workflow');
   await page.goto('/');
   await page.setViewportSize({ width: 410, height: 620 });
   await page.getByRole('button', { name: 'Thu về Flyout' }).click();
   await expect(page.locator('.vault-app')).toHaveAttribute('data-window-mode', 'flyout');
   const grid = page.locator('.vault-resource-grid');
-  await expect(grid).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
+  await expect(grid).toHaveAttribute('aria-colcount', '5');
+  await expect(grid).toHaveAttribute('aria-rowcount', '5');
+  await expect.poll(() => grid.evaluate((element) =>
+    getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
+  )).toBe(5);
   const firstCard = page.locator('.vault-resource-item').first();
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
+});
+
+test('arrange mode moves cards by keyboard and persists their positions', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop keyboard arrangement workflow');
+  await page.goto('/');
+
+  const grid = page.locator('.vault-resource-grid');
+  const cards = grid.locator('.vault-resource-grid-item');
+  const initialOrder = await cards.evaluateAll((items) =>
+    items.map((item) => item.getAttribute('data-resource-id'))
+  );
+  expect(initialOrder.length).toBeGreaterThan(1);
+
+  await page.getByRole('button', { name: 'Điều chỉnh lưới' }).click();
+  const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+  await gridDialog.getByRole('button', { name: 'Bật sắp xếp thẻ' }).click();
+  await cards.first().press('Alt+ArrowRight');
+
+  const movedOrder = [initialOrder[1], initialOrder[0], ...initialOrder.slice(2)];
+  await expect.poll(() => cards.evaluateAll((items) =>
+    items.map((item) => item.getAttribute('data-resource-id'))
+  )).toEqual(movedOrder);
+
+  await page.reload();
+  await expect.poll(() => page.locator('.vault-resource-grid-item').evaluateAll((items) =>
+    items.map((item) => item.getAttribute('data-resource-id'))
+  )).toEqual(movedOrder);
 });
 
 test('resource cards keep note, image, color, link and code content readable at every density', async ({ page, isMobile }) => {
@@ -560,17 +586,17 @@ test('resource cards keep note, image, color, link and code content readable at 
       const card = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
       await expect(card).toBeVisible();
       const metrics = await card.locator('.vault-card-body').evaluate((body) => {
-        const style = getComputedStyle(body);
+        const scroll = body.closest('.vault-card-scroll');
+        const bounds = body.closest('article')?.getBoundingClientRect();
+        const style = scroll ? getComputedStyle(scroll) : null;
         return {
-          overflowX: style.overflowX,
-          overflowY: style.overflowY,
-          scrollHeight: body.scrollHeight,
-          clientHeight: body.clientHeight
+          overflowY: style?.overflowY,
+          width: bounds?.width ?? 0,
+          height: bounds?.height ?? 0
         };
       });
-      expect(metrics.overflowX, title).not.toBe('hidden');
-      expect(metrics.overflowY, title).not.toBe('hidden');
-      expect(metrics.scrollHeight, title).toBeLessThanOrEqual(metrics.clientHeight + 1);
+      expect(metrics.overflowY, title).toBe('auto');
+      expect(Math.abs(metrics.width - metrics.height), title).toBeLessThanOrEqual(1);
       if (title.endsWith('image')) {
         await expect(card.locator('img')).toBeVisible();
         await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
