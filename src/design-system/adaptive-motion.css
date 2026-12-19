@@ -478,8 +478,8 @@
   z-index: 40;
   right: 14px;
   bottom: 62px;
-  width: min(410px, calc(100vw - 28px));
-  height: min(620px, calc(100dvh - 82px));
+  width: min(680px, calc(100vw - 28px));
+  height: min(760px, calc(100dvh - 82px));
   min-height: 0 !important;
   overflow: hidden;
   border: 1px solid var(--vault-glass-border);
