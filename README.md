@@ -17,10 +17,12 @@
 ## Cài đặt & Chạy
 ```bash
 npm install
-npm run dev       # Chạy môi trường phát triển
+npm run dev       # Chạy mã nguồn trực tiếp tại http://localhost:5173
+npm run preview   # Build mã nguồn mới nhất rồi phục vụ bản production tại http://localhost:4173
 npm test          # Chạy kiểm thử Vitest
-npm run build     # Build production PWA
 ```
+
+`npm run dev` và `npm run preview` dùng hai máy chủ riêng. Preview tự build trước khi chạy để không phục vụ `dist` cũ. Hai lệnh giữ cố định cổng 5173/4173 và báo lỗi nếu cổng đang bận, thay vì tự chuyển sang một URL khác.
 
 ## Cài đặt PWA trên iPhone & Windows
 - **iPhone (Safari)**: Mở URL ứng dụng → nhấn nút **Chia sẻ (Share)** → **Thêm vào MH chính (Add to Home Screen)**.

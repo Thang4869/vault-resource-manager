@@ -141,6 +141,24 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(gridCounts.rows, `${preset} row count`).toBe(requestedColumns);
         expect(gridCounts.columns, `${preset} column count`).toBe(requestedColumns);
         expect(gridCounts.cells, `${preset} visible cell count`).toBeGreaterThanOrEqual(requestedColumns ** 2);
+        const surfaceStyles = await page.locator('.vault-resource-grid').evaluate((grid) => {
+          const card = grid.querySelector<HTMLElement>('.vault-resource-item');
+          const emptyCell = grid.querySelector<HTMLElement>('.vault-grid-empty-cell');
+          const cardStyle = card ? getComputedStyle(card) : null;
+          const emptyStyle = emptyCell ? getComputedStyle(emptyCell) : null;
+          return {
+            cardBorderWidth: cardStyle?.borderTopWidth,
+            cardBackground: cardStyle?.backgroundColor,
+            cardShadow: cardStyle?.boxShadow,
+            emptyBorderStyle: emptyStyle?.borderTopStyle,
+            emptyBackground: emptyStyle?.backgroundColor
+          };
+        });
+        expect(surfaceStyles.cardBorderWidth).toBe('0px');
+        expect(surfaceStyles.cardBackground).toBe('rgba(0, 0, 0, 0)');
+        expect(surfaceStyles.cardShadow).toBe('none');
+        expect(surfaceStyles.emptyBorderStyle).toBe('none');
+        expect(surfaceStyles.emptyBackground).toBe('rgba(0, 0, 0, 0)');
 
         const popover = await gridDialog.boundingBox();
         expect(popover, `${theme} ${viewport.width}×${viewport.height} popover bounds`).not.toBeNull();

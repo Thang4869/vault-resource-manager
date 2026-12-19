@@ -9,7 +9,7 @@ Use the supplied Paper Note reference as the visual direction: warm parchment, l
 | Surface | Material | Rule |
 | --- | --- | --- |
 | Workspace background | Paper / linen | Warm layered color and subtle texture; never compete with content. |
-| Resource cards | Opaque paper | Preserve each resource's paper tone. Do not blur content behind cards. |
+| Resource cards | Open canvas | Keep cards borderless and transparent; use typography, spacing, and small color cues rather than boxed panels. |
 | Header / navigation | Selective glass | Transparency is allowed when the backdrop is visually quiet and text contrast remains strong. |
 | Menus, selects, popovers, context menus | Near-opaque glass | Surface alpha at least 0.95, dedicated border and shadow, modest blur. Background content must not visually bleed through options. |
 | Modal/dialog | Solid paper panel | Clear separation from the dimmed backdrop; bounded height and internal scrolling. |
@@ -20,10 +20,10 @@ A glass effect is not a default for every component. Prefer an opaque surface wh
 ## Density and content layout
 
 - The selected grid preset defines the exact number of columns and rows at every viewport size, including the Flyout. Do not silently reduce its dimensions at responsive breakpoints.
-- Each grid position is a fixed square cell. Empty cells remain visible so sparse collections do not stretch cards across the workspace.
+- Each grid position is a fixed square cell. Empty positions remain available for arranging, but have no visible border or fill.
 - Resource cards stay within their cells. Long content scrolls inside the card; selecting its title opens the full editor when the cell is too small to show a preview.
 - Keep card padding compact and consistent; group related metadata closely and scale typography and spacing with grid density.
-- Preserve intentional separation between title, description, body, and tags.
+- Separate title, description, body, and tags with whitespace and typography, not divider lines or nested background panels.
 - Long titles and URLs wrap safely when there is room; titles remain actionable to reveal the complete resource.
 - Image previews use `object-fit: contain`; metadata stays outside the image frame.
 - Compact density reduces spacing and typography, not the selected row/column count.
@@ -48,6 +48,7 @@ A glass effect is not a default for every component. Prefer an opaque surface wh
 
 - Keep visible keyboard focus and semantic roles/labels.
 - Menus, dialogs, and controls must remain operable by keyboard and touch.
+- `npm run preview` builds the current source before serving production assets so it stays in sync with `npm run dev`.
 - Check light and dark themes, narrow and short viewports, and all resource types.
 - E2E coverage verifies exact row/column counts, square fixed cells, viewport bounds, accessible full-resource editing, and no horizontal page overflow.
 - Physical iPhone Safari acceptance remains a separate device check; automated Chromium coverage is not proof of Safari behavior.
