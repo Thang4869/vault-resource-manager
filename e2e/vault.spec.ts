@@ -203,9 +203,16 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
   const grid = page.locator('.vault-resource-grid');
 
   for (const preset of ['3×3', '5×5', '7×7', '9×9']) {
-    if (!(await gridDialog.isVisible())) await gridTrigger.click();
-    await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+    if (!(await gridDialog.isVisible())) {
+      await gridTrigger.click();
+      await expect(gridDialog).toBeVisible();
+    }
+    await expect(gridDialog).toBeVisible();
+    const presetButton = gridDialog.getByRole('button', { name: preset, exact: true });
+    await expect(presetButton).toBeVisible();
+    await presetButton.click();
     await expect(gridTrigger).toContainText(preset);
+    await expect(gridDialog).toBeVisible();
 
     const columns = await grid.evaluate((element) =>
       getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
@@ -560,14 +567,21 @@ test('arrange mode moves cards by keyboard and persists their positions', async 
 
   const grid = page.locator('.vault-resource-grid');
   const cards = grid.locator('.vault-resource-grid-item');
+  await expect(page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })).toBeVisible();
+  await expect(grid).toBeVisible();
+  await expect.poll(() => cards.count()).toBeGreaterThan(1);
+
   const initialOrder = await cards.evaluateAll((items) =>
     items.map((item) => item.getAttribute('data-resource-id'))
   );
   expect(initialOrder.length).toBeGreaterThan(1);
+  expect(initialOrder.every(Boolean)).toBe(true);
 
   await page.getByRole('button', { name: 'Điều chỉnh lưới' }).click();
   const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
   await gridDialog.getByRole('button', { name: 'Bật sắp xếp thẻ' }).click();
+  await expect(grid).toHaveAttribute('data-arranging', 'true');
+  await expect(cards.first()).toHaveAttribute('tabindex', '0');
   await cards.first().press('Alt+ArrowRight');
 
   const movedOrder = [initialOrder[1], initialOrder[0], ...initialOrder.slice(2)];

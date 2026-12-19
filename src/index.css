@@ -805,3 +805,14 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
     transition: none;
   }
 }
+
+/* Keep popover controls geometrically stable during asynchronous preference updates. */
+.vault-popover-panel .paper-button {
+  transition: color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease);
+}
+.vault-popover-panel .paper-button:active {
+  transform: none;
+}

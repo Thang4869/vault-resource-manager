@@ -72,12 +72,14 @@ export function GridPopover({ size, arrangeMode, onChange, onPreset, onArrangeMo
   useEffect(() => {
     if (!open) return;
     const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (panelRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return;
+      const eventPath = event.composedPath();
+      const isInsidePanel = panelRef.current !== null && eventPath.includes(panelRef.current);
+      const isInsideTrigger = triggerRef.current !== null && eventPath.includes(triggerRef.current);
+      if (isInsidePanel || isInsideTrigger) return;
       closePopover();
     };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
+    document.addEventListener('pointerdown', closeOnOutsidePointer, true);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer, true);
   }, [open, closePopover]);
 
   useEffect(() => {
