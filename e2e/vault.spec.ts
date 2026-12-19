@@ -212,6 +212,7 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     await expect(presetButton).toBeVisible();
     await presetButton.click();
     await expect(gridTrigger).toContainText(preset);
+    await expect(gridTrigger).toHaveAttribute('aria-expanded', 'true');
     await expect(gridDialog).toBeVisible();
 
     const columns = await grid.evaluate((element) =>
