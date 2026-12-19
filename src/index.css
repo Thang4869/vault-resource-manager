@@ -1010,3 +1010,11 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
     transition: none;
   }
 }
+
+/* Flyout is a focused compact workspace: keep resource cards in one readable column. */
+.vault-app[data-window-mode='flyout'] .vault-resource-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.vault-app[data-window-mode='flyout'] .vault-resource-grid-item {
+  min-width: 0;
+}
