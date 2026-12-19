@@ -189,7 +189,8 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .vault-app .vault-card-title-open:hover {
@@ -232,6 +233,15 @@
   overflow-wrap: anywhere;
 }
 
+.vault-app .vault-card-url {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .vault-app .vault-card-collection {
   display: -webkit-box;
   overflow: hidden;
@@ -242,16 +252,21 @@
 
 .vault-app .vault-card-scroll {
   min-width: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--vault-muted) 35%, transparent) transparent;
+  overflow: hidden;
 }
 
 .vault-app .vault-card-description,
 .vault-app .vault-card-body {
   font-size: var(--tile-body-size);
   line-height: 1.25;
+}
+
+.vault-app .vault-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .vault-app .vault-card-body {
@@ -264,21 +279,25 @@
 .vault-app .vault-card-body :where(p, span, a, code, pre, figure, figcaption, button) {
   min-width: 0;
   max-width: 100%;
+  font-size: inherit;
   overflow-wrap: anywhere;
 }
 
 .vault-app .vault-card-body--text p,
 .vault-app .vault-card-body--code pre {
-  max-height: none;
-  overflow: visible;
+  display: -webkit-box !important;
+  overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
 }
 
 .vault-app .vault-card-body .vault-card-image img {
   display: block;
   width: 100%;
-  max-height: 100%;
+  max-height: min(8rem, 46cqi);
   object-fit: contain;
 }
 
@@ -296,6 +315,8 @@
   gap: .2rem;
   margin-top: .25rem;
   padding-top: .25rem;
+  max-height: 2.8em;
+  overflow: hidden;
 }
 
 .vault-app .vault-card-tags button {
@@ -342,6 +363,100 @@
 
   .vault-app .vault-card-scroll {
     display: none;
+  }
+}
+
+@container (max-width: 220px) {
+  .vault-app .vault-card-description,
+  .vault-app .vault-card-tags {
+    display: none;
+  }
+
+  .vault-app .vault-card-link {
+    padding: 0 !important;
+  }
+
+  .vault-app .vault-card-link .vault-card-domain,
+  .vault-app .vault-card-url {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+  }
+
+  .vault-app .vault-card-url {
+    display: block;
+    margin-top: .125rem;
+  }
+
+  .vault-app .vault-card-link > div {
+    margin-top: .25rem;
+    flex-wrap: nowrap;
+  }
+
+  .vault-app .vault-card-image > div {
+    min-height: 0;
+    padding-block: .25rem;
+  }
+
+  .vault-app .vault-card-body .vault-card-image img {
+    max-height: min(5rem, 42cqi);
+  }
+
+  .vault-app .vault-card-image figcaption {
+    display: none;
+  }
+
+  .vault-app .vault-card-color {
+    padding: .25rem !important;
+  }
+
+  .vault-app .vault-card-color > span:nth-child(n + 2) {
+    display: none;
+  }
+
+  .vault-app .vault-card-code pre,
+  .vault-app .vault-card-body--text p {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .vault-app .vault-card-body .paper-button {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: .25rem !important;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .vault-app .vault-card-body .paper-button svg {
+    flex: none;
+  }
+
+}
+
+@container (max-width: 110px) {
+  .vault-app .vault-card-heading {
+    padding-right: 1.5rem;
+  }
+
+  .vault-app .vault-card-title-open {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .vault-app .vault-card-url {
+    display: none;
+  }
+
+  .vault-app .vault-card-body .vault-card-image img {
+    max-height: min(4rem, 36cqi);
+  }
+}
+
+@container (max-width: 56px) {
+  .vault-app .vault-card-heading {
+    padding-right: 0;
   }
 }
 

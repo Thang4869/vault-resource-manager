@@ -21,7 +21,7 @@ A glass effect is not a default for every component. Prefer an opaque surface wh
 
 - The selected grid preset defines the exact number of columns and rows at every viewport size, including the Flyout. Do not silently reduce its dimensions at responsive breakpoints.
 - Each grid position is a fixed square cell. Empty positions remain available for arranging, but have no visible border or fill.
-- Resource cards stay within their cells. Long content scrolls inside the card; selecting its title opens the full editor when the cell is too small to show a preview.
+- Resource cards stay within their cells without internal scrollbars. Content previews clamp cleanly (URLs stay on one ellipsized line); selecting the title opens the full editor for the complete text, code, URL, or metadata.
 - Keep card padding compact and consistent; group related metadata closely and scale typography and spacing with grid density.
 - Separate title, description, body, and tags with whitespace and typography, not divider lines or nested background panels.
 - Long titles and URLs wrap safely when there is room; titles remain actionable to reveal the complete resource.

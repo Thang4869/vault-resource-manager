@@ -216,6 +216,23 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     await expect(grid).toHaveAttribute('aria-colcount', String(expectedSize));
     const cells = await grid.locator('[role="gridcell"]').count();
     expect(cells, `${preset} flyout cells`).toBeGreaterThanOrEqual(expectedSize ** 2);
+    const firstCell = grid.locator('.vault-resource-grid-item').first();
+    const previewMetrics = await firstCell.evaluate((cell) => {
+      const card = cell.querySelector<HTMLElement>('.vault-resource-item');
+      const preview = cell.querySelector<HTMLElement>('.vault-card-scroll');
+      return {
+        cellWidth: cell.getBoundingClientRect().width,
+        previewDisplay: preview ? getComputedStyle(preview).display : 'missing',
+        previewOverflow: preview ? getComputedStyle(preview).overflowY : 'missing',
+        cardFits: Boolean(card && card.scrollHeight <= card.clientHeight + 1)
+      };
+    });
+    expect(previewMetrics.cardFits, `${preset} flyout card overflow`).toBe(true);
+    if (previewMetrics.cellWidth <= 56) {
+      expect(previewMetrics.previewDisplay, `${preset} tiny-cell preview`).toBe('none');
+    } else {
+      expect(previewMetrics.previewOverflow, `${preset} card preview`).toBe('hidden');
+    }
 
     const tailwindCard = page.getByRole('heading', { name: 'Tailwind CSS Documentation', exact: true })
       .locator('xpath=ancestor::article');
@@ -223,7 +240,7 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     await expect(page.getByLabel('Mô tả ngắn · không bắt buộc')).toHaveValue(
       'Tài liệu tra cứu utility classes và responsive breakpoints.'
     );
-    await page.getByRole('button', { name: 'Đóng' }).click();
+    await page.getByRole('button', { name: 'Đóng', exact: true }).click();
   }
 });
 
@@ -572,10 +589,13 @@ test('resource cards keep note, image, color, link and code content readable at 
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   };
 
-  await createResource('Note', 'Card content regression note', 'Một ý tưởng, prompt hay điều cần nhớ...', 'A long note with multiple lines that must remain readable at every grid density.\nSecond line with additional content.');
-  await createResource('Link', 'Card content regression link', 'https://example.com', 'https://example.com/a/very/long/path/that/must-wrap-without-clipping');
+  const noteContent = 'A long note with multiple lines that must remain readable at every grid density.\nSecond line with additional content.';
+  const linkUrl = 'https://example.com/a/very/long/path/that/must-wrap-without-clipping';
+  const codeContent = 'export function readableCard() {\n  return "no clipping";\n}';
+  await createResource('Note', 'Card content regression note', 'Một ý tưởng, prompt hay điều cần nhớ...', noteContent);
+  await createResource('Link', 'Card content regression link', 'https://example.com', linkUrl);
   await createResource('Màu', 'Card content regression color', '#6E5B45 hoặc rgb(110, 91, 69)', '#6E5B45');
-  await createResource('Code', 'Card content regression code', 'Dán đoạn mã tại đây...', 'export function readableCard() {\\n  return "no clipping";\\n}');
+  await createResource('Code', 'Card content regression code', 'Dán đoạn mã tại đây...', codeContent);
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
   await page.getByRole('button', { name: 'Ảnh', exact: true }).click();
@@ -599,29 +619,55 @@ test('resource cards keep note, image, color, link and code content readable at 
       'Card content regression note',
       'Card content regression link',
       'Card content regression color',
-      'Card content regression code'
+      'Card content regression code',
+      'Card content regression image'
     ]) {
       const card = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
       await expect(card).toBeVisible();
       const metrics = await card.locator('.vault-card-body').evaluate((body) => {
         const scroll = body.closest('.vault-card-scroll');
-        const bounds = body.closest('article')?.getBoundingClientRect();
+        const article = body.closest('article');
+        const bounds = article?.getBoundingClientRect();
         const style = scroll ? getComputedStyle(scroll) : null;
         return {
           overflowY: style?.overflowY,
+          previewScrollHeight: scroll?.scrollHeight ?? 0,
+          previewClientHeight: scroll?.clientHeight ?? 0,
+          cardScrollHeight: article?.scrollHeight ?? 0,
+          cardClientHeight: article?.clientHeight ?? 0,
           width: bounds?.width ?? 0,
           height: bounds?.height ?? 0
         };
       });
-      expect(metrics.overflowY, title).toBe('auto');
+      expect(metrics.overflowY, title).toBe('hidden');
+      expect(metrics.previewScrollHeight, `${title} preview ${JSON.stringify(metrics)}`)
+        .toBeLessThanOrEqual(metrics.previewClientHeight + 1);
+      expect(metrics.cardScrollHeight, `${title} card ${JSON.stringify(metrics)}`)
+        .toBeLessThanOrEqual(metrics.cardClientHeight + 1);
       expect(Math.abs(metrics.width - metrics.height), title).toBeLessThanOrEqual(1);
       if (title.endsWith('image')) {
         await expect(card.locator('img')).toBeVisible();
         await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
       }
     }
+    const linkCard = page.getByRole('heading', { name: 'Card content regression link', exact: true })
+      .locator('xpath=ancestor::article');
+    const linkUrl = linkCard.locator('.vault-card-url');
+    await expect(linkUrl).toHaveCSS('white-space', 'nowrap');
+    await expect(linkUrl).toHaveCSS('text-overflow', 'ellipsis');
   }
   await page.keyboard.press('Escape');
+
+  for (const [title, placeholder, content] of [
+    ['Card content regression note', 'Một ý tưởng, prompt hay điều cần nhớ...', noteContent],
+    ['Card content regression link', 'https://example.com', linkUrl],
+    ['Card content regression code', 'Dán đoạn mã tại đây...', codeContent]
+  ]) {
+    const card = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
+    await card.locator('.vault-card-title-open').click();
+    await expect(page.getByPlaceholder(placeholder)).toHaveValue(content);
+    await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  }
 });
 
 test('quick scratchpad accepts pasted images and preserves pasted text', async ({ page, isMobile }) => {

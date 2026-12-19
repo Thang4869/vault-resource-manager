@@ -184,7 +184,7 @@ export function ResourceCard({
       }
       case 'link':
         return <div className="vault-card-link rounded-xl border border-[var(--vault-line)] p-3">
-          <span className="block break-words text-sm font-semibold text-[var(--vault-accent)]">{resource.domain}</span>
+          <span className="vault-card-domain block min-w-0 break-words text-sm font-semibold text-[var(--vault-accent)]">{resource.domain}</span>
           <a href={resource.url} target="_blank" rel="noopener noreferrer"
             className="vault-card-url mt-1 block break-all text-xs leading-relaxed text-[var(--vault-muted)]">{resource.url}</a>
           <div className="mt-3 flex flex-wrap items-center gap-2">
