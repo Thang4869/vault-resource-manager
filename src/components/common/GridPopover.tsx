@@ -133,6 +133,9 @@ export function GridPopover({ size, onChange, onPreset }: GridPopoverProps) {
               {preset.replace('x', '×')}
             </button>)}
           </div>
+          <p className="mb-4 text-xs leading-relaxed text-[var(--vault-muted)]">
+            Màn hình hẹp tự giảm số cột để giữ thẻ dễ đọc. Nội dung đầy đủ; thẻ tự cao khi cần.
+          </p>
           <label className="mb-3 block text-xs">Cột ngang · {size.columns}
             <input className="mt-2 block w-full accent-[var(--vault-accent)]" type="range" min="2" max="10" value={size.columns}
               onChange={(event) => onChange({ ...size, columns: Number(event.target.value) })} />

@@ -20,13 +20,17 @@ A glass effect is not a default for every component. Prefer an opaque surface wh
 ## Density and content layout
 
 - Aim for 75–85% useful content occupancy inside resource cards (the user's 15–17/20-area target).
+- The selected grid preset is the maximum column count. The workspace caps columns at each viewport breakpoint to keep cards readable; narrow phones use one column, and the desktop flyout fits one or two columns to its available width.
+- Grid rows define a minimum tile rhythm, not a fixed height. A card grows to fit its content and the page or flyout scrolls instead of clipping the card.
 - Keep card padding compact and consistent; group related metadata closely.
 - Preserve intentional separation between title, description, body, and tags.
 - Do not reserve large blank areas merely to make cards look spacious.
-- Card height grows with content. Grid sizing must not clip text, controls, or media.
-- Long titles and URLs wrap or truncate deliberately; they must not cover actions.
-- Image previews may crop inside their own media frame, never the whole resource card.
-- Compact density reduces spacing, not legibility or touch target size.
+- Show the complete title, description, body, color values, code, URL, image metadata, and tags at every density. Do not hide fields, clamp text, or suppress copy/open controls to fit a tile.
+- Long titles and URLs wrap safely and leave room for the card menu.
+- Image previews use `object-fit: contain`; metadata stays outside the image frame.
+- Compact density reduces spacing, not type size, content, or touch target size.
+
+On the desktop flyout, the resource grid fits one or two readable columns based on panel width rather than shrinking cards to the selected desktop column count. The grid preset still sets the minimum row rhythm, and the flyout scrolls vertically when content needs more space.
 
 ## Layering and overflow
 

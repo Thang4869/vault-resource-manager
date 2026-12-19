@@ -1,6 +1,7 @@
 import { Copy, CopyPlus, ExternalLink, Heart, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react';
-import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { MouseEvent, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { getPaperTone } from '../../constants/paperTones';
 import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
 import { ColorUtils } from '../../utils/ColorUtils';
@@ -14,6 +15,12 @@ interface ResourceCardProps {
   selected?: boolean;
   onSelectionChange?: (id: string, selected: boolean) => void;
 }
+
+const formatBytes = (size: number) => {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+};
 
 export function ResourceCard({
   resource,
@@ -69,6 +76,12 @@ export function ResourceCard({
   const [isRemoving, setIsRemoving] = useState(false);
   const isFavorite = favoriteOverride?.baseline === resource.isFavorite ? favoriteOverride.value : resource.isFavorite;
   const isPinned = pinOverride?.baseline === resource.isPinned ? pinOverride.value : resource.isPinned;
+  const paperTone = getPaperTone(resource.paperTone);
+  const paperStyle = {
+    '--resource-paper': paperTone.color,
+    '--resource-ink': paperTone.ink,
+    '--resource-border': paperTone.border
+  } as CSSProperties;
 
 
 
@@ -162,41 +175,58 @@ export function ResourceCard({
         const textColor = ColorUtils.getContrastTextColor(resource.hex);
         return <button type="button" onClick={() => handleCopy(resource.hex, resource.hex)}
           style={{ backgroundColor: resource.hex, color: textColor }}
-          className="paper-button mt-1.5 flex min-h-0 w-full flex-1 flex-col items-center justify-center rounded-lg border border-[#5C4A34]/15 px-1">
-          <span className="font-mono text-[11px] font-semibold tracking-wide">{resource.hex}</span>
-          <span className="font-mono text-[9px] opacity-75">{resource.rgb}</span>
+          aria-label={`Sao chép màu ${resource.hex}`}
+          className="vault-card-color paper-button flex w-full flex-col items-center justify-center rounded-xl border border-[var(--vault-line)] px-3 py-3 text-center">
+          <span className="font-mono text-sm font-semibold tracking-wide">{resource.hex}</span>
+          <span className="mt-1 font-mono text-xs opacity-85">{resource.rgb}</span>
+          <span className="mt-0.5 font-mono text-xs opacity-75">{resource.hsl}</span>
         </button>;
       }
       case 'link':
-        return <div className="mt-1.5 flex min-h-0 flex-1 flex-col gap-2 rounded-lg px-2 py-1.5" style={{ background: 'var(--vault-glass)' }}>
-          <span className="break-words text-[10.5px] font-medium text-[var(--vault-accent)]">{resource.domain}</span>
-          <span className="break-all text-[9px] leading-snug text-[var(--vault-muted)]">{resource.url}</span>
-          <div className="flex flex-wrap items-center gap-1.5">
+        return <div className="vault-card-link rounded-xl border border-[var(--vault-line)] p-3">
+          <span className="block break-words text-sm font-semibold text-[var(--vault-accent)]">{resource.domain}</span>
+          <a href={resource.url} target="_blank" rel="noopener noreferrer"
+            className="vault-card-url mt-1 block break-all text-xs leading-relaxed text-[var(--vault-muted)]">{resource.url}</a>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => handleCopy(resource.url, 'đường dẫn')}
-              className="paper-button inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] text-[var(--vault-muted)] hover:bg-black/5">
-              <Copy className="h-2.5 w-2.5" />Copy
+              className="paper-button inline-flex items-center gap-1.5 rounded-lg border border-[var(--vault-line)] px-2.5 py-1.5 text-xs font-medium text-[var(--vault-ink)] hover:bg-[var(--vault-accent-soft)]">
+              <Copy className="h-3.5 w-3.5" />Sao chép
             </button>
             <a href={resource.url} target="_blank" rel="noopener noreferrer"
-              className="paper-button inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] text-[var(--vault-muted)] hover:bg-black/5">
-              <ExternalLink className="h-2.5 w-2.5" />Mở
+              className="paper-button inline-flex items-center gap-1.5 rounded-lg border border-[var(--vault-line)] px-2.5 py-1.5 text-xs font-medium text-[var(--vault-ink)] hover:bg-[var(--vault-accent-soft)]">
+              <ExternalLink className="h-3.5 w-3.5" />Mở liên kết
             </a>
           </div>
         </div>;
       case 'image':
-        return <div className="mt-1.5 flex min-h-0 w-full items-center justify-center overflow-hidden rounded-lg border border-[var(--vault-glass-border)]" style={{ aspectRatio: '4 / 3', background: 'var(--vault-glass)' }}>
-          <img src={resource.dataUrl} alt={resource.title} className="block h-full max-h-48 w-full object-contain" loading="lazy" />
-        </div>;
+        return <figure className="vault-card-image overflow-hidden rounded-xl border border-[var(--vault-line)]">
+          <div className="flex min-h-32 items-center justify-center bg-[var(--vault-glass)] p-2">
+            <img src={resource.dataUrl} alt={resource.title} className="block max-h-72 w-full object-contain" loading="lazy" />
+          </div>
+          <figcaption className="flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--vault-line)] px-3 py-2 text-xs text-[var(--vault-muted)]">
+            <span>{resource.mimeType}</span>
+            {resource.width && resource.height && <span>{resource.width} × {resource.height} px</span>}
+            <span>{formatBytes(resource.sizeBytes)}</span>
+          </figcaption>
+        </figure>;
       case 'text':
-        return <div className="mt-1.5 flex min-h-0 flex-1 flex-col gap-2">
-          <p className="whitespace-pre-wrap break-words text-[10.5px] leading-[1.42] text-[var(--vault-muted)]">{resource.content}</p>
+        return <div className="vault-card-text">
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--vault-ink)]">{resource.content}</p>
           <button type="button" onClick={() => handleCopy(resource.content, 'văn bản')}
-            className="paper-button mt-1 self-start text-[9.5px] font-medium text-[var(--vault-accent)] opacity-70 hover:opacity-100">Sao chép</button>
+            className="paper-button mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--vault-line)] px-2.5 py-1.5 text-xs font-medium text-[var(--vault-accent)] hover:bg-[var(--vault-accent-soft)]">
+            <Copy className="h-3.5 w-3.5" />Sao chép nội dung
+          </button>
         </div>;
       case 'code':
-        return <div className="mt-1.5 flex min-h-0 flex-1 flex-col gap-2 rounded-lg p-2" style={{ background: 'var(--code-bg, #29251f)' }}>
-          <button type="button" onClick={() => handleCopy(resource.code, 'đoạn mã')}
-            className="paper-button self-end rounded px-2 py-1 font-mono text-[9px] text-white" style={{ background: 'rgba(255,255,255,.15)' }}>Sao chép code</button>
-          <pre className="whitespace-pre-wrap break-words font-mono text-[9.5px] leading-[1.4] text-[var(--code-ink, #eee4d4)]"><code>{resource.code}</code></pre>
+        return <div className="vault-card-code rounded-xl border border-[var(--vault-line)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#29251f] px-3 py-2">
+            <span className="rounded-md bg-white/10 px-2 py-1 font-mono text-xs text-[#eee4d4]">{resource.language}</span>
+            <button type="button" onClick={() => handleCopy(resource.code, 'đoạn mã')}
+              className="paper-button inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-white/20">
+              <Copy className="h-3.5 w-3.5" />Sao chép code
+            </button>
+          </div>
+          <pre className="whitespace-pre-wrap break-words px-3 py-3 font-mono text-xs leading-relaxed text-[#eee4d4]"><code>{resource.code}</code></pre>
         </div>;
     }
   };
@@ -208,31 +238,38 @@ export function ResourceCard({
       showContextMenu(event);
     }}
     data-resource-type={resource.type}
-    className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-[14px] border p-2 sm:p-2.5 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
+    style={paperStyle}
+    className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-2xl border p-3 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
     <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
       aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
-      className="vault-card-menu-trigger paper-button absolute right-1 top-1 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"
+      className="vault-card-menu-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"
       title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-1.5 pr-7">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          {onSelectionChange && <input type="checkbox" checked={selected}
+      <div className="vault-card-heading flex shrink-0 items-start pr-10">
+        <h3 className="vault-card-title min-w-0 flex-1 break-words text-sm font-semibold leading-snug" title={resource.title}>{resource.title}</h3>
+      </div>
+      {(collection || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
+        {onSelectionChange && <label className="vault-card-select-control inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+          <input type="checkbox" checked={selected}
             onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
             aria-label={`${selected ? 'Bỏ chọn' : 'Chọn'} ${resource.title}`}
-            className="vault-card-select h-3 w-3 shrink-0 rounded border-[#b9ad99] accent-[#76634b]" />}
-          {collection && <span className="vault-collection-dot h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} title={collection.name} aria-label={collection.name} />}
-          <h3 className="vault-card-title min-w-0 flex-1 break-words text-[11px] font-semibold leading-tight" title={resource.title}>{resource.title}</h3>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {isPinned && <Pin className="h-2.5 w-2.5 text-[#8C724D] dark:text-[#CEB388]" aria-label="Đã ghim" />}
-          {isFavorite && <Heart className="h-2.5 w-2.5 fill-current text-[#8F6558] dark:text-[#CCA295]" aria-label="Yêu thích" />}
-        </div>
-      </div>
+            className="vault-card-select h-4 w-4 rounded border-[#b9ad99] accent-[#76634b]" />
+        </label>}
+        {collection && <>
+          <span className="vault-collection-dot h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} title={collection.name} aria-label={collection.name} />
+          <span className="vault-card-collection min-w-0 flex-1 break-words text-xs text-[var(--vault-muted)]">{collection.name}</span>
+        </>}
+      </div>}
+      {(isPinned || isFavorite) && <div className="vault-card-status mt-1 flex items-center justify-end gap-1.5">
+        {isPinned && <Pin className="h-3.5 w-3.5 text-[#8C724D] dark:text-[#CEB388]" aria-label="Đã ghim" />}
+        {isFavorite && <Heart className="h-3.5 w-3.5 fill-current text-[#8F6558] dark:text-[#CCA295]" aria-label="Yêu thích" />}
+      </div>}
+      {resource.description && <p className="vault-card-description mt-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
       <div className={`vault-card-body vault-card-body--${resource.type} min-w-0 flex-1`}>{renderBody()}</div>
-      {resource.tags.length > 0 && <div className="vault-card-tags mt-1 flex min-w-0 flex-wrap gap-1">
+      {resource.tags.length > 0 && <div className="vault-card-tags mt-3 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
         {resource.tags.map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
-          className="paper-button max-w-full break-words rounded-md bg-white/40 px-1.5 py-0.5 text-[9px] opacity-70 hover:bg-white/70 hover:opacity-100">#{tag}</button>)}
+          className="paper-button max-w-full break-words rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] px-2.5 py-1 text-xs text-[var(--vault-muted)] hover:text-[var(--vault-ink)]">#{tag}</button>)}
       </div>}
     </div>
     </article>

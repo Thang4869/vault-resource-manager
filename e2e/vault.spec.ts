@@ -113,6 +113,14 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
   ];
   const presets = ['3×3', '5×5', '7×7', '9×9'];
   const gridButton = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  const maxColumnsForWidth = (width: number) => width < 400 ? 1
+    : width < 768 ? 2
+    : width < 900 ? 3
+    : width < 1100 ? 4
+    : width < 1500 ? 5
+    : width < 1900 ? 7
+    : width < 2400 ? 9
+    : 10;
 
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') {
@@ -126,6 +134,19 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
       await expect(gridDialog).toBeVisible();
       for (const preset of presets) {
         await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+        await expect(gridButton).toContainText(preset);
+        const gridColumns = await page.locator('.vault-resource-grid').evaluate((grid) =>
+          getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length
+        );
+        const requestedColumns = Number(preset[0]);
+        expect(gridColumns, `${theme} ${viewport.width}×${viewport.height} ${preset} columns`)
+          .toBe(Math.min(requestedColumns, maxColumnsForWidth(viewport.width)));
+        const descriptions = await page.locator('.vault-card-description').evaluateAll((items) =>
+          items.map((item) => getComputedStyle(item).display !== 'none')
+        );
+        expect(descriptions, `${theme} ${viewport.width}×${viewport.height} ${preset} descriptions`)
+          .toEqual(Array(descriptions.length).fill(true));
+
         const popover = await gridDialog.boundingBox();
         expect(popover, `${theme} ${viewport.width}×${viewport.height} popover bounds`).not.toBeNull();
         if (popover) {
@@ -152,6 +173,44 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
       await page.keyboard.press('Escape');
       await expect(gridDialog).toHaveCount(0);
     }
+  }
+});
+
+test('flyout keeps resource previews readable at every grid preset', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Flyout sizing runs in desktop Chromium');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const app = page.locator('.vault-app');
+  await page.getByRole('button', { name: 'Thu về Flyout' }).click();
+  await expect(app).toHaveAttribute('data-window-mode', 'flyout');
+
+  const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+  const grid = page.locator('.vault-resource-grid');
+
+  for (const preset of ['3×3', '5×5', '7×7', '9×9']) {
+    if (!(await gridDialog.isVisible())) await gridTrigger.click();
+    await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+    await expect(gridTrigger).toContainText(preset);
+
+    const columns = await grid.evaluate((element) =>
+      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
+    );
+    expect(columns, `${preset} flyout columns`).toBeGreaterThanOrEqual(1);
+    expect(columns, `${preset} flyout columns`).toBeLessThanOrEqual(2);
+    await expect(page.getByText('Màu nhấn chính cho nút bấm và trạng thái active trong VAULT.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Tài liệu tra cứu utility classes và responsive breakpoints.', { exact: true })).toBeVisible();
+
+    const clippedCards = await page.locator('.vault-resource-item').evaluateAll((cards) =>
+      cards.filter((card) => {
+        const title = card.querySelector('h3');
+        return card.scrollHeight > card.clientHeight + 1 ||
+          card.scrollWidth > card.clientWidth + 1 ||
+          (title !== null && title.scrollWidth > title.clientWidth + 1);
+      }).map((card) => card.querySelector('h3')?.textContent)
+    );
+    expect(clippedCards, `${preset} flyout card clipping`).toEqual([]);
   }
 });
 
@@ -233,14 +292,22 @@ test('all remaining resource types can be created and persisted locally', async 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
   await page.getByRole('button', { name: 'Ảnh', exact: true }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Image Resource');
+  await page.getByPlaceholder('Thêm một chút ngữ cảnh...').fill('Offline image preview and file details');
+  const imageBuffer = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+    'base64'
+  );
   await page.locator('input[type="file"]').setInputFiles({
     name: 'tiny.png',
     mimeType: 'image/png',
-    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47])
+    buffer: imageBuffer
   });
   await expect(page.getByAltText('Xem trước ảnh')).toBeVisible();
   await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
   await expect(page.getByRole('heading', { name: 'E2E Image Resource', exact: true })).toBeVisible();
+  await expect(page.getByText('Offline image preview and file details', { exact: true })).toBeVisible();
+  await expect(page.getByText('image/png', { exact: true })).toBeVisible();
+  await expect(page.getByText(`${imageBuffer.byteLength} B`, { exact: true })).toBeVisible();
 
   await page.reload();
   for (const title of [
