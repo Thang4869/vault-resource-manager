@@ -197,6 +197,16 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
   const app = page.locator('.vault-app');
   await page.getByRole('button', { name: 'Thu về Flyout' }).click();
   await expect(app).toHaveAttribute('data-window-mode', 'flyout');
+  const waitForMotionToSettle = async () => {
+    await page.evaluate(async () => {
+      const activeAnimations = document.getAnimations().filter((animation) =>
+        animation.playState === 'running' &&
+        animation.effect?.getComputedTiming().iterations !== Infinity
+      );
+      await Promise.all(activeAnimations.map((animation) => animation.finished.catch(() => undefined)));
+    });
+  };
+  await waitForMotionToSettle();
 
   const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
   const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
@@ -241,6 +251,7 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     } else {
       expect(previewMetrics.previewOverflow, `${preset} card preview`).toBe('hidden');
     }
+    await waitForMotionToSettle();
     if (preset === '9×9') {
       expect(previewMetrics.cellWidth, 'desktop 9×9 flyout cell width').toBeGreaterThan(56);
       expect(previewMetrics.previewDisplay, 'desktop 9×9 flyout preview').not.toBe('none');
