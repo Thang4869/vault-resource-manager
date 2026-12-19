@@ -134,6 +134,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
       await expect(gridDialog).toBeVisible();
       for (const preset of presets) {
         await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+        await expect(gridButton).toContainText(preset);
         const gridColumns = await page.locator('.vault-resource-grid').evaluate((grid) =>
           getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length
         );
