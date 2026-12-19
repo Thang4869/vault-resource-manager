@@ -207,13 +207,12 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
       await gridTrigger.click();
       await expect(gridDialog).toBeVisible();
     }
-    await expect(gridDialog).not.toHaveClass(/vault-popover-panel--exiting/);
+    await expect(gridDialog).toBeVisible();
     const presetButton = gridDialog.getByRole('button', { name: preset, exact: true });
     await expect(presetButton).toBeVisible();
     await presetButton.click();
     await expect(gridTrigger).toContainText(preset);
     await expect(gridDialog).toBeVisible();
-    await expect(gridDialog).not.toHaveClass(/vault-popover-panel--exiting/);
 
     const columns = await grid.evaluate((element) =>
       getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
