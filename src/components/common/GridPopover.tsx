@@ -87,7 +87,13 @@ export function GridPopover({ size, arrangeMode, onChange, onPreset, onArrangeMo
   useEffect(() => {
     if (!open) return;
 
-    const updatePosition = () => {
+    const updatePosition = (event?: Event) => {
+      const eventPath = event?.composedPath() ?? [];
+      const isPopoverScroll = eventPath.some((target) =>
+        target instanceof HTMLElement && target.classList.contains('vault-popover-panel')
+      );
+      if (isPopoverScroll) return;
+
       const bounds = triggerRef.current?.getBoundingClientRect();
       if (!bounds) return;
 
