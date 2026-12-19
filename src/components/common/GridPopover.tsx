@@ -73,7 +73,9 @@ export function GridPopover({ size, arrangeMode, onChange, onPreset, onArrangeMo
     if (!open) return;
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const eventPath = event.composedPath();
-      const isInsidePanel = panelRef.current !== null && eventPath.includes(panelRef.current);
+      const isInsidePanel = eventPath.some((target) =>
+        target instanceof HTMLElement && target.classList.contains('vault-popover-panel')
+      );
       const isInsideTrigger = triggerRef.current !== null && eventPath.includes(triggerRef.current);
       if (isInsidePanel || isInsideTrigger) return;
       closePopover();
