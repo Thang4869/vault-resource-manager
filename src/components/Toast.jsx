@@ -18,7 +18,7 @@ const TOAST_VARIANTS = {
   error: { Icon: AlertCircle, accent: '#B45B50' },
 };
 
-function ToastItem({ toast, onDismiss, onUndo }) {
+function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
   const [remaining, setRemaining] = useState(toast.duration);
   const [exiting, setExiting] = useState(false);
   const variant = TOAST_VARIANTS[toast.type] ?? TOAST_VARIANTS.info;
@@ -34,6 +34,10 @@ function ToastItem({ toast, onDismiss, onUndo }) {
 
       if (nextRemaining === 0) {
         window.clearInterval(interval);
+        if (!motionEnabled) {
+          onDismiss(toast.id);
+          return;
+        }
         setExiting(true);
         exitTimeout = window.setTimeout(() => onDismiss(toast.id), 220);
       }
@@ -43,7 +47,7 @@ function ToastItem({ toast, onDismiss, onUndo }) {
       window.clearInterval(interval);
       window.clearTimeout(exitTimeout);
     };
-  }, [toast.id, toast.duration, onDismiss]);
+  }, [toast.id, toast.duration, onDismiss, motionEnabled]);
 
   return (
     <div
@@ -99,12 +103,12 @@ function ToastItem({ toast, onDismiss, onUndo }) {
   );
 }
 
-export default function Toast({ toasts, onDismiss, onUndo }) {
+export default function Toast({ toasts, onDismiss, onUndo, motionEnabled = true }) {
   if (!toasts.length) return null;
 
   return (
     <div
-      className="fixed bottom-14 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col-reverse gap-2"
+      className={`fixed bottom-14 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col-reverse gap-2 ${motionEnabled ? 'vault-motion-toast' : ''}`}
       role="region"
       aria-label="Thông báo"
     >
@@ -114,6 +118,7 @@ export default function Toast({ toasts, onDismiss, onUndo }) {
           toast={toast}
           onDismiss={onDismiss}
           onUndo={onUndo}
+          motionEnabled={motionEnabled}
         />
       ))}
     </div>
