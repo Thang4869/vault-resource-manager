@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link2, FileText, Palette, X, Trash2, Pin } from 'lucide-react';
 
-export default function ResourceEditor({ modalOpen, onClose, editingItem, morphOrigin, form, setForm, onDelete, onSave, mutedSwatches }) {
+export default function ResourceEditor({ modalOpen, onClose, editingItem, morphOrigin, form, setForm, onDelete, onSave, mutedSwatches, motionEnabled = true }) {
   const [rendered, setRendered] = useState(modalOpen);
   const [phase, setPhase] = useState(modalOpen ? 'entering' : 'exited');
 
@@ -15,20 +15,21 @@ export default function ResourceEditor({ modalOpen, onClose, editingItem, morphO
     if (!rendered) return undefined;
 
     setPhase('exiting');
-    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 1 : 180;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const duration = !motionEnabled || prefersReducedMotion ? 0 : 180;
     const timeoutId = window.setTimeout(() => {
       setRendered(false);
       setPhase('exited');
     }, duration);
 
     return () => window.clearTimeout(timeoutId);
-  }, [modalOpen, rendered]);
+  }, [modalOpen, rendered, motionEnabled]);
 
   if (!rendered) return null;
 
   return (
     <div
-      className={`vault-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm is-${phase}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm ${motionEnabled ? 'vault-modal-overlay' : ''} is-${phase}`}
       onClick={onClose}
       aria-hidden={!modalOpen}
     >
@@ -37,7 +38,7 @@ export default function ResourceEditor({ modalOpen, onClose, editingItem, morphO
         aria-modal="true"
         aria-labelledby="vault-editor-title"
         onClick={(e) => e.stopPropagation()}
-        className="vault-modal-panel vault-glass-surface-strong flex w-full max-w-md flex-col gap-3 rounded-3xl border p-4"
+        className={`${motionEnabled ? "vault-modal-panel" : ""} vault-glass-surface-strong flex w-full max-w-md flex-col gap-3 rounded-3xl border p-4`}
         style={{
           '--ox': `${morphOrigin.x}px`,
           '--oy': `${morphOrigin.y}px`,
