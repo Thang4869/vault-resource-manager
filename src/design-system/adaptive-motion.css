@@ -644,3 +644,4 @@
 .vault-app h1.font-sans{font-family:Inter,system-ui,sans-serif}
 
 .vault-app .vault-resource-item--color[data-color-mode='swatch-only'] .vault-card-scroll{display:flex;flex:1 1 auto}
+.vault-app .vault-resource-item--color[data-color-mode='swatch-title'] .vault-card-color-label{display:block!important;min-width:0;font-size:10px!important;line-height:1.2;visibility:visible;opacity:1}
