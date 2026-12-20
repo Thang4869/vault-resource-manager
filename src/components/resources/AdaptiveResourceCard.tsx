@@ -6,9 +6,10 @@ import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
 import { ColorUtils } from '../../utils/ColorUtils';
 import type { CardLayoutRule } from '../../constants/cardLayoutRules';
+import type { CardSizing } from '../../utils/cardSizing';
 
 interface AdaptiveResourceCardProps {
-  resource: VaultResource; collection?: Collection; rule: CardLayoutRule;
+  resource: VaultResource; collection?: Collection; rule: CardLayoutRule; sizing?: CardSizing;
   onToggleFavorite: (id: string) => void | Promise<unknown>; onTogglePin: (id: string) => void | Promise<unknown>;
   onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void | Promise<void>;
   onTagClick: (tag: string) => void; onNotify: (msg: string, type?: 'success' | 'error') => void;
@@ -27,6 +28,7 @@ export function AdaptiveResourceCard({
   resource,
   collection,
   rule,
+  sizing,
   onToggleFavorite,
   onTogglePin,
   onEdit,
@@ -202,8 +204,8 @@ export function AdaptiveResourceCard({
         </div>;
       case 'image':
         return <figure className="vault-card-image overflow-hidden rounded-xl border border-[var(--vault-line)]">
-          <div className="flex min-h-32 items-center justify-center bg-[var(--vault-glass)] p-2">
-            <img src={resource.dataUrl} alt={resource.title} className="block max-h-72 w-full object-contain" loading="lazy" />
+          <div className="vault-card-image-frame overflow-hidden bg-[var(--vault-glass)]" style={{ aspectRatio: rule.imageAspect }}>
+            <img src={resource.dataUrl} alt={resource.title} className="block h-full w-full object-cover" loading="lazy" />
           </div>
           <figcaption className="flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--vault-line)] px-3 py-2 text-xs text-[var(--vault-muted)]">
             <span>{resource.mimeType}</span>
@@ -233,6 +235,15 @@ export function AdaptiveResourceCard({
     }
   };
 
+  if (sizing?.asCompactPill) {
+    const pillDetail = resource.type === 'color' ? resource.hex : resource.type === 'link' ? resource.url : resource.type === 'text' ? resource.content : resource.title;
+    return <button type="button" title={`${resource.title} — ${pillDetail}`} onClick={() => onEdit(resource)}
+      className={`vault-resource-pill paper-button inline-flex max-w-[240px] h-8 w-fit items-center gap-2 overflow-hidden rounded-full border px-3 text-xs font-medium ${selected ? 'is-selected' : ''}`}>
+      {resource.type === 'color' && <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: resource.hex }} />}
+      <span className="truncate">{resource.title}</span>
+    </button>;
+  }
+
   return <>
     <article
     onContextMenu={(event) => {
@@ -246,17 +257,19 @@ export function AdaptiveResourceCard({
     data-image-aspect={rule?.imageAspect}
     data-action-buttons={rule?.showActionButtons}
     style={paperStyle}
-    className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-2xl border p-3 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
+    data-card-size={sizing?.size ?? 'md'}
+    title={resource.title}
+    className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-fit w-full overflow-hidden flex-col rounded-2xl border p-[var(--tile-pad,12px)] transition-[transform,opacity] ${rule.tier === 'micro' && resource.type === 'color' ? 'vault-resource-item--swatch-only' : ''} ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
     {rule?.showActionButtons !== 'none' && <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
       aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
-      className="vault-card-menu-trigger vault-card-actions-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-[var(--vault-ink)] shadow-none"
+      className="vault-card-menu-trigger vault-card-actions-trigger paper-button absolute right-1.5 top-1.5 z-20 inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-none"
       title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>}
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="vault-card-heading flex shrink-0 items-start pr-10">
-        <h3 className="vault-card-title min-w-0 flex-1 text-sm font-semibold leading-snug">
+      <div className="vault-card-heading flex shrink-0 items-start pr-7">
+        <h3 className="vault-card-title min-w-0 flex-1 text-[length:var(--tile-title-size,14px)] font-semibold leading-snug">
           <button type="button" onClick={() => onEdit(resource)} title={resource.title}
-            className="vault-card-title-open w-full text-left">{resource.title}</button>
+            className="vault-card-title-open w-full text-left font-sans tracking-normal">{resource.title}</button>
         </h3>
       </div>
       {((rule?.showCollection !== false && collection) || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
