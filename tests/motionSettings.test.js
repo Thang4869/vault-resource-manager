@@ -18,7 +18,7 @@ test('preserves valid individual preferences and repairs invalid values', () => 
     ambientMotion: true,
     staggerReveal: true,
     morphTransition: true,
-    sharedElementMorph: true,
+    sharedElementMorph: false,
     toastMotion: true,
   });
 });

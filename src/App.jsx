@@ -851,7 +851,8 @@ export default function App() {
                   <motion.div
                     key={item.id}
                     layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
-                    transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
+                    animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0 }}
+                    transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, scale: { duration: 0.15 }, rotate: { duration: 0.15 } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
@@ -872,10 +873,9 @@ export default function App() {
                       boxShadow: isDragging
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
-                      transform: isDragging ? 'scale(1.04) rotate(0.6deg)' : 'scale(1)',
                       transition: isDragging
-                        ? 'box-shadow 0.15s ease, transform 0.15s ease, translate 0.15s ease'
-                        : 'left 0.36s cubic-bezier(0.28,0.88,0.24,1), top 0.36s cubic-bezier(0.28,0.88,0.24,1), transform 0.2s ease, translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
+                        ? 'box-shadow 0.15s ease, translate 0.15s ease'
+                        : 'left 0.36s cubic-bezier(0.28,0.88,0.24,1), top 0.36s cubic-bezier(0.28,0.88,0.24,1), translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
                     }}
                   >
                     {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
@@ -903,7 +903,7 @@ export default function App() {
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
-                      className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition hover:-translate-y-0.5"
+                      className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition-colors"
                       style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
@@ -938,7 +938,7 @@ export default function App() {
                         e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
                         e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
                       }}
-                      className="vault-glass-card vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition hover:-translate-y-0.5"
+                      className="vault-glass-card vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition-colors"
                       style={{
                         background: 'var(--card)',
                         borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)',
