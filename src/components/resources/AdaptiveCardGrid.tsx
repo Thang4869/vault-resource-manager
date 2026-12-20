@@ -16,7 +16,7 @@ export function AdaptiveCardGrid<T extends {id:string}>({items,cols,renderCard,g
  return <div {...gridProps} ref={gridRef}
   className={'vault-resource-grid vault-resource-grid--'+rule.layoutMode+' '+(gridProps?.className??'')}
   style={{...layoutStyle,...gridProps?.style} as CSSProperties} data-layout-mode={rule.layoutMode} data-grid-preset={rule.preset}>
-  {items.map((item,index)=><React.Fragment key={item.id}>{renderCard(item,rule)}</React.Fragment>)}
+  {items.map((item)=>renderCard(item,rule))}
   {Array.from({length:Math.max(0,cols*cols-items.length)},(_,offset)=>{
    const index=items.length+offset;
    return <div key={'empty-'+index} className="vault-grid-empty-cell" role="gridcell"
