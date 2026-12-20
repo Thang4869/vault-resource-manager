@@ -879,7 +879,7 @@ export default function App() {
                     }}
                   >
                     {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                  </motionSettings.div>
+                  </motion.div>
                 );
               })}
               {marquee && <div className="pointer-events-none absolute z-[1000] rounded-md border" style={{ left: marquee.left, top: marquee.top, width: marquee.width, height: marquee.height, background: 'color-mix(in srgb, var(--accent) 14%, transparent)', borderColor: 'var(--accent)' }} />}
@@ -907,7 +907,7 @@ export default function App() {
                       style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                    </motionSettings.button>
+                    </motion.button>
                   ))}
               </div>
               {/* Adaptive cards */}
@@ -947,7 +947,7 @@ export default function App() {
                       }}
                     >
                       {<ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                    </motionSettings.div>
+                    </motion.div>
                   ))}
               </div>
             </div>
