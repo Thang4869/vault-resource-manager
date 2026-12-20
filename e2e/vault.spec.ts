@@ -273,20 +273,26 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
       const preview = cell.querySelector<HTMLElement>('.vault-card-scroll');
       return {
         cellWidth: cell.getBoundingClientRect().width,
+        resourceType: card?.getAttribute('data-resource-type'),
+        colorMode: card?.getAttribute('data-color-mode'),
         previewDisplay: preview ? getComputedStyle(preview).display : 'missing',
         previewOverflow: preview ? getComputedStyle(preview).overflowY : 'missing',
         cardFits: Boolean(card && card.scrollHeight <= card.clientHeight + 1)
       };
     });
     expect(previewMetrics.cardFits, `${preset} flyout card overflow`).toBe(true);
-    if (previewMetrics.cellWidth <= 56) {
-      expect(previewMetrics.previewDisplay, `${preset} tiny-cell preview`).toBe('none');
+    const compactColorSwatch = previewMetrics.resourceType === 'color' &&
+      ['swatch-title', 'swatch-only'].includes(previewMetrics.colorMode ?? '');
+    if (compactColorSwatch) {
+      expect(previewMetrics.previewDisplay).not.toBe('none');
+    } else if (previewMetrics.cellWidth <= 56) {
+      expect(previewMetrics.previewDisplay).toBe('none');
     } else {
-      expect(previewMetrics.previewOverflow, `${preset} card preview`).toBe('hidden');
+      expect(previewMetrics.previewOverflow).toBe('hidden');
     }
     await waitForMotionToSettle();
-    if (preset === '9×9') {
-      expect(previewMetrics.previewDisplay, '9×9 micro cards hide the text preview').toBe('none');
+    if (preset === '9×9' && !compactColorSwatch) {
+      expect(previewMetrics.previewDisplay).toBe('none');
     }
 
     await page.keyboard.press('Escape');
