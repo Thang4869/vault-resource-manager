@@ -9,7 +9,10 @@ test('keeps Motion components separate from persisted motion settings', () => {
   assert.ok(appSource.includes('const [motionSettings, setMotionSettings] ='));
   assert.ok(!appSource.includes('const [motion, setMotion] ='));
   assert.ok(appSource.includes('<motion.div'));
+  assert.ok(appSource.includes('</motion.div>'));
   assert.ok(appSource.includes('<motion.button'));
+  assert.ok(appSource.includes('</motion.button>'));
+  assert.ok(!appSource.includes('</motionSettings.'));
 });
 
 test('persists motion preferences under the existing storage key', () => {
