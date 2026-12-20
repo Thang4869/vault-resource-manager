@@ -855,7 +855,7 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-item[data-card-tier="micro"][data-resource-type="text"] .vault-card-heading:before{content:"T";font-size:9px;text-align:center}
 .vault-resource-item[data-card-tier="micro"] .vault-card-title{font-size:10px;line-height:1.2;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis}
 .vault-resource-item[data-card-tier="micro"] .vault-card-meta,.vault-resource-item[data-card-tier="micro"] .vault-card-status,.vault-resource-item[data-card-tier="micro"] .vault-card-description,.vault-resource-item[data-card-tier="micro"] .vault-card-tags{display:none!important}
-.vault-resource-item[data-card-tier="micro"] .vault-card-scroll{display:none!important}
+.vault-resource-item[data-card-tier="micro"]:not([data-resource-type="image"]) .vault-card-scroll{display:none!important}
 @media(max-width:639px){.vault-resource-grid[data-columns='4'],.vault-resource-grid[data-columns='5'],.vault-resource-grid[data-columns='6'],.vault-resource-grid[data-columns='7'],.vault-resource-grid[data-columns='8'],.vault-resource-grid[data-columns='9'],.vault-resource-grid[data-columns='10']{grid-template-columns:repeat(3,minmax(0,1fr))}.vault-resource-pills{gap:5px}.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){padding:5px!important}}
 @media(prefers-reduced-motion:reduce){.vault-resource-item,.vault-resource-pill{transition:none!important}.vault-resource-item--swatch-only .vault-card-color--swatch-only:after{transition:none}}
 
