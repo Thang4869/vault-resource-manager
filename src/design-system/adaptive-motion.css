@@ -588,7 +588,7 @@
 @media(hover:hover) and (pointer:fine){.vault-app [data-action-buttons='hover']:hover .vault-card-menu-trigger,.vault-app [data-action-buttons='hover']:focus-within .vault-card-menu-trigger{opacity:1;pointer-events:auto}}
 @media(hover:none),(pointer:coarse){.vault-app [data-action-buttons='hover'] .vault-card-menu-trigger{opacity:.8;pointer-events:auto}}
 .vault-app [data-color-mode='swatch-hex'] .vault-card-color{min-height:3.25rem;padding:.5rem!important}
-.vault-app [data-color-mode='swatch-title'] .vault-card-heading,.vault-app [data-color-mode='swatch-only'] .vault-card-heading,.vault-app [data-color-mode='swatch-title'] .vault-card-meta,.vault-app [data-color-mode='swatch-only'] .vault-card-meta{display:none!important}
+.vault-app .vault-resource-item--color[data-color-mode='swatch-title'] .vault-card-heading,.vault-app .vault-resource-item--color[data-color-mode='swatch-only'] .vault-card-heading,.vault-app .vault-resource-item--color[data-color-mode='swatch-title'] .vault-card-meta,.vault-app .vault-resource-item--color[data-color-mode='swatch-only'] .vault-card-meta{display:none!important}
 .vault-app [data-color-mode='swatch-title'] .vault-card-color{min-height:0;height:100%;flex-direction:column;padding:.35rem!important}
 .vault-app .vault-card-color-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vault-app [data-color-mode='swatch-only'] .vault-card-tags,.vault-app [data-color-mode='swatch-only'] .vault-card-status{display:none!important}
