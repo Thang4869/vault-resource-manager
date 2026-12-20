@@ -895,3 +895,13 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-item .vault-card-url{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 @media(hover:none){.vault-resource-item[data-action-buttons="hover"] .vault-card-action-pill{opacity:1}}
 @container (max-width: 639px){.vault-resource-grid[data-columns='4'],.vault-resource-grid[data-columns='5'],.vault-resource-grid[data-columns='6'],.vault-resource-grid[data-columns='7'],.vault-resource-grid[data-columns='8'],.vault-resource-grid[data-columns='9'],.vault-resource-grid[data-columns='10']{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Flyout is narrow even when the owning desktop viewport is wide. */
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="4"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="5"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="6"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="7"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="8"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="9"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="10"]{grid-template-columns:repeat(3,minmax(0,1fr))}
