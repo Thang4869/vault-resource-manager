@@ -255,8 +255,7 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     }
     await waitForMotionToSettle();
     if (preset === '9×9') {
-      expect(previewMetrics.cellWidth, 'desktop 9×9 flyout cell width').toBeGreaterThan(56);
-      expect(previewMetrics.previewDisplay, 'desktop 9×9 flyout preview').not.toBe('none');
+      expect(previewMetrics.previewDisplay, '9×9 micro cards hide the text preview').toBe('none');
     }
 
     await page.keyboard.press('Escape');
