@@ -642,3 +642,5 @@
 .vault-app .vault-resource-item[data-card-tier='micro']:not(.vault-resource-item--color) .vault-card-scroll{display:none!important}
 .vault-app .vault-card-color--full{flex-direction:column;padding:.75rem!important}
 .vault-app h1.font-sans{font-family:Inter,system-ui,sans-serif}
+
+.vault-app .vault-resource-item--color[data-color-mode='swatch-only'] .vault-card-scroll{display:flex;flex:1 1 auto}
