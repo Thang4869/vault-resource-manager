@@ -946,3 +946,8 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{height:100%;width:100%;min-height:0}
 .vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image figcaption,
 .vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image figcaption{display:none!important}
+
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{min-height:72px;aspect-ratio:1/1}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame img,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame img{display:block!important;visibility:visible!important;opacity:1!important;height:100%!important;width:100%!important;object-fit:cover!important}
