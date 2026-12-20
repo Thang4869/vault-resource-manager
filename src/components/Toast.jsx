@@ -34,7 +34,8 @@ function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
 
       if (nextRemaining === 0) {
         window.clearInterval(interval);
-        if (!motionEnabled) {
+        const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        if (!motionEnabled || prefersReducedMotion) {
           onDismiss(toast.id);
           return;
         }
