@@ -734,7 +734,16 @@ test('resource cards keep note, image, color, link and code content readable at 
         expect(Math.abs(metrics.width / Math.max(metrics.height, 1) - 4 / 3)).toBeLessThan(.18);
       }
       if (title.endsWith('image')) {
-        await expect(card.locator('img')).toBeVisible();
+        const imageMetrics = await card.evaluate((article) => {
+          const selectors = ['article', '.relative', '.vault-card-scroll', '.vault-card-body', '.vault-card-image', '.vault-card-image-frame', 'img'];
+          return selectors.map((selector) => {
+            const element = selector === 'article' ? article : article.querySelector<HTMLElement>(selector);
+            const style = element ? getComputedStyle(element) : null;
+            const bounds = element?.getBoundingClientRect();
+            return { selector, display: style?.display, visibility: style?.visibility, width: bounds?.width, height: bounds?.height };
+          });
+        });
+        await expect(card.locator('img'), `${preset} image metrics: ${JSON.stringify(imageMetrics)}`).toBeVisible();
         await expect(card.locator('img')).toHaveCSS('object-fit', 'cover');
         if (preset === '9×9') {
           await expect(card.locator('.vault-card-image-frame')).toHaveCSS('aspect-ratio', '1 / 1');
