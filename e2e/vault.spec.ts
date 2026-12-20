@@ -265,6 +265,7 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
       'Tài liệu tra cứu utility classes và responsive breakpoints.'
     );
     await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+    await expect(page.locator('.vault-modal-overlay')).toHaveCount(0);
   }
 });
 
