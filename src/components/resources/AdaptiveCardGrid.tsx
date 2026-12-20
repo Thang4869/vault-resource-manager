@@ -2,7 +2,9 @@ import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import { getCardRule, type CardLayoutRule } from '../../constants/cardLayoutRules';
 interface AdaptiveCardGridProps<T extends {id:string}>{
  items:T[]; cols:number; renderCard:(item:T,rule:CardLayoutRule,index:number)=>ReactNode;
- gridRef?:Ref<HTMLDivElement>; gridProps?:HTMLAttributes<HTMLDivElement>;
+ gridRef?:Ref<HTMLDivElement>; gridProps?:HTMLAttributes<HTMLDivElement> & {
+  'data-columns'?:number; 'data-rows'?:number; 'data-arranging'?:boolean;
+ };
 }
 export function AdaptiveCardGrid<T extends {id:string}>({items,cols,renderCard,gridRef,gridProps}:AdaptiveCardGridProps<T>){
  const rule=getCardRule(cols);
