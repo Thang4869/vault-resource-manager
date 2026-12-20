@@ -176,8 +176,8 @@ export function AdaptiveResourceCard({
       case 'color': {
         const textColor = ColorUtils.getContrastTextColor(resource.hex);
         const colorMode=rule?.colorMode??'full';
-        return <button type="button" onClick={()=>handleCopy(resource.hex,resource.hex)}
-          style={{backgroundColor:resource.hex,color:textColor}} aria-label={`Sao chép màu ${resource.hex}`} title={resource.hex}
+        return <button type="button" onClick={()=>rule?.tier==='micro'?onEdit(resource):handleCopy(resource.hex,resource.hex)}
+          style={{backgroundColor:resource.hex,color:textColor}} aria-label={rule?.tier==='micro'?`Mở chi tiết màu ${resource.hex}`:`Sao chép màu ${resource.hex}`} title={resource.hex}
           className={`vault-card-color vault-card-color--${colorMode} paper-button flex w-full items-center justify-center text-center`}>
           {colorMode==='full'&&<><span className="font-mono text-sm font-semibold tracking-wide">{resource.hex}</span><span className="mt-1 font-mono text-xs opacity-85">{resource.rgb}</span><span className="mt-0.5 font-mono text-xs opacity-75">{resource.hsl}</span></>}
           {colorMode==='swatch-hex'&&<span className="font-mono text-xs font-semibold tracking-wide">{resource.hex}</span>}
