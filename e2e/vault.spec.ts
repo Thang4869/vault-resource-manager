@@ -16,6 +16,38 @@ test('first launch seeds exactly once and command palette searches', async ({ pa
   await expect(palette).toHaveCount(0);
 });
 
+test('color cards progressively collapse across all density tiers', async ({ page }) => {
+  await page.goto('/');
+  const colorCard = page.locator('.vault-resource-grid .vault-resource-item--color').first();
+  await expect(colorCard).toBeVisible();
+  const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await gridTrigger.click();
+  const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+
+  await gridDialog.getByRole('button', { name: '3×3', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'full');
+  await expect(colorCard.locator('.vault-card-color')).toContainText(/#[0-9a-f]{6}/i);
+
+  await gridDialog.getByRole('button', { name: '5×5', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'swatch-hex');
+  await expect(colorCard.locator('.vault-card-color')).toContainText(/#[0-9a-f]{6}/i);
+
+  await gridDialog.getByRole('button', { name: '7×7', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'swatch-title');
+  await expect(colorCard.locator('.vault-card-heading')).toBeHidden();
+  await expect(colorCard.locator('.vault-card-color-label')).toBeVisible();
+
+  await gridDialog.getByRole('button', { name: '9×9', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'swatch-only');
+  await expect(colorCard.locator('.vault-card-heading')).toBeHidden();
+  await expect(colorCard.locator('.vault-card-color')).toHaveText('');
+  await expect(colorCard.locator('.vault-card-menu-trigger')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(gridDialog).toHaveCount(0);
+  await colorCard.locator('.vault-card-color').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
 test('text resource lifecycle persists after reload', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Mobile navigation is exercised separately');
   await page.goto('/');
@@ -30,6 +62,7 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   await expect(page.getByText('E2E Resource', { exact: true })).toBeVisible();
 
   const resourceArticle = page.getByRole('heading', { name: 'E2E Resource', exact: true }).locator('xpath=ancestor::article');
+  await resourceArticle.hover();
   await resourceArticle.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Resource Updated');
@@ -37,6 +70,7 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toBeVisible();
 
   const updatedArticle = page.getByRole('heading', { name: 'E2E Resource Updated', exact: true }).locator('xpath=ancestor::article');
+  await updatedArticle.hover();
   await updatedArticle.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Xóa' }).click();
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toHaveCount(0);
@@ -49,6 +83,7 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
   await page.goto('/');
 
   const firstArticle = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true }).locator('xpath=ancestor::article').first();
+  await firstArticle.hover();
   await firstArticle.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Nhân đôi' }).click();
   await expect(page.getByText('Dexie.js Transaction Pattern — Copy', { exact: true })).toBeVisible();
@@ -127,9 +162,10 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
       for (const preset of presets) {
         await gridDialog.getByRole('button', { name: preset, exact: true }).click();
         await expect(gridButton).toContainText(preset);
-        const gridColumns = await page.locator('.vault-resource-grid').evaluate((grid) =>
-          getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length
-        );
+        const gridColumns = await page.locator('.vault-resource-grid').evaluate((grid) => {
+          const style=getComputedStyle(grid);
+          return style.columnCount!=='auto'?Number(style.columnCount):style.gridTemplateColumns.trim().split(/\s+/).length;
+        });
         const requestedColumns = Number(preset[0]);
         expect(gridColumns, `${theme} ${viewport.width}×${viewport.height} ${preset} columns`)
           .toBe(requestedColumns);
@@ -173,19 +209,15 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
           cardsOutOfBounds: Array.from(document.querySelectorAll<HTMLElement>('.vault-resource-item'))
             .filter((card) => {
               const bounds = card.getBoundingClientRect();
-              return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
-                card.clientWidth === 0 || Math.abs(bounds.width - bounds.height) > 1;
+              return bounds.left < -1 || bounds.right > window.innerWidth + 1 || card.clientWidth === 0 ||
+                (Number(document.querySelector('.vault-resource-grid')?.getAttribute('data-columns'))>=7 && Math.abs(bounds.width-bounds.height)>1);
             })
             .map((card) => card.querySelector('h3')?.textContent)
         }));
         expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
           .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
         expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
-          .toEqual([]);
-      }
-      await page.keyboard.press('Escape');
-      await expect(gridDialog).toHaveCount(0);
-    }
+          .toEqual([]);      }      await page.keyboard.press('Escape');      await expect(gridDialog).toHaveCount(0);    }
   }
 });
 
@@ -225,9 +257,10 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     await expect(gridTrigger).toHaveAttribute('aria-expanded', 'true');
     await expect(gridDialog).toBeVisible();
 
-    const columns = await grid.evaluate((element) =>
-      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
-    );
+    const columns = await grid.evaluate((element) => {
+      const style=getComputedStyle(element);
+      return style.columnCount!=='auto'?Number(style.columnCount):style.gridTemplateColumns.trim().split(/\s+/).length;
+    });
     const expectedSize = Number(preset[0]);
     expect(columns, `${preset} flyout columns`).toBe(expectedSize);
     await expect(grid).toHaveAttribute('aria-rowcount', String(expectedSize));
@@ -240,21 +273,26 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
       const preview = cell.querySelector<HTMLElement>('.vault-card-scroll');
       return {
         cellWidth: cell.getBoundingClientRect().width,
+        resourceType: card?.getAttribute('data-resource-type'),
+        colorMode: card?.getAttribute('data-color-mode'),
         previewDisplay: preview ? getComputedStyle(preview).display : 'missing',
         previewOverflow: preview ? getComputedStyle(preview).overflowY : 'missing',
         cardFits: Boolean(card && card.scrollHeight <= card.clientHeight + 1)
       };
     });
     expect(previewMetrics.cardFits, `${preset} flyout card overflow`).toBe(true);
-    if (previewMetrics.cellWidth <= 56) {
-      expect(previewMetrics.previewDisplay, `${preset} tiny-cell preview`).toBe('none');
+    const compactColorSwatch = previewMetrics.resourceType === 'color' &&
+      ['swatch-title', 'swatch-only'].includes(previewMetrics.colorMode ?? '');
+    if (compactColorSwatch) {
+      expect(previewMetrics.previewDisplay).not.toBe('none');
+    } else if (previewMetrics.cellWidth <= 56) {
+      expect(previewMetrics.previewDisplay).toBe('none');
     } else {
-      expect(previewMetrics.previewOverflow, `${preset} card preview`).toBe('hidden');
+      expect(previewMetrics.previewOverflow).toBe('hidden');
     }
     await waitForMotionToSettle();
-    if (preset === '9×9') {
-      expect(previewMetrics.cellWidth, 'desktop 9×9 flyout cell width').toBeGreaterThan(56);
-      expect(previewMetrics.previewDisplay, 'desktop 9×9 flyout preview').not.toBe('none');
+    if (preset === '9×9' && !compactColorSwatch) {
+      expect(previewMetrics.previewDisplay).toBe('none');
     }
 
     await page.keyboard.press('Escape');
@@ -281,6 +319,7 @@ test('resource modal resets drafts when switching between create and edit sessio
 
   const created = page.getByRole('heading', { name: 'Modal lifecycle resource', exact: true })
     .locator('xpath=ancestor::article');
+  await created.hover();
   await created.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Unsaved draft must not leak');
@@ -294,6 +333,7 @@ test('resource modal resets drafts when switching between create and edit sessio
 
   const seeded = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
+  await seeded.hover();
   await seeded.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('Dexie.js Transaction Pattern');
@@ -322,6 +362,8 @@ test('mobile users can create and edit a local note with touch controls', async 
 test('all remaining resource types can be created and persisted locally', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop resource-type acceptance workflow');
   await page.goto('/');
+  await page.getByRole('button', { name: 'Điều chỉnh lưới' }).click();
+  await page.getByRole('dialog', { name: 'Tùy chỉnh lưới' }).getByRole('button', { name: '3×3', exact: true }).click();
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
   await page.getByRole('button', { name: 'Link', exact: true }).click();
@@ -381,6 +423,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
   await page.goto('/');
   const article = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
+  await article.hover();
   await article.getByRole('button', { name: 'Thao tác' }).click();
 
   const menu = page.getByRole('menu', { name: 'Thao tác cho Dexie.js Transaction Pattern' });
@@ -390,14 +433,10 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
     const bounds = element.getBoundingClientRect();
     const color = style.backgroundColor;
     const channels = color.match(/[0-9.]+/g)?.map(Number) ?? [];
-    return {
-      backgroundColor: color,
-      alpha: channels.length >= 4 ? channels[3] : 1,
-      left: bounds.left,
-      top: bounds.top,
-      right: bounds.right,
-      bottom: bounds.bottom,
-      zIndex: Number(style.zIndex)
+    return {      backgroundColor: color,
+      alpha: channels.length >= 4 ? channels[3] : 1,      left: bounds.left,
+      top: bounds.top,      right: bounds.right,
+      bottom: bounds.bottom,      zIndex: Number(style.zIndex)
     };
   });
 
@@ -432,6 +471,7 @@ test('resource action menu supports keyboard navigation and escape', async ({ pa
   const article = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
   const trigger = article.getByRole('button', { name: 'Thao tác' });
+  await article.hover();
   await trigger.click();
   const menu = page.getByRole('menu', { name: 'Thao tác cho Dexie.js Transaction Pattern' });
   const items = menu.getByRole('menuitem');
@@ -566,9 +606,12 @@ test('flyout preserves the selected grid dimensions at compact window size', asy
   const grid = page.locator('.vault-resource-grid');
   await expect(grid).toHaveAttribute('aria-colcount', '5');
   await expect(grid).toHaveAttribute('aria-rowcount', '5');
-  await expect.poll(() => grid.evaluate((element) =>
-    getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
-  )).toBe(5);
+  await expect.poll(() => grid.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.columnCount !== 'auto'
+      ? Number(style.columnCount)
+      : style.gridTemplateColumns.trim().split(/\s+/).length;
+  })).toBe(5);
   const firstCard = page.locator('.vault-resource-item').first();
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
@@ -607,16 +650,12 @@ test('arrange mode moves cards by keyboard and persists their positions', async 
     items.map((item) => item.getAttribute('data-resource-id'))
   )).toEqual(movedOrder);
 });
-
 test('resource cards keep note, image, color, link and code content readable at every density', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Desktop card-density acceptance workflow');
-  await page.goto('/');
+  test.skip(isMobile, 'Desktop card-density acceptance workflow');  await page.goto('/');
 
-  const createResource = async (type: string, title: string, field: string, value: string) => {
-    await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  const createResource = async (type: string, title: string, field: string, value: string) => {    await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: type, exact: true }).click();
-    await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);
-    await page.getByPlaceholder(field).fill(value);
+    await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);    await page.getByPlaceholder(field).fill(value);
     await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   };
@@ -627,6 +666,9 @@ test('resource cards keep note, image, color, link and code content readable at 
   await createResource('Note', 'Card content regression note', 'Một ý tưởng, prompt hay điều cần nhớ...', noteContent);
   await createResource('Link', 'Card content regression link', 'https://example.com', linkUrl);
   await createResource('Màu', 'Card content regression color', '#6E5B45 hoặc rgb(110, 91, 69)', '#6E5B45');
+  const colorResourceId = await page.getByRole('heading', { name: 'Card content regression color', exact: true })
+    .locator('xpath=ancestor::article').getAttribute('data-resource-id');
+  expect(colorResourceId).toBeTruthy();
   await createResource('Code', 'Card content regression code', 'Dán đoạn mã tại đây...', codeContent);
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
@@ -647,6 +689,9 @@ test('resource cards keep note, image, color, link and code content readable at 
   const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
   for (const preset of presets) {
     await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+    const grid = page.locator('.vault-resource-grid');
+    await expect(grid).toHaveAttribute('data-grid-preset', preset.replace('×', 'x'));
+    await expect(grid).toHaveAttribute('data-layout-mode', preset === '7×7' || preset === '9×9' ? 'grid' : 'masonry');
     for (const title of [
       'Card content regression note',
       'Card content regression link',
@@ -654,14 +699,26 @@ test('resource cards keep note, image, color, link and code content readable at 
       'Card content regression code',
       'Card content regression image'
     ]) {
-      const card = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
+      const card = title === 'Card content regression color'
+        ? page.locator(`article[data-resource-id="${colorResourceId}"]`)
+        : page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
       await expect(card).toBeVisible();
       const metrics = await card.locator('.vault-card-body').evaluate((body) => {
         const scroll = body.closest('.vault-card-scroll');
         const article = body.closest('article');
-        const bounds = article?.getBoundingClientRect();
+        const tile = article?.closest('.vault-resource-grid-item');
+        const bounds = tile?.getBoundingClientRect();
+        const grid = tile?.parentElement;
+        const viewport = grid?.parentElement;
+        const gridStyle = grid ? getComputedStyle(grid) : null;
+        const viewportStyle = viewport ? getComputedStyle(viewport) : null;
         const style = scroll ? getComputedStyle(scroll) : null;
         return {
+          gridAutoRows: gridStyle?.gridAutoRows,
+          tileSize: gridStyle?.getPropertyValue('--adaptive-tile-size').trim(),
+          gridDisplay: gridStyle?.display,
+          viewportWidth: viewport?.clientWidth ?? 0,
+          containerType: viewportStyle?.containerType,
           overflowY: style?.overflowY,
           previewScrollHeight: scroll?.scrollHeight ?? 0,
           previewClientHeight: scroll?.clientHeight ?? 0,
@@ -676,10 +733,17 @@ test('resource cards keep note, image, color, link and code content readable at 
         .toBeLessThanOrEqual(metrics.previewClientHeight + 1);
       expect(metrics.cardScrollHeight, `${title} card ${JSON.stringify(metrics)}`)
         .toBeLessThanOrEqual(metrics.cardClientHeight + 1);
-      expect(Math.abs(metrics.width - metrics.height), title).toBeLessThanOrEqual(1);
+      if (preset === '7×7' || preset === '9×9') {
+        expect(Math.abs(metrics.width - metrics.height), `${title} ${preset} tile ratio ${JSON.stringify(metrics)}`).toBeLessThanOrEqual(1);
+      }
       if (title.endsWith('image')) {
-        await expect(card.locator('img')).toBeVisible();
-        await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+        if (preset === '9×9') {
+          await expect(card.locator('.vault-card-title')).toBeVisible();
+          await expect(card.locator('.vault-card-scroll')).toBeHidden();
+        } else {
+          await expect(card.locator('img')).toBeVisible();
+          await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+        }
       }
     }
     const linkCard = page.getByRole('heading', { name: 'Card content regression link', exact: true })
@@ -728,4 +792,3 @@ test('quick scratchpad accepts pasted images and preserves pasted text', async (
   });
   await expect(page.locator('[data-resource-type="image"]')).toBeVisible();
 });
-

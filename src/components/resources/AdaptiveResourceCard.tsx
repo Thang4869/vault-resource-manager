@@ -5,9 +5,10 @@ import { getPaperTone } from '../../constants/paperTones';
 import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
 import { ColorUtils } from '../../utils/ColorUtils';
+import type { CardLayoutRule } from '../../constants/cardLayoutRules';
 
-interface ResourceCardProps {
-  resource: VaultResource; collection?: Collection;
+interface AdaptiveResourceCardProps {
+  resource: VaultResource; collection?: Collection; rule: CardLayoutRule;
   onToggleFavorite: (id: string) => void | Promise<unknown>; onTogglePin: (id: string) => void | Promise<unknown>;
   onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void | Promise<void>;
   onTagClick: (tag: string) => void; onNotify: (msg: string, type?: 'success' | 'error') => void;
@@ -22,9 +23,10 @@ const formatBytes = (size: number) => {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-export function ResourceCard({
+export function AdaptiveResourceCard({
   resource,
   collection,
+  rule,
   onToggleFavorite,
   onTogglePin,
   onEdit,
@@ -34,7 +36,7 @@ export function ResourceCard({
   onDuplicate,
   selected = false,
   onSelectionChange
-}: ResourceCardProps) {
+}: AdaptiveResourceCardProps) {
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const [contextMenuPresent, setContextMenuPresent] = useState(false);
   const [contextMenuClosing, setContextMenuClosing] = useState(false);
@@ -173,13 +175,13 @@ export function ResourceCard({
     switch (resource.type) {
       case 'color': {
         const textColor = ColorUtils.getContrastTextColor(resource.hex);
-        return <button type="button" onClick={() => handleCopy(resource.hex, resource.hex)}
-          style={{ backgroundColor: resource.hex, color: textColor }}
-          aria-label={`Sao chép màu ${resource.hex}`}
-          className="vault-card-color paper-button flex w-full flex-col items-center justify-center rounded-xl border border-[var(--vault-line)] px-3 py-3 text-center">
-          <span className="font-mono text-sm font-semibold tracking-wide">{resource.hex}</span>
-          <span className="mt-1 font-mono text-xs opacity-85">{resource.rgb}</span>
-          <span className="mt-0.5 font-mono text-xs opacity-75">{resource.hsl}</span>
+        const colorMode=rule?.colorMode??'full';
+        return <button type="button" onClick={()=>rule?.tier==='micro'?onEdit(resource):handleCopy(resource.hex,resource.hex)}
+          style={{backgroundColor:resource.hex,color:textColor}} aria-label={rule?.tier==='micro'?`Mở chi tiết màu ${resource.hex}`:`Sao chép màu ${resource.hex}`} title={resource.hex}
+          className={`vault-card-color vault-card-color--${colorMode} paper-button flex w-full items-center justify-center text-center`}>
+          {colorMode==='full'&&<><span className="font-mono text-sm font-semibold tracking-wide">{resource.hex}</span><span className="mt-1 font-mono text-xs opacity-85">{resource.rgb}</span><span className="mt-0.5 font-mono text-xs opacity-75">{resource.hsl}</span></>}
+          {colorMode==='swatch-hex'&&<span className="font-mono text-xs font-semibold tracking-wide">{resource.hex}</span>}
+          {colorMode==='swatch-title'&&<span className="vault-card-color-label text-[10px] font-semibold">{resource.title}</span>}
         </button>;
       }
       case 'link':
@@ -238,13 +240,18 @@ export function ResourceCard({
       showContextMenu(event);
     }}
     data-resource-type={resource.type}
+    data-resource-id={resource.id}
+    data-card-tier={rule?.tier}
+    data-color-mode={rule?.colorMode}
+    data-image-aspect={rule?.imageAspect}
+    data-action-buttons={rule?.showActionButtons}
     style={paperStyle}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-2xl border p-3 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
-    <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
+    {rule?.showActionButtons !== 'none' && <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
       aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
-      className="vault-card-menu-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"
-      title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>
+      className="vault-card-menu-trigger vault-card-actions-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-[var(--vault-ink)] shadow-none"
+      title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>}
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="vault-card-heading flex shrink-0 items-start pr-10">
         <h3 className="vault-card-title min-w-0 flex-1 text-sm font-semibold leading-snug">
@@ -252,27 +259,27 @@ export function ResourceCard({
             className="vault-card-title-open w-full text-left">{resource.title}</button>
         </h3>
       </div>
-      {(collection || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
+      {((rule?.showCollection !== false && collection) || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
         {onSelectionChange && <label className="vault-card-select-control inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
           <input type="checkbox" checked={selected}
             onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
             aria-label={`${selected ? 'Bỏ chọn' : 'Chọn'} ${resource.title}`}
             className="vault-card-select h-4 w-4 rounded border-[#b9ad99] accent-[#76634b]" />
         </label>}
-        {collection && <>
+        {rule?.showCollection !== false && collection && <>
           <span className="vault-collection-dot h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} title={collection.name} aria-label={collection.name} />
           <span className="vault-card-collection min-w-0 flex-1 break-words text-xs text-[var(--vault-muted)]">{collection.name}</span>
         </>}
       </div>}
-      {(isPinned || isFavorite) && <div className="vault-card-status mt-1 flex items-center justify-end gap-1.5">
+      {(isPinned || isFavorite) && rule?.showInlineMetaIcons !== false && <div className="vault-card-status mt-1 flex items-center justify-end gap-1.5">
         {isPinned && <Pin className="h-3.5 w-3.5 text-[#8C724D] dark:text-[#CEB388]" aria-label="Đã ghim" />}
         {isFavorite && <Heart className="h-3.5 w-3.5 fill-current text-[#8F6558] dark:text-[#CCA295]" aria-label="Yêu thích" />}
       </div>}
       <div className="vault-card-scroll mt-1 min-h-0 flex-1">
-        {resource.description && <p className="vault-card-description mb-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
+        {rule?.showDescription !== false && resource.description && <p className="vault-card-description mb-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
         <div className={`vault-card-body vault-card-body--${resource.type} min-w-0`}>{renderBody()}</div>
-        {resource.tags.length > 0 && <div className="vault-card-tags mt-2 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
-          {resource.tags.map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
+        {rule?.showTags !== false && resource.tags.length > 0 && <div className="vault-card-tags mt-2 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
+          {resource.tags.slice(0, rule?.maxTags ?? resource.tags.length).map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
             className="paper-button max-w-full break-words rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] px-2.5 py-1 text-xs text-[var(--vault-muted)] hover:text-[var(--vault-ink)]">#{tag}</button>)}
         </div>}
       </div>
