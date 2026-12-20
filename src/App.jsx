@@ -443,7 +443,7 @@ export default function App() {
   const handleCopySelected = () => {
     const selectedItems = items.filter((item) => selectedIdSet.has(item.id));
     if (!selectedItems.length) return;
-    copyText(selectedItems.map((item) => item.value || item.title).join('\\n'));
+    copyText(selectedItems.map((item) => item.value || item.title).join('\n'));
     showToast(`Đã sao chép ${selectedItems.length} mục`, { type: 'copy' });
   };
 
