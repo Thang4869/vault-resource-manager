@@ -1,6 +1,7 @@
 export const DEFAULT_MOTION_SETTINGS = Object.freeze({
   enabled: true,
   paperLift: true,
+  ambientMotion: true,
   staggerReveal: true,
   morphTransition: true,
   toastMotion: true,
