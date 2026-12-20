@@ -1,28 +1,120 @@
-import React from 'react';
-import { Undo2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Copy,
+  Info,
+  Pencil,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 
-export default function Toast({ toast, undoStack, onUndo }) {
-  if (!toast) return null;
+const TOAST_VARIANTS = {
+  success: { Icon: CheckCircle2, accent: '#6F8A68', label: 'Thành công' },
+  delete: { Icon: Trash2, accent: '#A65D4D', label: 'Đã xóa' },
+  update: { Icon: Pencil, accent: '#8A765B', label: 'Đã cập nhật' },
+  copy: { Icon: Copy, accent: '#71869A', label: 'Đã sao chép' },
+  info: { Icon: Info, accent: '#71869A', label: 'Thông tin' },
+  error: { Icon: AlertCircle, accent: '#B45B50', label: 'Có lỗi' },
+};
+
+function ToastItem({ toast, onDismiss, onUndo }) {
+  const [remaining, setRemaining] = useState(toast.duration);
+  const [exiting, setExiting] = useState(false);
+  const variant = TOAST_VARIANTS[toast.type] ?? TOAST_VARIANTS.info;
+  const { Icon } = variant;
+
+  useEffect(() => {
+    const startedAt = Date.now();
+    let exitTimeout;
+
+    const interval = window.setInterval(() => {
+      const nextRemaining = Math.max(0, toast.duration - (Date.now() - startedAt));
+      setRemaining(nextRemaining);
+
+      if (nextRemaining === 0) {
+        window.clearInterval(interval);
+        setExiting(true);
+        exitTimeout = window.setTimeout(() => onDismiss(toast.id), 220);
+      }
+    }, 200);
+
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(exitTimeout);
+    };
+  }, [toast.id, toast.duration, onDismiss]);
 
   return (
     <div
-      className="vault-toast-enter fixed bottom-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium shadow-lg backdrop-blur-2xl"
+      className={`vault-toast-item ${exiting ? 'is-exiting' : ''} flex items-start gap-3 overflow-hidden rounded-2xl border p-3 shadow-lg backdrop-blur-2xl`}
       role="status"
       aria-live="polite"
-      style={{ background: 'var(--glass-strong)', borderColor: 'var(--border-strong)' }}
+      aria-atomic="true"
+      style={{
+        background: 'var(--glass-strong)',
+        borderColor: 'var(--border-strong)',
+        borderLeft: `3px solid ${variant.accent}`,
+        '--toast-duration': `${toast.duration}ms`,
+      }}
     >
-      <span>{toast.message}</span>
-      {toast.allowUndo && undoStack && (
-        <button
-          type="button"
-          onClick={onUndo}
-          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-          style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
-        >
-          <Undo2 className="h-3 w-3" />
-          Hoàn tác
-        </button>
-      )}
+      <span
+        className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg"
+        style={{ color: variant.accent, background: `${variant.accent}18` }}
+        aria-hidden="true"
+      >
+        <Icon className="h-4 w-4" />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold leading-5">{toast.message}</p>
+        {toast.undoItem && (
+          <button
+            type="button"
+            onClick={() => onUndo(toast.id)}
+            className="mt-1 inline-flex items-center gap-1 rounded-md text-[11px] font-semibold underline-offset-2 hover:underline"
+            style={{ color: 'var(--accent)' }}
+            aria-label={`Hoàn tác: ${toast.message}`}
+          >
+            <Undo2 className="h-3 w-3" aria-hidden="true" />
+            Hoàn tác
+          </button>
+        )}
+      </div>
+
+      <span
+        className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] tabular-nums"
+        style={{ color: 'var(--ink-2)', background: 'var(--card)' }}
+        aria-hidden="true"
+      >
+        {Math.ceil(remaining / 1000)}s
+      </span>
+
+      <div
+        className="vault-toast-progress absolute bottom-0 left-0 h-0.5 w-full"
+        style={{ background: variant.accent }}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+export default function Toast({ toasts, onDismiss, onUndo }) {
+  if (!toasts.length) return null;
+
+  return (
+    <div
+      className="fixed bottom-14 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col-reverse gap-2"
+      aria-label="Thông báo"
+    >
+      {toasts.map((toast) => (
+        <ToastItem
+          key={toast.id}
+          toast={toast}
+          onDismiss={onDismiss}
+          onUndo={onUndo}
+        />
+      ))}
     </div>
   );
 }
