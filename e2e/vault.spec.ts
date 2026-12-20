@@ -41,6 +41,8 @@ test('color cards progressively collapse across all density tiers', async ({ pag
   await expect(colorCard.locator('.vault-card-heading')).toBeHidden();
   await expect(colorCard.locator('.vault-card-color')).toHaveText('');
   await expect(colorCard.locator('.vault-card-menu-trigger')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(gridDialog).toHaveCount(0);
   await colorCard.locator('.vault-card-color').click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
