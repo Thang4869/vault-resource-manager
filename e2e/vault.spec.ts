@@ -693,7 +693,9 @@ test('resource cards keep note, image, color, link and code content readable at 
     ]) {
       const card = title === 'Card content regression color'
         ? page.locator(`article[data-resource-id="${colorResourceId}"]`)
-        : page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
+        : title.endsWith('image')
+          ? page.locator(`article[data-resource-type="image"][title="${title}"]`)
+          : page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
       await expect(card).toBeVisible();
       const metrics = await card.locator('.vault-card-body').evaluate((body) => {
         const scroll = body.closest('.vault-card-scroll');
