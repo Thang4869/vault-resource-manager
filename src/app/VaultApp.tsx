@@ -361,7 +361,7 @@ function VaultAppContent() {
  gridProps={{role:'grid','aria-label':`Lưới tài nguyên ${gridPrefs.size.columns} cột × ${gridPrefs.size.rows} hàng`,
  'aria-colcount':gridPrefs.size.columns,'aria-rowcount':gridPrefs.size.rows,'data-columns':gridPrefs.size.columns,
  'data-rows':gridPrefs.size.rows,'data-arranging':preferences.arrangeMode}}
- renderCard={(resource,rule)=>{const index=orderedResourceIndexes.get(resource.id) ?? 0; return <div key={resource.id}
+ renderCard={(resource,rule,sizing)=>{const index=orderedResourceIndexes.get(resource.id) ?? 0; return <div key={resource.id}
  className={`vault-resource-grid-item ${dropTargetIndex===index?'is-drop-target':''} ${draggedResourceId===resource.id?'is-dragging':''}`}
  role="gridcell" aria-rowindex={Math.floor(index/gridPrefs.size.columns)+1}
  aria-colindex={index%gridPrefs.size.columns+1} data-resource-id={resource.id}
@@ -374,7 +374,7 @@ function VaultAppContent() {
  onKeyDown={event=>handleResourceKeyDown(event,resource.id,index)}
  tabIndex={preferences.arrangeMode?0:-1}
  aria-label={preferences.arrangeMode?resource.title+', dùng Alt và phím mũi tên để sắp xếp':undefined}>
- <AdaptiveResourceCard resource={resource} rule={rule}
+ <AdaptiveResourceCard resource={resource} rule={rule} sizing={sizing}
  collection={resource.collectionId?collectionMap.get(resource.collectionId):undefined}
  onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
  onEdit={selected=>{setEditingResource(selected);setResourceModalOpen(true);}}
