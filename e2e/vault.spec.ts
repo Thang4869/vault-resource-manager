@@ -217,8 +217,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
           .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
         expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
-          .toEqual([]);      }
-      await page.keyboard.press('Escape');
+          .toEqual([]);      }      await page.keyboard.press('Escape');
       await expect(gridDialog).toHaveCount(0);
     }
   }
@@ -437,8 +436,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
     const color = style.backgroundColor;
     const channels = color.match(/[0-9.]+/g)?.map(Number) ?? [];
     return {      backgroundColor: color,
-      alpha: channels.length >= 4 ? channels[3] : 1,
-      left: bounds.left,
+      alpha: channels.length >= 4 ? channels[3] : 1,      left: bounds.left,
       top: bounds.top,
       right: bounds.right,
       bottom: bounds.bottom,
@@ -657,8 +655,7 @@ test('arrange mode moves cards by keyboard and persists their positions', async 
   )).toEqual(movedOrder);
 });
 test('resource cards keep note, image, color, link and code content readable at every density', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Desktop card-density acceptance workflow');
-  await page.goto('/');
+  test.skip(isMobile, 'Desktop card-density acceptance workflow');  await page.goto('/');
 
   const createResource = async (type: string, title: string, field: string, value: string) => {
     await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
@@ -734,8 +731,13 @@ test('resource cards keep note, image, color, link and code content readable at 
         expect(Math.abs(metrics.width - metrics.height), `${title} ${preset} tile ratio`).toBeLessThanOrEqual(1);
       }
       if (title.endsWith('image')) {
-        await expect(card.locator('img')).toBeVisible();
-        await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+        if (preset === '9×9') {
+          await expect(card.locator('.vault-card-title')).toBeVisible();
+          await expect(card.locator('.vault-card-scroll')).toBeHidden();
+        } else {
+          await expect(card.locator('img')).toBeVisible();
+          await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
+        }
       }
     }
     const linkCard = page.getByRole('heading', { name: 'Card content regression link', exact: true })
