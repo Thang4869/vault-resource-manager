@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
-  Link2, FileText, Palette, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
-  Sun, Moon, LayoutGrid, Move, Download, Upload, X, Wifi, Volume2, BatteryCharging,
-  Sparkles, Magnet, RotateCcw, Undo2, PanelBottomClose, Maximize2,
+  Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
+  Sun, Moon, LayoutGrid, Move, X, Wifi, Volume2, BatteryCharging,
+  Sparkles, Magnet, RotateCcw, Undo2, PanelBottomClose, Maximize2, Settings,
 } from 'lucide-react';
 import { INITIAL_ITEMS, MUTED_SWATCHES } from './constants/board.js';
 import {
@@ -12,6 +12,9 @@ import {
 import ResourceCardContent from './components/ResourceCardContent.jsx';
 import Toast from './components/Toast.jsx';
 import ResourceEditor from './components/ResourceEditor.jsx';
+import SettingsPanel from './components/SettingsPanel.jsx';
+import { normalizeMotionSettings } from './utils/motionSettings.js';
+import { mergeBackupItems, parseBackupItems } from './utils/backup.js';
 
 
 export default function App() {
@@ -21,6 +24,9 @@ export default function App() {
   const [flyout, setFlyout] = useState(saved?.flyout ?? false);
   const [viewMode, setViewMode] = useState(saved?.viewMode ?? 'board'); // 'board' | 'compact'
   const [snapGrid, setSnapGrid] = useState(saved?.snapGrid ?? true);
+  const [motion, setMotion] = useState(() => normalizeMotionSettings(saved?.motion));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [importMode, setImportMode] = useState('merge');
   const [filterType, setFilterType] = useState('all'); // 'all' | 'link' | 'text' | 'color'
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
@@ -68,8 +74,8 @@ export default function App() {
 
   // Persist locally
   useEffect(() => {
-    safeSave({ items, dark, flyout, viewMode, snapGrid });
-  }, [items, dark, flyout, viewMode, snapGrid]);
+    safeSave({ items, dark, flyout, viewMode, snapGrid, motion });
+  }, [items, dark, flyout, viewMode, snapGrid, motion]);
 
   // Measure morphing filter pill
   useEffect(() => {
@@ -373,14 +379,20 @@ export default function App() {
 
   // Export JSON
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify({ app: 'VAULT-GLASS', version: 1, items }, null, 2)], { type: 'application/json' });
+    const backup = {
+      app: 'VAULT-GLASS',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      items,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'vault-resources.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Đã xuất file JSON');
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'vault-resources.json';
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    showToast(`Đã tải bản sao lưu ${items.length} mục`);
   };
 
   // Export CSS Color Variables
@@ -396,36 +408,37 @@ export default function App() {
     showToast(`Đã chép ${colors.length} biến màu CSS`);
   };
 
-  // Import JSON
-  const handleImportJson = (e) => {
-    const file = e.target.files?.[0];
+  const requestImportJson = (mode) => {
+    if (mode === 'replace' && !window.confirm('Thay thế toàn bộ tài nguyên hiện tại bằng dữ liệu trong file JSON? Hành động này không thể tự hoàn tác.')) {
+      return;
+    }
+    setImportMode(mode);
+    fileInputRef.current?.click();
+  };
+
+  const handleImportJson = async (event) => {
+    const file = event.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || '{}'));
-        const list = Array.isArray(parsed) ? parsed : parsed.items;
-        if (!Array.isArray(list)) throw new Error('bad');
-        const cleaned = list
-          .filter((x) => x && ['link', 'text', 'color'].includes(x.type))
-          .map((x, idx) => ({
-            id: x.id || `imp_${Date.now()}_${idx}`,
-            type: x.type,
-            title: String(x.title || 'Mục nhập'),
-            value: String(x.value || ''),
-            note: String(x.note || ''),
-            pinned: Boolean(x.pinned),
-            x: typeof x.x === 'number' ? x.x : 24 + (idx % 4) * 190,
-            y: typeof x.y === 'number' ? x.y : 24 + Math.floor(idx / 4) * 100,
-          }));
-        setItems(cleaned);
-        showToast(`Đã nhập ${cleaned.length} mục`);
-      } catch {
-        showToast('File JSON không hợp lệ', { type: 'error' });
-      }
-      e.target.value = '';
-    };
-    reader.readAsText(file);
+
+    try {
+      const parsed = JSON.parse(await file.text());
+      const importedItems = parseBackupItems(parsed);
+      const nextItems = importMode === 'replace'
+        ? importedItems
+        : mergeBackupItems(items, importedItems);
+
+      setItems(nextItems);
+      showToast(
+        importMode === 'replace'
+          ? `Đã thay thế bằng ${importedItems.length} mục`
+          : `Đã gộp thêm ${importedItems.length} mục`,
+        { type: 'success' }
+      );
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'File JSON không hợp lệ', { type: 'error' });
+    } finally {
+      event.target.value = '';
+    }
   };
 
   // Theme tokens
@@ -480,7 +493,16 @@ export default function App() {
         color: 'var(--ink)',
         fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
-      className="relative min-h-screen w-full overflow-hidden select-none"
+      className={`relative min-h-screen w-full overflow-hidden select-none ${
+        !motion.enabled ? 'vault-motion-off' : [
+          motion.paperLift && 'vault-motion-paper-lift',
+          motion.staggerReveal && 'vault-motion-stagger-reveal',
+          motion.morphTransition && 'vault-motion-morph',
+          motion.toastMotion && 'vault-motion-toast',
+          motion.ambientMotion && 'vault-motion-ambient',
+          motion.microInteractions && 'vault-motion-micro',
+        ].filter(Boolean).join(' ')
+      }`}
     >
       <style>{`
         @keyframes orbFloat {
@@ -674,6 +696,16 @@ export default function App() {
           >
             {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="grid h-8 w-8 place-items-center rounded-xl border transition"
+            style={{ borderColor: 'var(--border)' }}
+            title="Cài đặt VAULT"
+            aria-label="Mở cài đặt VAULT"
+          >
+            <Settings className="h-3.5 w-3.5" />
+          </button>
 
           <button
             type="button"
@@ -698,39 +730,7 @@ export default function App() {
               style={{ background: 'var(--glass)', borderColor: 'var(--border)', color: 'var(--ink)' }}
             />
           </div>
-          {!flyout && (
-            <div className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--ink-2)' }}>
-              <button
-                type="button"
-                onClick={handleExportCss}
-                className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 backdrop-blur-xl transition hover:opacity-80"
-                style={{ background: 'var(--glass)', borderColor: 'var(--border)' }}
-                title="Sao chép biến màu CSS"
-              >
-                <Palette className="h-3.5 w-3.5" />
-                <span>CSS</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-xl transition hover:opacity-80"
-                style={{ background: 'var(--glass)', borderColor: 'var(--border)' }}
-                title="Xuất JSON"
-              >
-                <Download className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="grid h-8 w-8 place-items-center rounded-xl border backdrop-blur-xl transition hover:opacity-80"
-                style={{ background: 'var(--glass)', borderColor: 'var(--border)' }}
-                title="Nhập JSON"
-              >
-                <Upload className="h-3.5 w-3.5" />
-              </button>
-              <input ref={fileInputRef} type="file" accept="application/json" className="hidden" onChange={handleImportJson} />
-            </div>
-          )}
+          <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImportJson} />
         </div>
 
         {/* Content Area: Free Board OR Compact Smart Grid */}
@@ -879,8 +879,18 @@ export default function App() {
         </button>
       </div>
 
-      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} morphOrigin={morphOrigin} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} />
-      <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} />
+      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} morphOrigin={morphOrigin} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motion.enabled && motion.morphTransition} />
+      {settingsOpen && (
+        <SettingsPanel
+          motion={motion}
+          onMotionChange={setMotion}
+          onExportJson={handleExportJson}
+          onImportJson={requestImportJson}
+          onExportCss={handleExportCss}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+      <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} motionEnabled={motion.enabled && motion.toastMotion} />
     </div>
   );
 }
