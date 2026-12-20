@@ -217,8 +217,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
           .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
         expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
-          .toEqual([]);      }      await page.keyboard.press('Escape');      await expect(gridDialog).toHaveCount(0);
-    }
+          .toEqual([]);      }      await page.keyboard.press('Escape');      await expect(gridDialog).toHaveCount(0);    }
   }
 });
 
@@ -437,8 +436,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
     return {      backgroundColor: color,
       alpha: channels.length >= 4 ? channels[3] : 1,      left: bounds.left,
       top: bounds.top,      right: bounds.right,
-      bottom: bounds.bottom,
-      zIndex: Number(style.zIndex)
+      bottom: bounds.bottom,      zIndex: Number(style.zIndex)
     };
   });
 
@@ -657,8 +655,7 @@ test('resource cards keep note, image, color, link and code content readable at 
 
   const createResource = async (type: string, title: string, field: string, value: string) => {    await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: type, exact: true }).click();
-    await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);
-    await page.getByPlaceholder(field).fill(value);
+    await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);    await page.getByPlaceholder(field).fill(value);
     await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   };
@@ -692,6 +689,9 @@ test('resource cards keep note, image, color, link and code content readable at 
   const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
   for (const preset of presets) {
     await gridDialog.getByRole('button', { name: preset, exact: true }).click();
+    const grid = page.locator('.vault-resource-grid');
+    await expect(grid).toHaveAttribute('data-grid-preset', preset.replace('×', 'x'));
+    await expect(grid).toHaveAttribute('data-layout-mode', preset === '7×7' || preset === '9×9' ? 'grid' : 'masonry');
     for (const title of [
       'Card content regression note',
       'Card content regression link',
