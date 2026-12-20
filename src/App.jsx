@@ -508,7 +508,7 @@ export default function App() {
           from { transform: translate3d(-16px, -12px, 0) scale(1); }
           to { transform: translate3d(22px, 16px, 0) scale(1.08); }
         }
-        .vault-glass-card::after {
+        .vault-motion-paper-lift .vault-glass-card::after {
           content: "";
           position: absolute;
           inset: 0;
@@ -518,7 +518,7 @@ export default function App() {
           opacity: 0;
           transition: opacity 0.22s ease;
         }
-        .vault-glass-card:hover::after { opacity: 1; }
+        .vault-motion-paper-lift .vault-glass-card:hover::after { opacity: 1; }
         .vault-motion-ambient .vault-orb { animation: orbFloat 20s ease-in-out infinite alternate; }
       `}</style>
 
