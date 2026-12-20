@@ -616,8 +616,7 @@
 }
 .vault-app [data-card-tier='balanced'] .vault-card-description,
 .vault-app [data-card-tier='compact'] .vault-card-description,
-.vault-app [data-card-tier='micro'] .vault-card-description,
-.vault-app [data-card-tier='micro'] .vault-card-scroll {
+.vault-app [data-card-tier='micro'] .vault-card-description {
   display:none!important;
 }
 .vault-app [data-color-mode='swatch-title'] .vault-card-scroll {
