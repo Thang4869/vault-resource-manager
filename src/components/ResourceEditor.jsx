@@ -1,157 +1,159 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link2, FileText, Palette, X, Trash2, Pin } from 'lucide-react';
 
-export default function ResourceEditor({ modalOpen, editingItem, morphOrigin, form, setForm, onDelete, onSave, mutedSwatches }) {
-  if (!modalOpen) return null;
+export default function ResourceEditor({ modalOpen, onClose, editingItem, morphOrigin, form, setForm, onDelete, onSave, mutedSwatches }) {
+  const [rendered, setRendered] = useState(modalOpen);
+  const [phase, setPhase] = useState(modalOpen ? 'entering' : 'exited');
+
+  useEffect(() => {
+    if (modalOpen) {
+      setRendered(true);
+      setPhase('entering');
+      return undefined;
+    }
+
+    if (!rendered) return undefined;
+
+    setPhase('exiting');
+    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 1 : 180;
+    const timeoutId = window.setTimeout(() => {
+      setRendered(false);
+      setPhase('exited');
+    }, duration);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [modalOpen, rendered]);
+
+  if (!rendered) return null;
+
   return (
-<div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="vault-modal-morph flex w-full max-w-md flex-col gap-3 rounded-3xl border p-4 backdrop-blur-2xl"
-            style={{
-              '--ox': `${morphOrigin.x}px`,
-              '--oy': `${morphOrigin.y}px`,
-              '--os': `${morphOrigin.scale}`,
-              background: 'var(--glass-strong)',
-              borderColor: 'var(--border-strong)',
-              boxShadow: 'var(--shadow), inset 0 1px 0 var(--rim)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold">{editingItem ? 'Sửa tài nguyên' : 'Thêm tài nguyên mới'}</h2>
+    <div
+      className={`vault-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm is-${phase}`}
+      onClick={onClose}
+      aria-hidden={!modalOpen}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vault-editor-title"
+        onClick={(e) => e.stopPropagation()}
+        className="vault-modal-panel vault-glass-surface-strong flex w-full max-w-md flex-col gap-3 rounded-3xl border p-4"
+        style={{
+          '--ox': `${morphOrigin.x}px`,
+          '--oy': `${morphOrigin.y}px`,
+          '--os': `${morphOrigin.scale}`,
+          background: 'var(--glass-strong)',
+          borderColor: 'var(--border-strong)',
+          boxShadow: 'var(--shadow), inset 0 1px 0 var(--rim)',
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <h2 id="vault-editor-title" className="text-sm font-bold">{editingItem ? 'Sửa tài nguyên' : 'Thêm tài nguyên mới'}</h2>
+          <button type="button" onClick={onClose} className="grid h-7 w-7 place-items-center rounded-lg hover:bg-black/10" aria-label="Đóng cửa sổ">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="vault-glass-surface grid grid-cols-3 gap-1.5 rounded-xl border p-1" style={{ borderColor: 'var(--border)' }}>
+          {[
+            { id: 'link', label: 'Link', icon: Link2 },
+            { id: 'text', label: 'Văn bản', icon: FileText },
+            { id: 'color', label: 'Mã màu', icon: Palette },
+          ].map((t) => {
+            const Icon = t.icon;
+            const active = form.type === t.id;
+            return (
               <button
+                key={t.id}
                 type="button"
-                onClick={() => setModalOpen(false)}
-                className="grid h-7 w-7 place-items-center rounded-lg hover:bg-black/10"
+                onClick={() => setForm((f) => ({ ...f, type: t.id }))}
+                className="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors"
+                style={{
+                  background: active ? 'var(--accent)' : 'transparent',
+                  color: active ? 'var(--accent-ink)' : 'var(--ink-2)',
+                }}
               >
-                <X className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5" />
+                {t.label}
               </button>
-            </div>
+            );
+          })}
+        </div>
 
-            {/* Type selector */}
-            <div className="grid grid-cols-3 gap-1.5 rounded-xl border p-1" style={{ borderColor: 'var(--border)' }}>
-              {[
-                { id: 'link', label: 'Link', icon: Link2 },
-                { id: 'text', label: 'Văn bản', icon: FileText },
-                { id: 'color', label: 'Mã màu', icon: Palette },
-              ].map((t) => {
-                const Icon = t.icon;
-                const active = form.type === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setForm((f) => ({ ...f, type: t.id }))}
-                    className="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition"
-                    style={{
-                      background: active ? 'var(--accent)' : 'transparent',
-                      color: active ? 'var(--accent-ink)' : 'var(--ink-2)',
-                    }}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {form.type === 'color' && (
-              <div className="flex items-center gap-2">
-                <div
-                  className="h-10 flex-1 rounded-xl border shadow-inner"
-                  style={{ background: form.value || '#8C775D', borderColor: 'var(--border)' }}
-                />
-                <div className="flex gap-1">
-                  {mutedSwatches.map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, value: hex }))}
-                      className="h-6 w-6 rounded-full border border-black/15 transition hover:scale-110"
-                      style={{ background: hex }}
-                      title={hex}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <input
-              value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              placeholder={form.type === 'color' ? 'Tên màu (ví dụ: Warm Sepia)' : 'Tiêu đề ngắn gọn'}
-              className="h-9 w-full rounded-xl border bg-white/30 px-3 text-xs outline-none"
-              style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
-            />
-
-            {form.type === 'text' ? (
-              <textarea
-                value={form.value}
-                onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))}
-                placeholder="Nội dung chi tiết (để trống nếu chỉ cần ghi chú 2–3 chữ)"
-                rows={4}
-                className="w-full resize-none rounded-xl border bg-white/30 p-3 text-xs outline-none"
-                style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
-              />
-            ) : (
-              <input
-                value={form.value}
-                onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))}
-                placeholder={form.type === 'link' ? 'https://example.com' : '#8C775D'}
-                className="h-9 w-full rounded-xl border bg-white/30 px-3 font-mono text-xs outline-none"
-                style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
-              />
-            )}
-
-            {form.type !== 'text' && (
-              <input
-                value={form.note}
-                onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
-                placeholder="Ghi chú ngắn (tùy chọn)"
-                className="h-8 w-full rounded-xl border bg-white/25 px-3 text-xs outline-none"
-                style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
-              />
-            )}
-
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                {editingItem && (
-                  <button
-                    type="button"
-                    onClick={() => onDelete(editingItem.id)}
-                    className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs text-[#8f4c3f] transition hover:bg-red-500/10"
-                    style={{ borderColor: 'var(--border)' }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Xóa
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setForm((f) => ({ ...f, pinned: !f.pinned }))}
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs transition"
-                  style={{
-                    borderColor: form.pinned ? 'var(--border-strong)' : 'var(--border)',
-                    background: form.pinned ? 'var(--glass)' : 'transparent',
-                  }}
-                >
-                  <Pin className="h-3.5 w-3.5" fill={form.pinned ? 'currentColor' : 'none'} />
-                  {form.pinned ? 'Đã ghim' : 'Ghim'}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={onSave}
-                className="h-8 rounded-xl px-4 text-xs font-semibold transition active:scale-95"
-                style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
-              >
-                Lưu lại
-              </button>
+        {form.type === 'color' && (
+          <div className="flex items-center gap-2">
+            <div className="h-10 flex-1 rounded-xl border shadow-inner" style={{ background: form.value || '#8C775D', borderColor: 'var(--border)' }} />
+            <div className="flex gap-1">
+              {mutedSwatches.map((hex) => (
+                <button key={hex} type="button" onClick={() => setForm((f) => ({ ...f, value: hex }))} className="h-6 w-6 rounded-full border border-black/15 transition hover:scale-110" style={{ background: hex }} title={hex} />
+              ))}
             </div>
           </div>
+        )}
+
+        <input
+          value={form.title}
+          onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+          placeholder={form.type === 'color' ? 'Tên màu (ví dụ: Warm Sepia)' : 'Tiêu đề ngắn gọn'}
+          className="vault-glass-input h-9 w-full rounded-xl border bg-white/30 px-3 text-xs outline-none"
+          style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
+        />
+
+        {form.type === 'text' ? (
+          <textarea
+            value={form.value}
+            onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))}
+            placeholder="Nội dung chi tiết (để trống nếu chỉ cần ghi chú 2–3 chữ)"
+            rows={4}
+            className="vault-glass-input w-full resize-none rounded-xl border bg-white/30 p-3 text-xs outline-none"
+            style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
+          />
+        ) : (
+          <input
+            value={form.value}
+            onChange={(e) => setForm((f) => ({ ...f, value: e.target.value }))}
+            placeholder={form.type === 'link' ? 'https://example.com' : '#8C775D'}
+            className="vault-glass-input h-9 w-full rounded-xl border bg-white/30 px-3 font-mono text-xs outline-none"
+            style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
+          />
+        )}
+
+        {form.type !== 'text' && (
+          <input
+            value={form.note}
+            onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+            placeholder="Ghi chú ngắn (tùy chọn)"
+            className="vault-glass-input h-8 w-full rounded-xl border bg-white/25 px-3 text-xs outline-none"
+            style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
+          />
+        )}
+
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1">
+            {editingItem && (
+              <button type="button" onClick={() => onDelete(editingItem.id)} className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs text-[#8f4c3f] transition hover:bg-red-500/10" style={{ borderColor: 'var(--border)' }}>
+                <Trash2 className="h-3.5 w-3.5" />
+                Xóa
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setForm((f) => ({ ...f, pinned: !f.pinned }))}
+              className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs transition"
+              style={{
+                borderColor: form.pinned ? 'var(--border-strong)' : 'var(--border)',
+                background: form.pinned ? 'var(--glass)' : 'transparent',
+              }}
+            >
+              <Pin className="h-3.5 w-3.5" fill={form.pinned ? 'currentColor' : 'none'} />
+              {form.pinned ? 'Đã ghim' : 'Ghim'}
+            </button>
+          </div>
+          <button type="button" onClick={onSave} className="h-8 rounded-xl px-4 text-xs font-semibold transition active:scale-95" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>
+            Lưu lại
+          </button>
         </div>
+      </div>
+    </div>
   );
 }
