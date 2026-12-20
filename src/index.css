@@ -856,7 +856,7 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-item[data-card-tier="micro"] .vault-card-title{font-size:10px;line-height:1.2;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis}
 .vault-resource-item[data-card-tier="micro"] .vault-card-meta,.vault-resource-item[data-card-tier="micro"] .vault-card-status,.vault-resource-item[data-card-tier="micro"] .vault-card-description,.vault-resource-item[data-card-tier="micro"] .vault-card-tags{display:none!important}
 .vault-resource-item[data-card-tier="micro"] .vault-card-scroll{display:none!important}
-@media(max-width:639px){.vault-resource-grid{grid-template-columns:repeat(min(var(--grid-cols),3),minmax(0,1fr))}.vault-resource-pills{gap:5px}.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){padding:5px!important}}
+@media(max-width:639px){.vault-resource-grid[data-columns='4'],.vault-resource-grid[data-columns='5'],.vault-resource-grid[data-columns='6'],.vault-resource-grid[data-columns='7'],.vault-resource-grid[data-columns='8'],.vault-resource-grid[data-columns='9'],.vault-resource-grid[data-columns='10']{grid-template-columns:repeat(3,minmax(0,1fr))}.vault-resource-pills{gap:5px}.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){padding:5px!important}}
 @media(prefers-reduced-motion:reduce){.vault-resource-item,.vault-resource-pill{transition:none!important}.vault-resource-item--swatch-only .vault-card-color--swatch-only:after{transition:none}}
 
 
@@ -894,4 +894,4 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image{border:0;border-radius:var(--tile-radius,8px)}
 .vault-resource-item .vault-card-url{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 @media(hover:none){.vault-resource-item[data-action-buttons="hover"] .vault-card-action-pill{opacity:1}}
-@container (max-width: 639px){.vault-resource-grid{grid-template-columns:repeat(min(var(--grid-cols),3),minmax(0,1fr))}}
+@container (max-width: 639px){.vault-resource-grid[data-columns='4'],.vault-resource-grid[data-columns='5'],.vault-resource-grid[data-columns='6'],.vault-resource-grid[data-columns='7'],.vault-resource-grid[data-columns='8'],.vault-resource-grid[data-columns='9'],.vault-resource-grid[data-columns='10']{grid-template-columns:repeat(3,minmax(0,1fr))}}
