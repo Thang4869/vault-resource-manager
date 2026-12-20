@@ -816,3 +816,145 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-popover-panel .paper-button:active {
   transform: none;
 }
+
+
+/* Zero-waste adaptive resource workspace. */
+.vault-adaptive-workspace{display:flex;min-width:0;flex-direction:column;gap:var(--adaptive-grid-gap)}
+.vault-resource-pills{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px}
+.vault-resource-pill-cell{display:flex;min-width:0;max-width:100%;flex:0 1 auto}
+.vault-resource-pill{min-width:0;border-color:var(--vault-glass-border);background:var(--vault-glass-strong);color:var(--vault-ink);box-shadow:var(--vault-glass-rim);white-space:nowrap}
+.vault-resource-pill:hover{background:var(--vault-accent-soft)}
+.vault-resource-grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));grid-auto-flow:row dense;align-items:start;gap:var(--adaptive-grid-gap)}
+.vault-resource-grid-cell,.vault-resource-grid-item{min-width:0;max-width:100%;align-self:start}
+.vault-resource-grid-cell>.vault-resource-grid-item{height:fit-content;min-width:0}
+.vault-resource-grid-cell .vault-resource-item{height:fit-content;width:100%;min-width:0;overflow:hidden}
+.vault-resource-item{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;border-radius:var(--tile-radius,14px)}
+.vault-resource-item .vault-card-title{font-size:var(--tile-title-size,14px);line-height:1.3;letter-spacing:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--tile-title-lines,2);overflow:hidden}
+.vault-resource-item .vault-card-scroll{min-width:0;flex:0 1 auto}
+.vault-resource-item .vault-card-body{min-width:0;max-width:100%;overflow:hidden}
+.vault-resource-item .vault-card-code pre{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--tile-code-lines,8);overflow:hidden;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.vault-resource-item .vault-card-text p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--tile-body-lines,8);overflow:hidden;overflow-wrap:anywhere}
+.vault-resource-item .vault-card-image-frame{width:100%;max-width:100%;min-width:0}
+.vault-resource-item .vault-card-image-frame img{height:100%;width:100%;object-fit:cover}
+.vault-resource-item .vault-card-menu-trigger{min-width:24px!important;min-height:24px!important;width:24px;height:24px;padding:0;background:var(--vault-glass-strong)!important;opacity:1}
+.vault-resource-item[data-action-buttons="hover"] .vault-card-menu-trigger{opacity:0}
+@media(hover:hover) and (pointer:fine){.vault-resource-item[data-action-buttons="hover"]:hover .vault-card-menu-trigger,.vault-resource-item[data-action-buttons="hover"]:focus-within .vault-card-menu-trigger{opacity:1}}
+.vault-resource-item[data-card-tier="compact"] .vault-card-color--swatch-title{position:relative;aspect-ratio:4/3;min-height:0;padding:0;overflow:hidden;border:0;border-radius:calc(var(--tile-radius,10px) - 2px)}
+.vault-resource-item[data-card-tier="compact"] .vault-card-color-label{position:absolute;inset:auto 0 0;padding:4px 6px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(transparent,rgba(0,0,0,.42));color:white}
+.vault-resource-item--swatch-only{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.vault-resource-item--swatch-only .vault-card-heading,.vault-resource-item--swatch-only .vault-card-meta,.vault-resource-item--swatch-only .vault-card-status,.vault-resource-item--swatch-only .vault-card-scroll{display:none!important}
+.vault-resource-item--swatch-only .vault-card-color--swatch-only{width:100%;aspect-ratio:1/1;min-height:0;padding:0;border:0;border-radius:var(--tile-radius,8px);position:relative}
+.vault-resource-item--swatch-only .vault-card-color--swatch-only:after{content:attr(title);position:absolute;inset:auto 0 0;padding:3px 2px;background:rgba(20,17,14,.68);color:#fff;font:10px ui-monospace,monospace;opacity:0;transition:opacity 140ms ease}
+@media(hover:hover) and (pointer:fine){.vault-resource-item--swatch-only .vault-card-color--swatch-only:hover:after{opacity:1}}
+.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){padding:5px!important;min-height:0}
+.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only) .vault-card-heading{display:flex;align-items:center;gap:4px;padding:0}
+.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only) .vault-card-heading:before{content:"";display:block;flex:0 0 13px;width:13px;height:13px;background:var(--vault-accent-soft);border-radius:4px}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="link"] .vault-card-heading:before{content:"↗";font-size:10px;text-align:center}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-heading:before{content:"▧";font-size:10px;text-align:center}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="code"] .vault-card-heading:before{content:"{}";font-size:8px;text-align:center}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="text"] .vault-card-heading:before{content:"T";font-size:9px;text-align:center}
+.vault-resource-item[data-card-tier="micro"] .vault-card-title{font-size:10px;line-height:1.2;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis}
+.vault-resource-item[data-card-tier="micro"] .vault-card-meta,.vault-resource-item[data-card-tier="micro"] .vault-card-status,.vault-resource-item[data-card-tier="micro"] .vault-card-description,.vault-resource-item[data-card-tier="micro"] .vault-card-tags{display:none!important}
+.vault-resource-item[data-card-tier="micro"]:not([data-resource-type="image"]) .vault-card-scroll{display:none!important}
+@media(max-width:639px){.vault-resource-grid[data-columns='4'],.vault-resource-grid[data-columns='5'],.vault-resource-grid[data-columns='6'],.vault-resource-grid[data-columns='7'],.vault-resource-grid[data-columns='8'],.vault-resource-grid[data-columns='9'],.vault-resource-grid[data-columns='10']{grid-template-columns:repeat(3,minmax(0,1fr))}.vault-resource-pills{gap:5px}.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){padding:5px!important}}
+@media(prefers-reduced-motion:reduce){.vault-resource-item,.vault-resource-pill{transition:none!important}.vault-resource-item--swatch-only .vault-card-color--swatch-only:after{transition:none}}
+
+
+/* Tier-specific sizing refinements and compact action clusters. */
+.vault-resource-item[data-action-buttons="hover"] .vault-card-action-pill{opacity:0;transition:opacity 140ms ease}
+@media(hover:hover) and (pointer:fine){.vault-resource-item[data-action-buttons="hover"]:hover .vault-card-action-pill,.vault-resource-item[data-action-buttons="hover"]:focus-within .vault-card-action-pill{opacity:1}}
+.vault-resource-item .vault-card-action-pill button{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important}
+.vault-resource-item[data-card-tier="spacious"] .vault-card-color--full{min-height:52px;aspect-ratio:16/10}
+.vault-resource-item[data-card-tier="balanced"] .vault-card-color--swatch-hex{min-height:38px;max-height:40px;aspect-ratio:4/3}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="color"]{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="color"] .vault-card-heading{display:none!important}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="color"] .vault-card-color--swatch-title{width:100%;aspect-ratio:4/3;border-radius:var(--tile-radius,10px)}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image figcaption{display:none}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-scroll{display:block!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{aspect-ratio:1/1!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image figcaption{display:none}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-body{margin:0}
+.vault-resource-pill-wrap.is-selected{border-color:var(--vault-accent);box-shadow:0 0 0 2px var(--vault-accent-soft)}
+.vault-resource-pill-wrap .vault-resource-pill{background:transparent!important;color:var(--vault-ink)!important}
+@media(max-width:639px){.vault-resource-grid-cell[style*="span 2"]{grid-column:span 2}.vault-resource-grid-cell{min-width:0}}
+@media(prefers-reduced-motion:reduce){.vault-resource-item .vault-card-action-pill{transition:none}}
+
+
+/* Responsive container sizing: compact grids adapt inside narrow flyouts as well as phones. */
+.vault-resource-grid-viewport{container-type:inline-size;min-width:0;width:100%}
+.vault-resource-item--pill{border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.vault-resource-item--pill .vault-resource-pill-wrap{background:var(--vault-glass-strong);border-color:var(--vault-glass-border);color:var(--vault-ink)}
+.vault-resource-item--pill .vault-card-title-open{font:inherit;letter-spacing:normal}
+.vault-resource-item--swatch-only .vault-card-scroll{display:block!important}
+.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){aspect-ratio:1/1;justify-content:center}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-heading{display:none!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-scroll{display:block!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{aspect-ratio:1/1!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image figcaption{display:none!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image{border:0;border-radius:var(--tile-radius,8px)}
+.vault-resource-item .vault-card-url{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
+@media(hover:none){.vault-resource-item[data-action-buttons="hover"] .vault-card-action-pill{opacity:1}}
+@container (max-width: 639px){.vault-resource-grid[data-columns='4'],.vault-resource-grid[data-columns='5'],.vault-resource-grid[data-columns='6'],.vault-resource-grid[data-columns='7'],.vault-resource-grid[data-columns='8'],.vault-resource-grid[data-columns='9'],.vault-resource-grid[data-columns='10']{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Flyout is narrow even when the owning desktop viewport is wide. */
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="4"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="5"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="6"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="7"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="8"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="9"],
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="10"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+
+/* Compact image tiles are true square previews rather than paper cards with a footer. */
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"]{aspect-ratio:1/1;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-heading{display:none!important}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-scroll{display:block!important;margin:0!important;flex:1 1 auto}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image{height:100%;border:0;border-radius:var(--tile-radius,10px)}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame{height:100%;aspect-ratio:1/1}
+
+
+/* Enforce the three-column content limit in narrow viewports and flyouts. */
+@media(max-width:639px){
+  .vault-resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .vault-resource-grid[data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.vault-app[data-window-simulation="true"][data-window-mode="flyout"] .vault-resource-grid[data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.vault-resource-item[data-card-tier="micro"].vault-resource-item--swatch-only .vault-card-scroll{display:block!important}
+.vault-resource-item .vault-card-image-frame img{object-fit:cover!important}
+
+
+/* Swatch tiles own their aspect ratio at the article boundary, not only the button. */
+.vault-resource-item[data-card-tier="compact"][data-resource-type="color"]{aspect-ratio:4/3}
+.vault-resource-item[data-card-tier="micro"].vault-resource-item--swatch-only{aspect-ratio:1/1}
+
+
+/* Compact image cards use an absolute, full-bleed preview inside a square tile. */
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"],
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"]{position:relative;aspect-ratio:1/1;padding:0!important;border:0!important;background:transparent!important;overflow:hidden}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"]>.relative,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"]>.relative{position:relative;height:100%;min-height:0;flex:1 1 auto}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-scroll,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-scroll{position:absolute;inset:0;display:block!important;height:100%;min-height:0;margin:0!important;overflow:hidden}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-body,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-body,
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image,
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{height:100%;width:100%;min-height:0}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image figcaption,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image figcaption{display:none!important}
+
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{min-height:72px;aspect-ratio:1/1}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame img,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame img{display:block!important;visibility:visible!important;opacity:1!important;height:100%!important;width:100%!important;object-fit:cover!important}
+
+
+/* 9×9 image viewport is a dedicated surface; text-only micro bodies stay collapsed. */
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll{position:absolute;inset:0;display:block!important;height:100%;min-height:0;margin:0!important;overflow:hidden}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll .vault-card-body,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll .vault-card-image,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll .vault-card-image-frame{display:block;height:100%;width:100%;min-height:0}
