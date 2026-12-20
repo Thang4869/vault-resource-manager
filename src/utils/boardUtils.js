@@ -1,8 +1,6 @@
-import { STORAGE_KEY } from '../constants/board.js';
-
-export const isHexColor = (s) => /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s.trim());
-export const isRgbColor = (s) => /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*[\d.]+)?\s*\)$/i.test(s.trim());
-export const isUrl = (s) => /^(https?:\/\/|www\.)\S+$/i.test(s.trim());
+export export const isHexColor = (s) => /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s.trim());
+export export const isRgbColor = (s) => /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+(\s*,\s*[\d.]+)?\s*\)$/i.test(s.trim());
+export export const isUrl = (s) => /^(https?:\/\/|www\.)\S+$/i.test(s.trim());
 
 export function normalizeUrl(url) {
   const t = url.trim();
