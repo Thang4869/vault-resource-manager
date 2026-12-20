@@ -17,7 +17,8 @@ body { min-width: 320px; }
 
 /* Cards reveal in a short stagger without changing document geometry. */
 .vault-glass-card {
-  animation: vault-card-reveal 260ms var(--vault-ease-enter) both;
+  animation: vault-card-reveal 260ms var(--vault-ease-enter) backwards;
+  transition: translate var(--vault-motion-base) var(--vault-ease-standard);
 }
 
 .vault-glass-card:nth-child(1) { animation-delay: 0ms; }
@@ -34,26 +35,41 @@ body { min-width: 320px; }
 .vault-glass-card:nth-child(12) { animation-delay: 385ms; }
 
 .vault-glass-card:not(:active):not([data-dragging='true']):hover {
-  animation: vault-card-lift 180ms var(--vault-ease-standard) both;
+  translate: 0 calc(var(--vault-lift-distance) * -1);
 }
 
 @keyframes vault-card-reveal {
-  from { opacity: 0; translate: 0 7px; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
 }
 
-@keyframes vault-card-lift {
-  from { translate: 0 0; }
-  to { translate: 0 calc(var(--vault-lift-distance) * -1); }
-}
-
-.vault-toast-enter {
+.vault-toast-item {
   animation: vault-toast-enter 220ms var(--vault-ease-enter) both;
+}
+
+.vault-toast-item.is-exiting {
+  animation: vault-toast-exit 220ms ease-in both;
+  pointer-events: none;
+}
+
+.vault-toast-progress {
+  transform-origin: left center;
+  animation: vault-toast-progress var(--toast-duration) linear forwards;
 }
 
 @keyframes vault-toast-enter {
   from { opacity: 0; translate: 0 8px; }
   to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes vault-toast-exit {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 5px; }
+}
+
+@keyframes vault-toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
