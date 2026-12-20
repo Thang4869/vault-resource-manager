@@ -1,8 +1,9 @@
 import React from 'react';
-import { Download, Upload, X, Palette, Sparkles, Layers3, MoveUp, AppWindow, Bell } from 'lucide-react';
+import { Download, Upload, X, Palette, Sparkles, Layers3, MoveUp, AppWindow, Bell, Orbit } from 'lucide-react';
 
 const MOTION_OPTIONS = [
   { key: 'paperLift', label: 'Paper Lift', description: 'Hiệu ứng nâng nhẹ khi rê chuột lên thẻ.', Icon: MoveUp },
+  { key: 'ambientMotion', label: 'Ambient Motion', description: 'Chuyển động chậm của các vùng sáng nền.', Icon: Orbit },
   { key: 'staggerReveal', label: 'Stagger Reveal', description: 'Hiệu ứng xuất hiện lần lượt của các thẻ.', Icon: Layers3 },
   { key: 'morphTransition', label: 'Morph Transition', description: 'Chuyển đổi Board, bộ lọc và cửa sổ chỉnh sửa.', Icon: AppWindow },
   { key: 'toastMotion', label: 'Toast Motion', description: 'Chuyển động thông báo và thanh thời gian.', Icon: Bell },
