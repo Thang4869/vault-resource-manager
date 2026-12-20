@@ -9,7 +9,8 @@ import { DynamicPill } from '../components/common/DynamicPill';
 import { GridPopover } from '../components/common/GridPopover';
 import { Sidebar } from '../components/layout/Sidebar';
 import { MobileNav } from '../components/layout/MobileNav';
-import { ResourceCard } from '../components/resources/ResourceCard';
+import { AdaptiveResourceCard } from '../components/resources/AdaptiveResourceCard';
+import { AdaptiveCardGrid } from '../components/resources/AdaptiveCardGrid';
 import { ResourceModal } from '../components/resources/ResourceModal';
 import { CollectionModal } from '../components/collections/CollectionModal';
 import { BackupModal } from '../components/settings/BackupModal';
@@ -326,7 +327,7 @@ function VaultAppContent() {
         </header>
 
         <section className="mx-auto w-full px-2 py-3 md:px-3 md:py-4">
-          <h1 className="mb-2 font-serif text-lg font-semibold tracking-tight text-[var(--vault-ink)]">Tất cả ghi chú</h1>
+          <h1 className="mb-2 font-sans text-lg font-semibold tracking-tight text-[var(--vault-ink)]">Tất cả ghi chú</h1>
           {selectedResourceIds.size > 0 && <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#d9cfbd] bg-[#fffdf8]/95 px-3 py-2 shadow-sm">
             <span className="text-xs font-semibold text-[#625744]">Đã chọn {selectedResourceIds.size}</span>
             <select value={bulkCollectionId} onChange={(event) => void moveSelectedResources(event.target.value)}
@@ -355,65 +356,32 @@ function VaultAppContent() {
               <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[var(--vault-muted)]">{allResources.length === 0 ? 'Dán URL, mã màu, code hoặc ý tưởng vào Quick Scratchpad, hoặc nhấn Ctrl+V ở bất cứ đâu.' : 'Thử từ khóa khác hoặc bỏ bớt bộ lọc để tìm lại nội dung.'}</p>
               {allResources.length === 0 && <button type="button" onClick={openNewResource} className="paper-button mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--vault-accent)] px-4 py-2 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" />Tạo ghi chú đầu tiên</button>}
             </div> : <div className="vault-resource-grid-viewport">
-              <div ref={gridRef} className="vault-resource-grid" role="grid"
-                aria-label={`Lưới tài nguyên ${gridPrefs.size.columns} cột × ${gridPrefs.size.rows} hàng`}
-                aria-colcount={gridPrefs.size.columns} aria-rowcount={gridPrefs.size.rows}
-                data-columns={gridPrefs.size.columns} data-rows={gridPrefs.size.rows}
-                data-arranging={preferences.arrangeMode}>
-              {orderedResources.map((resource, index) => <div key={resource.id}
-                className={`vault-resource-grid-item ${dropTargetIndex === index ? 'is-drop-target' : ''} ${draggedResourceId === resource.id ? 'is-dragging' : ''}`}
-                role="gridcell" aria-rowindex={Math.floor(index / gridPrefs.size.columns) + 1}
-                aria-colindex={(index % gridPrefs.size.columns) + 1}
-                data-resource-id={resource.id}
-                draggable={preferences.arrangeMode}
-                onDragStart={(event) => {
-                  event.dataTransfer.effectAllowed = 'move';
-                  event.dataTransfer.setData('text/plain', resource.id);
-                  setDraggedResourceId(resource.id);
-                }}
-                onDragOver={(event) => {
-                  if (preferences.arrangeMode) {
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = 'move';
-                  }
-                }}
-                onDragEnter={() => { if (preferences.arrangeMode) setDropTargetIndex(index); }}
-                onDrop={(event) => handleResourceDrop(event, index)}
-                onDragEnd={() => { setDraggedResourceId(null); setDropTargetIndex(null); }}
-                onKeyDown={(event) => handleResourceKeyDown(event, resource.id, index)}
-                tabIndex={preferences.arrangeMode ? 0 : -1}
-                aria-label={preferences.arrangeMode ? resource.title + ', dùng Alt và phím mũi tên để sắp xếp' : undefined}>
-                <ResourceCard key={resource.id} resource={resource}
-                collection={resource.collectionId ? collectionMap.get(resource.collectionId) : undefined}
-                onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
-                onEdit={(selected) => { setEditingResource(selected); setResourceModalOpen(true); }}
-                onDelete={deleteResource} onTagClick={(tag) => setFilter((previous) => ({ ...previous, tag }))}
-                selected={selectedResourceIds.has(resource.id)}
-                onSelectionChange={updateSelection}
-                onDuplicate={(id) => void duplicateResource(id)}
-                onNotify={(message, type = 'success') => pushToast(type, message)} />
-              </div>)}
-              {Array.from(
-                { length: Math.max(0, gridPrefs.size.columns * gridPrefs.size.rows - orderedResources.length) },
-                (_, emptyIndex) => {
-                  const index = orderedResources.length + emptyIndex;
-                  return <div key={`empty-${index}`}
-                    className={`vault-grid-empty-cell ${dropTargetIndex === index ? 'is-drop-target' : ''}`}
-                    role="gridcell" aria-rowindex={Math.floor(index / gridPrefs.size.columns) + 1}
-                    aria-colindex={(index % gridPrefs.size.columns) + 1}
-                    aria-label={`Ô trống, hàng ${Math.floor(index / gridPrefs.size.columns) + 1}, cột ${(index % gridPrefs.size.columns) + 1}`}
-                    data-empty-cell="true"
-                    onDragOver={(event) => {
-                      if (preferences.arrangeMode) {
-                        event.preventDefault();
-                        event.dataTransfer.dropEffect = 'move';
-                      }
-                    }}
-                    onDragEnter={() => { if (preferences.arrangeMode) setDropTargetIndex(index); }}
-                    onDrop={(event) => handleResourceDrop(event, index)} />;
-                }
-              )}
-              </div>
+              <AdaptiveCardGrid items={orderedResources} cols={gridPrefs.size.columns} gridRef={gridRef}
+ gridProps={{role:'grid','aria-label':`Lưới tài nguyên ${gridPrefs.size.columns} cột × ${gridPrefs.size.rows} hàng`,
+ 'aria-colcount':gridPrefs.size.columns,'aria-rowcount':gridPrefs.size.rows,'data-columns':gridPrefs.size.columns,
+ 'data-rows':gridPrefs.size.rows,'data-arranging':preferences.arrangeMode}}
+ renderCard={(resource,rule,index)=><div key={resource.id}
+ className={`vault-resource-grid-item ${dropTargetIndex===index?'is-drop-target':''} ${draggedResourceId===resource.id?'is-dragging':''}`}
+ role="gridcell" aria-rowindex={Math.floor(index/gridPrefs.size.columns)+1}
+ aria-colindex={index%gridPrefs.size.columns+1} data-resource-id={resource.id}
+ draggable={preferences.arrangeMode}
+ onDragStart={event=>{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',resource.id);setDraggedResourceId(resource.id);}}
+ onDragOver={event=>{if(preferences.arrangeMode){event.preventDefault();event.dataTransfer.dropEffect='move';}}}
+ onDragEnter={()=>{if(preferences.arrangeMode)setDropTargetIndex(index);}}
+ onDrop={event=>handleResourceDrop(event,index)}
+ onDragEnd={()=>{setDraggedResourceId(null);setDropTargetIndex(null);}}
+ onKeyDown={event=>handleResourceKeyDown(event,resource.id,index)}
+ tabIndex={preferences.arrangeMode?0:-1}
+ aria-label={preferences.arrangeMode?resource.title+', dùng Alt và phím mũi tên để sắp xếp':undefined}>
+ <AdaptiveResourceCard resource={resource} rule={rule}
+ collection={resource.collectionId?collectionMap.get(resource.collectionId):undefined}
+ onToggleFavorite={toggleFavorite} onTogglePin={togglePin}
+ onEdit={selected=>{setEditingResource(selected);setResourceModalOpen(true);}}
+ onDelete={deleteResource} onTagClick={tag=>setFilter(previous=>({...previous,tag}))}
+ selected={selectedResourceIds.has(resource.id)} onSelectionChange={updateSelection}
+ onDuplicate={id=>void duplicateResource(id)}
+ onNotify={(message,type='success')=>pushToast(type,message)}/>
+ </div>}/>
             </div>}
         </section>
       </main>

@@ -5,9 +5,10 @@ import { getPaperTone } from '../../constants/paperTones';
 import { Collection, VaultResource } from '../../domain/types';
 import { ClipboardService } from '../../services/ClipboardService';
 import { ColorUtils } from '../../utils/ColorUtils';
+import type { CardLayoutRule } from '../../constants/cardLayoutRules';
 
 interface ResourceCardProps {
-  resource: VaultResource; collection?: Collection;
+  resource: VaultResource; collection?: Collection; rule?: CardLayoutRule;
   onToggleFavorite: (id: string) => void | Promise<unknown>; onTogglePin: (id: string) => void | Promise<unknown>;
   onEdit: (resource: VaultResource) => void; onDelete: (id: string) => void | Promise<void>;
   onTagClick: (tag: string) => void; onNotify: (msg: string, type?: 'success' | 'error') => void;
@@ -25,6 +26,7 @@ const formatBytes = (size: number) => {
 export function ResourceCard({
   resource,
   collection,
+  rule,
   onToggleFavorite,
   onTogglePin,
   onEdit,
@@ -173,13 +175,13 @@ export function ResourceCard({
     switch (resource.type) {
       case 'color': {
         const textColor = ColorUtils.getContrastTextColor(resource.hex);
-        return <button type="button" onClick={() => handleCopy(resource.hex, resource.hex)}
-          style={{ backgroundColor: resource.hex, color: textColor }}
-          aria-label={`Sao chép màu ${resource.hex}`}
-          className="vault-card-color paper-button flex w-full flex-col items-center justify-center rounded-xl border border-[var(--vault-line)] px-3 py-3 text-center">
-          <span className="font-mono text-sm font-semibold tracking-wide">{resource.hex}</span>
-          <span className="mt-1 font-mono text-xs opacity-85">{resource.rgb}</span>
-          <span className="mt-0.5 font-mono text-xs opacity-75">{resource.hsl}</span>
+        const colorMode=rule?.colorMode??'full';
+        return <button type="button" onClick={()=>handleCopy(resource.hex,resource.hex)}
+          style={{backgroundColor:resource.hex,color:textColor}} aria-label={`Sao chép màu ${resource.hex}`} title={resource.hex}
+          className={`vault-card-color vault-card-color--${colorMode} paper-button flex w-full items-center justify-center text-center`}>
+          {colorMode==='full'&&<><span className="font-mono text-sm font-semibold tracking-wide">{resource.hex}</span><span className="mt-1 font-mono text-xs opacity-85">{resource.rgb}</span><span className="mt-0.5 font-mono text-xs opacity-75">{resource.hsl}</span></>}
+          {colorMode==='swatch-hex'&&<span className="font-mono text-xs font-semibold tracking-wide">{resource.hex}</span>}
+          {colorMode==='swatch-title'&&<span className="vault-card-color-label text-[10px] font-semibold">{resource.title}</span>}
         </button>;
       }
       case 'link':
@@ -238,13 +240,16 @@ export function ResourceCard({
       showContextMenu(event);
     }}
     data-resource-type={resource.type}
+    data-card-tier={rule?.tier}
+    data-color-mode={rule?.colorMode}
+    data-action-buttons={rule?.showActionButtons}
     style={paperStyle}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-2xl border p-3 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
     <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
       aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
-      className="vault-card-menu-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--vault-glass-border)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-sm"
-      title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>
+      className="vault-card-menu-trigger vault-card-actions-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-[var(--vault-ink)] shadow-none"
+      title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>}
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="vault-card-heading flex shrink-0 items-start pr-10">
         <h3 className="vault-card-title min-w-0 flex-1 text-sm font-semibold leading-snug">

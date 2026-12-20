@@ -127,9 +127,10 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
       for (const preset of presets) {
         await gridDialog.getByRole('button', { name: preset, exact: true }).click();
         await expect(gridButton).toContainText(preset);
-        const gridColumns = await page.locator('.vault-resource-grid').evaluate((grid) =>
-          getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length
-        );
+        const gridColumns = await page.locator('.vault-resource-grid').evaluate((grid) => {
+          const style=getComputedStyle(grid);
+          return style.columnCount!=='auto'?Number(style.columnCount):style.gridTemplateColumns.trim().split(/\s+/).length;
+        });
         const requestedColumns = Number(preset[0]);
         expect(gridColumns, `${theme} ${viewport.width}×${viewport.height} ${preset} columns`)
           .toBe(requestedColumns);
@@ -173,8 +174,8 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
           cardsOutOfBounds: Array.from(document.querySelectorAll<HTMLElement>('.vault-resource-item'))
             .filter((card) => {
               const bounds = card.getBoundingClientRect();
-              return bounds.left < -1 || bounds.right > window.innerWidth + 1 ||
-                card.clientWidth === 0 || Math.abs(bounds.width - bounds.height) > 1;
+              return bounds.left < -1 || bounds.right > window.innerWidth + 1 || card.clientWidth === 0 ||
+                (Number(document.querySelector('.vault-resource-grid')?.getAttribute('data-columns'))>=7 && Math.abs(bounds.width-bounds.height)>1);
             })
             .map((card) => card.querySelector('h3')?.textContent)
         }));
@@ -225,9 +226,10 @@ test('flyout keeps resource previews readable at every grid preset', async ({ pa
     await expect(gridTrigger).toHaveAttribute('aria-expanded', 'true');
     await expect(gridDialog).toBeVisible();
 
-    const columns = await grid.evaluate((element) =>
-      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
-    );
+    const columns = await grid.evaluate((element) => {
+      const style=getComputedStyle(element);
+      return style.columnCount!=='auto'?Number(style.columnCount):style.gridTemplateColumns.trim().split(/\s+/).length;
+    });
     const expectedSize = Number(preset[0]);
     expect(columns, `${preset} flyout columns`).toBe(expectedSize);
     await expect(grid).toHaveAttribute('aria-rowcount', String(expectedSize));
