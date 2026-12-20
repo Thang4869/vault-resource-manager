@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { motion } from 'motion/react';
+import MotionProvider from './motion/MotionProvider.jsx';
 import {
   Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
   Sun, Moon, LayoutGrid, Move, X, Wifi, Volume2, BatteryCharging,
@@ -39,10 +41,9 @@ export default function App() {
   const toastIdRef = useRef(0);
   const [zOrder, setZOrder] = useState([]);
 
-  // Modal state with morph origin
+  // Modal state; Motion links the source card and editor by layoutId.
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
-  const [morphOrigin, setMorphOrigin] = useState({ x: 0, y: 0, scale: 0.9 });
   const [form, setForm] = useState({ type: 'text', title: '', value: '', note: '', pinned: false });
 
   // Quick add bar state
@@ -126,21 +127,8 @@ export default function App() {
 
   const toggleSelectedItem = (id) => setSelectedIds((current) => toggleSelectedIds(current, id));
 
-  // Open modal with card-to-modal morph origin
-  const openModal = useCallback((item = null, e = null) => {
-    if (e && e.currentTarget) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      setMorphOrigin({
-        x: rect.left + rect.width / 2 - cx,
-        y: rect.top + rect.height / 2 - cy,
-        scale: Math.max(0.25, Math.min(0.85, rect.width / 420)),
-      });
-    } else {
-      setMorphOrigin({ x: 0, y: 24, scale: 0.92 });
-    }
-
+  // Open the editor; Motion measures and interpolates the shared element.
+  const openModal = useCallback((item = null) => {
     if (item) {
       setEditingItem(item);
       setForm({
@@ -561,6 +549,7 @@ export default function App() {
   }, [items, flyout]);
 
   return (
+    <MotionProvider enabled={motion.enabled}>
     <div
       style={{
         ...themeVars,
@@ -859,8 +848,10 @@ export default function App() {
                   (item.type === 'color' && !item.note && item.title.length <= 16);
 
                 return (
-                  <div
+                  <motion.div
                     key={item.id}
+                    layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
+                    transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
@@ -888,7 +879,7 @@ export default function App() {
                     }}
                   >
                     {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                  </div>
+                  </motion.div>
                 );
               })}
               {marquee && <div className="pointer-events-none absolute z-[1000] rounded-md border" style={{ left: marquee.left, top: marquee.top, width: marquee.width, height: marquee.height, background: 'color-mix(in srgb, var(--accent) 14%, transparent)', borderColor: 'var(--accent)' }} />}
@@ -905,16 +896,18 @@ export default function App() {
                       (it.type === 'color' && !it.note && it.title.length <= 16)
                   )
                   .map((item) => (
-                    <button
+                    <motion.button
                       key={item.id}
+                      layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
+                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
                       type="button"
-                      onClick={(e) => selectionMode ? toggleSelectedItem(item.id) : openModal(item, e)}
+                      onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition hover:-translate-y-0.5"
                       style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                    </button>
+                    </motion.button>
                   ))}
               </div>
               {/* Adaptive cards */}
@@ -934,9 +927,11 @@ export default function App() {
                       )
                   )
                   .map((item) => (
-                    <div
+                    <motion.div
                       key={item.id}
-                      onClick={(e) => selectionMode ? toggleSelectedItem(item.id) : openModal(item, e)}
+                      layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
+                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
+                      onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       onPointerMove={(e) => {
                         const r = e.currentTarget.getBoundingClientRect();
@@ -952,7 +947,7 @@ export default function App() {
                       }}
                     >
                       {<ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                    </div>
+                    </motion.div>
                   ))}
               </div>
             </div>
@@ -993,7 +988,7 @@ export default function App() {
         </button>
       </div>
 
-      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} morphOrigin={morphOrigin} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motion.enabled && motion.morphTransition} />
+      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motion.enabled && motion.morphTransition} sharedElementMotionEnabled={motion.sharedElementMorph} />
       {settingsOpen && (
         <SettingsPanel
           motion={motion}
@@ -1005,5 +1000,6 @@ export default function App() {
       )}
       <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} motionEnabled={motion.enabled && motion.toastMotion} />
     </div>
+    </MotionProvider>
   );
 }

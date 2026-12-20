@@ -142,69 +142,6 @@ body { min-width: 320px; }
     border-color var(--vault-motion-base) var(--vault-ease-standard);
 }
 
-.vault-motion-morph .vault-modal-overlay {
-  animation: vault-modal-overlay-in 180ms ease-out both;
-}
-
-.vault-motion-morph .vault-modal-overlay.is-exiting {
-  animation: vault-modal-overlay-out 160ms ease-in both;
-  pointer-events: none;
-}
-
-.vault-motion-morph .vault-modal-panel {
-  transform-origin: center center;
-  animation: vault-modal-morph-in 280ms var(--vault-morph-ease) both;
-}
-
-.vault-motion-morph .vault-modal-overlay.is-exiting .vault-modal-panel {
-  animation: vault-modal-morph-out 160ms ease-in both;
-}
-
-@keyframes vault-modal-overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes vault-modal-overlay-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes vault-modal-morph-in {
-  from {
-    opacity: 0;
-    transform: translate(var(--ox, 0px), var(--oy, 20px)) scale(var(--os, 0.85));
-  }
-  to {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-}
-
-@keyframes vault-modal-morph-out {
-  from { opacity: 1; transform: translate(0, 0) scale(1); }
-  to {
-    opacity: 0;
-    transform: translate(var(--ox, 0px), var(--oy, 20px)) scale(var(--os, 0.85));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vault-morph-shell,
-  .vault-morph-indicator,
-  .vault-glass-input {
-    transition-duration: 1ms !important;
-    will-change: auto;
-  }
-
-  .vault-modal-overlay,
-  .vault-modal-panel,
-  .vault-modal-overlay.is-exiting .vault-modal-panel {
-    animation: none !important;
-  }
-}
-
-
 /* User-controlled motion preferences. Interactions remain fully functional when motion is off. */
 .vault-motion-off,
 .vault-motion-off *,
