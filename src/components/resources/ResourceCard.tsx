@@ -242,6 +242,7 @@ export function ResourceCard({
     data-resource-type={resource.type}
     data-card-tier={rule?.tier}
     data-color-mode={rule?.colorMode}
+    data-image-aspect={rule?.imageAspect}
     data-action-buttons={rule?.showActionButtons}
     style={paperStyle}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-2xl border p-3 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
@@ -257,27 +258,27 @@ export function ResourceCard({
             className="vault-card-title-open w-full text-left">{resource.title}</button>
         </h3>
       </div>
-      {(collection || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
+      {((rule?.showCollection !== false && collection) || onSelectionChange) && <div className="vault-card-meta mt-2 flex min-w-0 items-center gap-2">
         {onSelectionChange && <label className="vault-card-select-control inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
           <input type="checkbox" checked={selected}
             onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
             aria-label={`${selected ? 'Bỏ chọn' : 'Chọn'} ${resource.title}`}
             className="vault-card-select h-4 w-4 rounded border-[#b9ad99] accent-[#76634b]" />
         </label>}
-        {collection && <>
+        {rule?.showCollection !== false && collection && <>
           <span className="vault-collection-dot h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: collection.color }} title={collection.name} aria-label={collection.name} />
           <span className="vault-card-collection min-w-0 flex-1 break-words text-xs text-[var(--vault-muted)]">{collection.name}</span>
         </>}
       </div>}
-      {(isPinned || isFavorite) && <div className="vault-card-status mt-1 flex items-center justify-end gap-1.5">
+      {(isPinned || isFavorite) && rule?.showInlineMetaIcons !== false && <div className="vault-card-status mt-1 flex items-center justify-end gap-1.5">
         {isPinned && <Pin className="h-3.5 w-3.5 text-[#8C724D] dark:text-[#CEB388]" aria-label="Đã ghim" />}
         {isFavorite && <Heart className="h-3.5 w-3.5 fill-current text-[#8F6558] dark:text-[#CCA295]" aria-label="Yêu thích" />}
       </div>}
       <div className="vault-card-scroll mt-1 min-h-0 flex-1">
-        {resource.description && <p className="vault-card-description mb-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
+        {rule?.showDescription !== false && resource.description && <p className="vault-card-description mb-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
         <div className={`vault-card-body vault-card-body--${resource.type} min-w-0`}>{renderBody()}</div>
-        {resource.tags.length > 0 && <div className="vault-card-tags mt-2 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
-          {resource.tags.map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
+        {rule?.showTags !== false && resource.tags.length > 0 && <div className="vault-card-tags mt-2 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
+          {resource.tags.slice(0, rule?.maxTags ?? resource.tags.length).map((tag) => <button key={tag} type="button" onClick={() => onTagClick(tag)}
             className="paper-button max-w-full break-words rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] px-2.5 py-1 text-xs text-[var(--vault-muted)] hover:text-[var(--vault-ink)]">#{tag}</button>)}
         </div>}
       </div>
