@@ -678,6 +678,9 @@ test('resource cards keep note, image, color, link and code content readable at 
   await createResource('Note', 'Card content regression note', 'Một ý tưởng, prompt hay điều cần nhớ...', noteContent);
   await createResource('Link', 'Card content regression link', 'https://example.com', linkUrl);
   await createResource('Màu', 'Card content regression color', '#6E5B45 hoặc rgb(110, 91, 69)', '#6E5B45');
+  const colorResourceId = await page.getByRole('heading', { name: 'Card content regression color', exact: true })
+    .locator('xpath=ancestor::article').getAttribute('data-resource-id');
+  expect(colorResourceId).toBeTruthy();
   await createResource('Code', 'Card content regression code', 'Dán đoạn mã tại đây...', codeContent);
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
@@ -705,7 +708,9 @@ test('resource cards keep note, image, color, link and code content readable at 
       'Card content regression code',
       'Card content regression image'
     ]) {
-      const card = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
+      const card = title === 'Card content regression color'
+        ? page.locator(`article[data-resource-id="${colorResourceId}"]`)
+        : page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::article');
       await expect(card).toBeVisible();
       const metrics = await card.locator('.vault-card-body').evaluate((body) => {
         const scroll = body.closest('.vault-card-scroll');
