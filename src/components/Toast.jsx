@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -21,8 +21,13 @@ const TOAST_VARIANTS = {
 function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
   const [remaining, setRemaining] = useState(toast.duration);
   const [exiting, setExiting] = useState(false);
+  const motionEnabledRef = useRef(motionEnabled);
   const variant = TOAST_VARIANTS[toast.type] ?? TOAST_VARIANTS.info;
   const { Icon } = variant;
+
+  useEffect(() => {
+    motionEnabledRef.current = motionEnabled;
+  }, [motionEnabled]);
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -35,7 +40,7 @@ function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
       if (nextRemaining === 0) {
         window.clearInterval(interval);
         const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-        if (!motionEnabled || prefersReducedMotion) {
+        if (!motionEnabledRef.current || prefersReducedMotion) {
           onDismiss(toast.id);
           return;
         }
@@ -48,7 +53,7 @@ function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
       window.clearInterval(interval);
       window.clearTimeout(exitTimeout);
     };
-  }, [toast.id, toast.duration, onDismiss, motionEnabled]);
+  }, [toast.id, toast.duration, onDismiss]);
 
   return (
     <div
