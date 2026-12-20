@@ -246,7 +246,7 @@ export function ResourceCard({
     style={paperStyle}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-auto min-h-0 flex-col rounded-2xl border p-3 transition-[transform,opacity] ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
-    <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
+    {rule?.showActionButtons !== 'none' && <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
       aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
       className="vault-card-menu-trigger vault-card-actions-trigger paper-button absolute right-2 top-2 z-20 inline-flex h-7 w-7 items-center justify-center rounded-lg border-0 bg-transparent text-[var(--vault-ink)] shadow-none"
       title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>}
