@@ -57,8 +57,8 @@ export default function SettingsPanel({ motion, onMotionChange, onExportJson, on
             <Toggle
               checked={motion.enabled}
               onChange={(enabled) => onMotionChange({ ...motion, enabled })}
-              label="Bật toàn bộ hiệu ứng"
-              description="Tắt mục này sẽ loại bỏ animation và transition do VAULT tạo ra."
+              label="Motion tổng"
+              description="Tắt mục này để loại bỏ toàn bộ animation và transition của VAULT."
             />
             <div className="space-y-2 pl-3">
               {MOTION_OPTIONS.map(({ key, label, description, Icon }) => (
