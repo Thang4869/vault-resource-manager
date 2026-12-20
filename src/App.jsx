@@ -63,7 +63,7 @@ export default function App() {
       id: ++toastIdRef.current,
       message,
       type: options.type ?? 'success',
-      duration: options.duration ?? (options.undoItem ? 6000 : 3500),
+      duration: options.duration ?? (options.undoItem || options.undoItems?.length ? 6000 : 3500),
       undoItem: options.undoItem ?? null,
       undoBeforeId: options.undoBeforeId ?? null,
       undoAfterId: options.undoAfterId ?? null,
@@ -316,7 +316,7 @@ export default function App() {
   });
 
   const handleBoardPointerDown = (event) => {
-    if (!selectionMode || event.target !== event.currentTarget) return;
+    if (event.button !== 0 || !selectionMode || event.target !== event.currentTarget) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const startX = event.clientX - rect.left;
     const startY = event.clientY - rect.top;
@@ -361,6 +361,7 @@ export default function App() {
   };
 
   const handlePointerDown = (e, item) => {
+    if (e.button !== 0) return;
     if (selectionMode) {
       toggleSelectedItem(item.id);
       return;
@@ -766,7 +767,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setFlyout((v) => !v)
+            onClick={() => setFlyout((v) => !v)}
             className="grid h-8 w-8 place-items-center rounded-xl border transition"
             style={{
               background: flyout ? 'var(--glass-strong)' : 'transparent',
