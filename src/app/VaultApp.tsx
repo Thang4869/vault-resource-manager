@@ -156,6 +156,7 @@ function VaultAppContent() {
     }] : [])] : [])
   ];
   const gridStyle = GridConfigUtils.cssVariables(gridPrefs.size);
+  const orderedResourceIndexes = new Map(orderedResources.map((resource, index) => [resource.id, index]));
   const updateSelection = (resourceId: string, selected: boolean) => {
     setSelectedResourceIds((current) => {
       const next = new Set(current);
@@ -360,7 +361,7 @@ function VaultAppContent() {
  gridProps={{role:'grid','aria-label':`Lưới tài nguyên ${gridPrefs.size.columns} cột × ${gridPrefs.size.rows} hàng`,
  'aria-colcount':gridPrefs.size.columns,'aria-rowcount':gridPrefs.size.rows,'data-columns':gridPrefs.size.columns,
  'data-rows':gridPrefs.size.rows,'data-arranging':preferences.arrangeMode}}
- renderCard={(resource,rule,index)=><div key={resource.id}
+ renderCard={(resource,rule)=>{const index=orderedResourceIndexes.get(resource.id) ?? 0; return <div key={resource.id}
  className={`vault-resource-grid-item ${dropTargetIndex===index?'is-drop-target':''} ${draggedResourceId===resource.id?'is-dragging':''}`}
  role="gridcell" aria-rowindex={Math.floor(index/gridPrefs.size.columns)+1}
  aria-colindex={index%gridPrefs.size.columns+1} data-resource-id={resource.id}
@@ -381,7 +382,7 @@ function VaultAppContent() {
  selected={selectedResourceIds.has(resource.id)} onSelectionChange={updateSelection}
  onDuplicate={id=>void duplicateResource(id)}
  onNotify={(message,type='success')=>pushToast(type,message)}/>
- </div>}/>
+ </div>;}}/>
             </div>}
         </section>
       </main>
