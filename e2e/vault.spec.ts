@@ -217,8 +217,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
           .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
         expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
-          .toEqual([]);
-      }
+          .toEqual([]);      }
       await page.keyboard.press('Escape');
       await expect(gridDialog).toHaveCount(0);
     }
@@ -437,8 +436,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
     const bounds = element.getBoundingClientRect();
     const color = style.backgroundColor;
     const channels = color.match(/[0-9.]+/g)?.map(Number) ?? [];
-    return {
-      backgroundColor: color,
+    return {      backgroundColor: color,
       alpha: channels.length >= 4 ? channels[3] : 1,
       left: bounds.left,
       top: bounds.top,
@@ -658,7 +656,6 @@ test('arrange mode moves cards by keyboard and persists their positions', async 
     items.map((item) => item.getAttribute('data-resource-id'))
   )).toEqual(movedOrder);
 });
-
 test('resource cards keep note, image, color, link and code content readable at every density', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop card-density acceptance workflow');
   await page.goto('/');
@@ -715,7 +712,8 @@ test('resource cards keep note, image, color, link and code content readable at 
       const metrics = await card.locator('.vault-card-body').evaluate((body) => {
         const scroll = body.closest('.vault-card-scroll');
         const article = body.closest('article');
-        const bounds = article?.getBoundingClientRect();
+        const tile = article?.closest('.vault-resource-grid-item');
+        const bounds = tile?.getBoundingClientRect();
         const style = scroll ? getComputedStyle(scroll) : null;
         return {
           overflowY: style?.overflowY,
@@ -786,4 +784,3 @@ test('quick scratchpad accepts pasted images and preserves pasted text', async (
   });
   await expect(page.locator('[data-resource-type="image"]')).toBeVisible();
 });
-
