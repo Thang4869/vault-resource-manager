@@ -9,7 +9,15 @@ export default function ResourceCardContent({ item, compact = false, copiedId, o
 
     if (isShortPill && compact) {
       return (
-        <div className="flex items-center gap-2">
+        <div
+          className="flex items-center gap-2"
+          title={item.type === 'color' ? 'Nhấp chuột phải để sao chép mã màu' : undefined}
+          onContextMenu={item.type === 'color' ? (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onCopy(item, event);
+          } : undefined}
+        >
           {item.type === 'color' ? (
             <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15" style={{ background: item.value }} />
           ) : (

@@ -78,7 +78,7 @@ function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
 
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold leading-5">{toast.message}</p>
-        {toast.undoItem && (
+        {(toast.undoItem || toast.undoItems?.length > 0) && (
           <button
             type="button"
             onClick={() => onUndo(toast.id)}

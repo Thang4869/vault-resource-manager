@@ -7,8 +7,9 @@ import {
 import { INITIAL_ITEMS, MUTED_SWATCHES } from './constants/board.js';
 import {
   normalizeUrl, getDomain, detectTypeFromText, safeLoad, safeSave, copyText,
-  computeAutoPositions, hexToVarName,
+  computeAutoPositions,
 } from './utils/boardUtils.js';
+import { toggleSelectedIds, restoreDeletedResources } from './utils/selection.js';
 import ResourceCardContent from './components/ResourceCardContent.jsx';
 import Toast from './components/Toast.jsx';
 import ResourceEditor from './components/ResourceEditor.jsx';
@@ -27,6 +28,10 @@ export default function App() {
   const [motion, setMotion] = useState(() => normalizeMotionSettings(saved?.motion));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [importMode, setImportMode] = useState('merge');
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [marquee, setMarquee] = useState(null);
+  const marqueeRef = useRef(null);
   const [filterType, setFilterType] = useState('all'); // 'all' | 'link' | 'text' | 'color'
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
@@ -58,11 +63,12 @@ export default function App() {
       id: ++toastIdRef.current,
       message,
       type: options.type ?? 'success',
-      duration: options.duration ?? (options.undoItem ? 6000 : 3500),
+      duration: options.duration ?? (options.undoItem || options.undoItems?.length ? 6000 : 3500),
       undoItem: options.undoItem ?? null,
       undoBeforeId: options.undoBeforeId ?? null,
       undoAfterId: options.undoAfterId ?? null,
       undoIndex: options.undoIndex ?? null,
+      undoItems: options.undoItems ?? null,
     };
 
     setToasts((current) => [...current.slice(-4), nextToast]);
@@ -108,6 +114,17 @@ export default function App() {
     }),
     [items]
   );
+
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
+  useEffect(() => {
+    setSelectedIds((current) => {
+      const visibleIds = current.filter((id) => filteredItems.some((item) => item.id === id));
+      return visibleIds.length === current.length ? current : visibleIds;
+    });
+  }, [filteredItems]);
+
+  const toggleSelectedItem = (id) => setSelectedIds((current) => toggleSelectedIds(current, id));
 
   // Open modal with card-to-modal morph origin
   const openModal = useCallback((item = null, e = null) => {
@@ -205,31 +222,23 @@ export default function App() {
 
   const handleUndo = (toastId) => {
     const targetToast = toasts.find((toastItem) => toastItem.id === toastId);
-    if (!targetToast?.undoItem) return;
+    if (!targetToast?.undoItem && !targetToast?.undoItems?.length) return;
+
+    if (targetToast.undoItems?.length) {
+      setItems((current) => restoreDeletedResources(current, targetToast.undoItems));
+      dismissToast(toastId);
+      showToast(`Đã khôi phục ${targetToast.undoItems.length} mục`, { type: 'info', duration: 2200 });
+      return;
+    }
 
     const { undoItem, undoBeforeId, undoAfterId, undoIndex } = targetToast;
     setItems((current) => {
       if (current.some((item) => item.id === undoItem.id)) return current;
-
-      const beforeIndex = undoBeforeId
-        ? current.findIndex((item) => item.id === undoBeforeId)
-        : -1;
-      const afterIndex = undoAfterId
-        ? current.findIndex((item) => item.id === undoAfterId)
-        : -1;
-      const insertAt = beforeIndex >= 0
-        ? beforeIndex
-        : afterIndex >= 0
-        ? afterIndex + 1
-        : Math.min(undoIndex ?? current.length, current.length);
-
-      return [
-        ...current.slice(0, insertAt),
-        undoItem,
-        ...current.slice(insertAt),
-      ];
+      const beforeIndex = undoBeforeId ? current.findIndex((item) => item.id === undoBeforeId) : -1;
+      const afterIndex = undoAfterId ? current.findIndex((item) => item.id === undoAfterId) : -1;
+      const insertAt = beforeIndex >= 0 ? beforeIndex : afterIndex >= 0 ? afterIndex + 1 : Math.min(undoIndex ?? current.length, current.length);
+      return [...current.slice(0, insertAt), undoItem, ...current.slice(insertAt)];
     });
-
     dismissToast(toastId);
     showToast(`Đã hoàn tác "${undoItem.title}"`, { type: 'info', duration: 2200 });
   };
@@ -275,7 +284,16 @@ export default function App() {
   // Global keyboard shortcuts (Alt+V flyout, Ctrl+V smart paste outside input, Esc close modal)
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && modalOpen) setModalOpen(false);
+      if (e.key === 'Escape') {
+        if (modalOpen) setModalOpen(false);
+        if (settingsOpen) setSettingsOpen(false);
+        if (selectionMode) {
+          setSelectionMode(false);
+          setSelectedIds([]);
+          setMarquee(null);
+          marqueeRef.current = null;
+        }
+      }
       if (e.altKey && e.key.toLowerCase() === 'v') {
         e.preventDefault();
         setFlyout((v) => !v);
@@ -297,12 +315,57 @@ export default function App() {
     };
   });
 
+  const handleBoardPointerDown = (event) => {
+    if (event.button !== 0 || !selectionMode || event.target !== event.currentTarget) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const startX = event.clientX - rect.left;
+    const startY = event.clientY - rect.top;
+    marqueeRef.current = { startX, startY, pointerId: event.pointerId };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setMarquee({ left: startX, top: startY, width: 0, height: 0 });
+  };
+
+  const handleBoardPointerMove = (event) => {
+    const start = marqueeRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    setMarquee({ left: Math.min(start.startX, x), top: Math.min(start.startY, y), width: Math.abs(x - start.startX), height: Math.abs(y - start.startY) });
+  };
+
+  const handleBoardPointerUp = (event) => {
+    const start = marqueeRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const boardRect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - boardRect.left;
+    const y = event.clientY - boardRect.top;
+    const left = boardRect.left + Math.min(start.startX, x);
+    const right = boardRect.left + Math.max(start.startX, x);
+    const top = boardRect.top + Math.min(start.startY, y);
+    const bottom = boardRect.top + Math.max(start.startY, y);
+    const ids = [...event.currentTarget.querySelectorAll('[data-resource-id]')]
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top;
+      })
+      .map((element) => element.getAttribute('data-resource-id'));
+    setSelectedIds(ids);
+    marqueeRef.current = null;
+    setMarquee(null);
+  };
+
   // Free board pointer drag handlers
   const bringToFront = (id) => {
     setZOrder((prev) => [...prev.filter((x) => x !== id), id]);
   };
 
   const handlePointerDown = (e, item) => {
+    if (e.button !== 0) return;
+    if (selectionMode) {
+      toggleSelectedItem(item.id);
+      return;
+    }
     if (viewMode !== 'board') return;
     if (e.target.closest('button') || e.target.closest('a')) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -346,6 +409,7 @@ export default function App() {
   };
 
   const handlePointerUp = (e, item) => {
+    if (selectionMode) return;
     const drag = dragRef.current;
     if (drag && drag.id === item.id) {
       const wasClick = !drag.moved;
@@ -377,6 +441,27 @@ export default function App() {
     setItems((prev) => prev.map((it) => (it.id === id ? { ...it, pinned: !it.pinned } : it)));
   };
 
+  const handleCopySelected = () => {
+    const selectedItems = items.filter((item) => selectedIdSet.has(item.id));
+    if (!selectedItems.length) return;
+    copyText(selectedItems.map((item) => item.value || item.title).join('\n'));
+    showToast(`Đã sao chép ${selectedItems.length} mục`, { type: 'copy' });
+  };
+
+  const handleDeleteSelected = () => {
+    const deletedEntries = items.reduce((entries, item, index) => {
+      if (selectedIdSet.has(item.id)) entries.push({ item, index });
+      return entries;
+    }, []);
+    if (!deletedEntries.length || !window.confirm(`Xóa ${deletedEntries.length} tài nguyên đã chọn?`)) return;
+    setItems((current) => current.filter((item) => !selectedIdSet.has(item.id)));
+    setSelectedIds([]);
+    setSelectionMode(false);
+    setMarquee(null);
+    marqueeRef.current = null;
+    showToast(`Đã xóa ${deletedEntries.length} mục`, { type: 'delete', undoItems: deletedEntries });
+  };
+
   // Export JSON
   const handleExportJson = () => {
     const backup = {
@@ -393,19 +478,6 @@ export default function App() {
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
     showToast(`Đã tải bản sao lưu ${items.length} mục`);
-  };
-
-  // Export CSS Color Variables
-  const handleExportCss = () => {
-    const colors = items.filter((i) => i.type === 'color');
-    if (!colors.length) {
-      showToast('Chưa có mã màu nào');
-      return;
-    }
-    const lines = colors.map((c, idx) => `  --${hexToVarName(c.title, idx)}: ${c.value};`);
-    const css = `:root {\n${lines.join('\n')}\n}`;
-    copyText(css);
-    showToast(`Đã chép ${colors.length} biến màu CSS`);
   };
 
   const requestImportJson = (mode) => {
@@ -678,6 +750,23 @@ export default function App() {
 
           <button
             type="button"
+            onClick={() => {
+              setSelectionMode((active) => !active);
+              setSelectedIds([]);
+              setMarquee(null);
+              marqueeRef.current = null;
+            }}
+            aria-pressed={selectionMode}
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-[11.5px] font-medium transition"
+            style={{ background: selectionMode ? 'var(--glass-strong)' : 'transparent', borderColor: selectionMode ? 'var(--border-strong)' : 'var(--border)' }}
+            title="Bật chế độ chọn nhiều thẻ"
+          >
+            <Check className="h-3.5 w-3.5" />
+            {!flyout && <span>{selectionMode ? 'Đang chọn' : 'Chọn nhiều'}</span>}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setFlyout((v) => !v)}
             className="grid h-8 w-8 place-items-center rounded-xl border transition"
             style={{
@@ -736,6 +825,15 @@ export default function App() {
         </div>
 
         {/* Content Area: Free Board OR Compact Smart Grid */}
+        {selectionMode && (
+          <div className="mt-2 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={{ background: 'var(--glass-strong)', borderColor: 'var(--border)' }}>
+            <span className="mr-auto font-semibold">{selectedIds.length} đã chọn</span>
+            <button type="button" onClick={handleCopySelected} disabled={!selectedIds.length} className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 disabled:opacity-40" style={{ borderColor: 'var(--border)' }}><Copy className="h-3.5 w-3.5" /> Sao chép</button>
+            <button type="button" onClick={handleDeleteSelected} disabled={!selectedIds.length} className="inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 disabled:opacity-40" style={{ borderColor: 'var(--border)' }}><Trash2 className="h-3.5 w-3.5" /> Xóa</button>
+            <button type="button" onClick={() => setSelectedIds([])} disabled={!selectedIds.length} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 disabled:opacity-40" title="Bỏ chọn tất cả"><X className="h-3.5 w-3.5" /> Bỏ chọn</button>
+          </div>
+        )}
+
         <main className="vault-glass-surface mt-2 flex-1 overflow-auto rounded-2xl border" style={{ borderColor: 'var(--border)', background: 'rgba(255,252,245,0.08)' }}>
           {filteredItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center opacity-70">
@@ -744,7 +842,15 @@ export default function App() {
               <p className="text-xs">Dán trực tiếp link, mã #HEX hoặc nhấn Thêm để bắt đầu.</p>
             </div>
           ) : viewMode === 'board' ? (
-            <div ref={boardRef} className="relative w-full" style={{ height: boardHeight }}>
+            <div
+              ref={boardRef}
+              className="relative w-full"
+              style={{ height: boardHeight, touchAction: selectionMode ? 'none' : 'auto' }}
+              onPointerDown={handleBoardPointerDown}
+              onPointerMove={handleBoardPointerMove}
+              onPointerUp={handleBoardPointerUp}
+              onPointerCancel={handleBoardPointerUp}
+            >
               {filteredItems.map((item) => {
                 const isDragging = draggingId === item.id;
                 const zIdx = 10 + Math.max(0, zOrder.indexOf(item.id));
@@ -758,9 +864,9 @@ export default function App() {
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
-                    className={`vault-glass-card vault-glass-surface group absolute cursor-grab overflow-hidden rounded-2xl border active:cursor-grabbing ${
-                      isShort ? 'px-3 py-2' : 'p-2.5'
-                    }`}
+                    className={`vault-resource-card vault-glass-card vault-glass-surface group absolute overflow-hidden rounded-2xl border ${selectionMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isShort ? 'px-3 py-2' : 'p-2.5'}`}
+                    data-resource-id={item.id}
+                    data-selected={selectedIdSet.has(item.id) ? 'true' : 'false'}
                     data-dragging={isDragging ? 'true' : 'false'}
                     style={{
                       left: item.x ?? 24,
@@ -769,7 +875,9 @@ export default function App() {
                       maxWidth: 280,
                       zIndex: isDragging ? 999 : zIdx,
                       background: isDragging ? 'var(--card-hover)' : 'var(--card)',
-                      borderColor: isDragging || item.pinned ? 'var(--border-strong)' : 'var(--border)',
+                      borderColor: selectedIdSet.has(item.id) || isDragging || item.pinned ? 'var(--accent)' : 'var(--border)',
+                      outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none',
+                      outlineOffset: 2,
                       boxShadow: isDragging
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
@@ -783,6 +891,7 @@ export default function App() {
                   </div>
                 );
               })}
+              {marquee && <div className="pointer-events-none absolute z-[1000] rounded-md border" style={{ left: marquee.left, top: marquee.top, width: marquee.width, height: marquee.height, background: 'color-mix(in srgb, var(--accent) 14%, transparent)', borderColor: 'var(--accent)' }} />}
             </div>
           ) : (
             /* Zero-waste Compact Smart View */
@@ -799,9 +908,10 @@ export default function App() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={(e) => openModal(item, e)}
+                      onClick={(e) => selectionMode ? toggleSelectedItem(item.id) : openModal(item, e)}
+                      aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition hover:-translate-y-0.5"
-                      style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+                      style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
                     </button>
@@ -826,7 +936,8 @@ export default function App() {
                   .map((item) => (
                     <div
                       key={item.id}
-                      onClick={(e) => openModal(item, e)}
+                      onClick={(e) => selectionMode ? toggleSelectedItem(item.id) : openModal(item, e)}
+                      aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       onPointerMove={(e) => {
                         const r = e.currentTarget.getBoundingClientRect();
                         e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -835,7 +946,8 @@ export default function App() {
                       className="vault-glass-card vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition hover:-translate-y-0.5"
                       style={{
                         background: 'var(--card)',
-                        borderColor: 'var(--border)',
+                        borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)',
+                        outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none',
                         boxShadow: 'inset 0 1px 0 var(--rim)',
                       }}
                     >
@@ -852,7 +964,7 @@ export default function App() {
           <span>
             {counts.all} mục · {counts.link} link · {counts.text} chữ · {counts.color} màu
           </span>
-          <span>{viewMode === 'board' ? 'Kéo thả tự do • Nhấp để sửa' : 'Xếp gọn thông minh'}</span>
+          <span>{selectionMode ? (viewMode === 'board' ? 'Kéo trên vùng trống để khoanh chọn' : 'Nhấp thẻ để chọn hoặc bỏ chọn') : (viewMode === 'board' ? 'Kéo thả tự do • Nhấp để sửa' : 'Xếp gọn thông minh')}</span>
         </footer>
       </div>
 
@@ -888,7 +1000,6 @@ export default function App() {
           onMotionChange={setMotion}
           onExportJson={handleExportJson}
           onImportJson={requestImportJson}
-          onExportCss={handleExportCss}
           onClose={() => setSettingsOpen(false)}
         />
       )}
