@@ -929,3 +929,20 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 /* Swatch tiles own their aspect ratio at the article boundary, not only the button. */
 .vault-resource-item[data-card-tier="compact"][data-resource-type="color"]{aspect-ratio:4/3}
 .vault-resource-item[data-card-tier="micro"].vault-resource-item--swatch-only{aspect-ratio:1/1}
+
+
+/* Compact image cards use an absolute, full-bleed preview inside a square tile. */
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"],
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"]{position:relative;aspect-ratio:1/1;padding:0!important;border:0!important;background:transparent!important;overflow:hidden}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"]>.relative,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"]>.relative{position:relative;height:100%;min-height:0;flex:1 1 auto}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-scroll,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-scroll{position:absolute;inset:0;display:block!important;height:100%;min-height:0;margin:0!important;overflow:hidden}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-body,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-body,
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image,
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{height:100%;width:100%;min-height:0}
+.vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image figcaption,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image figcaption{display:none!important}
