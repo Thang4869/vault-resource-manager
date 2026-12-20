@@ -12,6 +12,7 @@ test('preserves valid individual preferences and repairs invalid values', () => 
     paperLift: false,
     ambientMotion: 'yes',
     staggerReveal: true,
+    sharedElementMorph: false,
   }), {
     enabled: false,
     paperLift: false,
