@@ -240,6 +240,7 @@ export function AdaptiveResourceCard({
       showContextMenu(event);
     }}
     data-resource-type={resource.type}
+    data-resource-id={resource.id}
     data-card-tier={rule?.tier}
     data-color-mode={rule?.colorMode}
     data-image-aspect={rule?.imageAspect}
