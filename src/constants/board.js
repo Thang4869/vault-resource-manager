@@ -1,7 +1,5 @@
 export const STORAGE_KEY = 'vault_glass_board_v1';
 
-const STORAGE_KEY = 'vault_glass_board_v1';
-
 export const MUTED_SWATCHES = ['#8C775D', '#9C8B74', '#7F8472', '#A08270', '#7B776F', '#B29B7B'];
 
 export const INITIAL_ITEMS = [
