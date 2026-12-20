@@ -177,8 +177,7 @@
   font-size: var(--tile-title-size);
   line-height: 1.15;
   overflow-wrap: anywhere;
-}
-.vault-app .vault-card-title-open {
+}.vault-app .vault-card-title-open {
   display: -webkit-box;
   overflow: hidden;
   padding: 0;
@@ -357,8 +356,7 @@
 
   .vault-app .vault-card-title-open {
     display: block;
-    white-space: nowrap;    text-overflow: ellipsis;
-  }
+    white-space: nowrap;    text-overflow: ellipsis;  }
 
   .vault-app .vault-card-scroll {
     display: none;
@@ -537,8 +535,7 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 5px 12px rgba(75,58,38,.18);
 }
 :root[data-theme='dark'] .logo-paper {
-  background: linear-gradient(145deg, #9A8260 0%, #6F5A3E 100%);
-}
+  background: linear-gradient(145deg, #9A8260 0%, #6F5A3E 100%);}
 
 .vault-app .vault-dynamic-dot { box-shadow: 0 0 0 3px rgba(164,170,148,.16); }
 .vault-app .vault-dynamic-dot--success { background: #A4AA94; }
@@ -645,4 +642,4 @@
 .vault-app .vault-resource-item--color[data-color-mode='swatch-title'] .vault-card-color-label{display:block!important;min-width:0;font-size:10px!important;line-height:1.2;visibility:visible;opacity:1}
 
 /* Compact grid rows follow the available tile width, not the tallest card content. */
-.vault-app .vault-resource-grid--grid{grid-auto-rows:calc((100cqi - (var(--adaptive-grid-gap,8px) * (var(--grid-cols) - 1))) / var(--grid-cols));align-items:stretch}
+.vault-app .vault-resource-grid--grid{grid-auto-rows:var(--adaptive-tile-size);align-items:stretch}
