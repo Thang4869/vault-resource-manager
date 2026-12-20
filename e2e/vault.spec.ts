@@ -735,7 +735,7 @@ test('resource cards keep note, image, color, link and code content readable at 
       }
       if (title.endsWith('image')) {
         const imageMetrics = await card.evaluate((article) => {
-          const selectors = ['article', '.relative', '.vault-card-scroll', '.vault-card-body', '.vault-card-image', '.vault-card-image-frame', 'img'];
+          const selectors = ['article', '.relative', '.vault-card-scroll', '.vault-card-image-scroll', '.vault-card-body', '.vault-card-image', '.vault-card-image-frame', 'img'];
           return selectors.map((selector) => {
             const element = selector === 'article' ? article : article.querySelector<HTMLElement>(selector);
             const style = element ? getComputedStyle(element) : null;
