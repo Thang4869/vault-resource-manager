@@ -11,7 +11,16 @@ export default function ResourceCardContent({ item, compact = false, copiedId, o
       return (
         <div className="flex items-center gap-2">
           {item.type === 'color' ? (
-            <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15" style={{ background: item.value }} />
+            <span
+              className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+              style={{ background: item.value }}
+              title="Nhấp chuột phải để sao chép mã màu"
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onCopy(item, event);
+              }}
+            />
           ) : (
             <FileText className="h-3.5 w-3.5 shrink-0 opacity-65" />
           )}
