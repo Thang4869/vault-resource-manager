@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import { getCardRule, type CardLayoutRule } from '../../constants/cardLayoutRules';
 interface AdaptiveCardGridProps<T extends {id:string}>{
- items:T[]; cols:number; renderCard:(item:T,rule:CardLayoutRule,index:number)=>ReactNode;
+ items:T[]; cols:number; renderCard:(item:T,rule:CardLayoutRule)=>ReactNode;
  gridRef?:Ref<HTMLDivElement>; gridProps?:HTMLAttributes<HTMLDivElement> & {
   'data-columns'?:number; 'data-rows'?:number; 'data-arranging'?:boolean;
  };
@@ -16,7 +16,7 @@ export function AdaptiveCardGrid<T extends {id:string}>({items,cols,renderCard,g
  return <div {...gridProps} ref={gridRef}
   className={'vault-resource-grid vault-resource-grid--'+rule.layoutMode+' '+(gridProps?.className??'')}
   style={{...layoutStyle,...gridProps?.style} as CSSProperties} data-layout-mode={rule.layoutMode} data-grid-preset={rule.preset}>
-  {items.map((item,index)=>renderCard(item,rule,index))}
+  {items.map((item,index)=><React.Fragment key={item.id}>{renderCard(item,rule)}</React.Fragment>)}
   {Array.from({length:Math.max(0,cols*cols-items.length)},(_,offset)=>{
    const index=items.length+offset;
    return <div key={'empty-'+index} className="vault-grid-empty-cell" role="gridcell"
