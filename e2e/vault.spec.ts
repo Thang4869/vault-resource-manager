@@ -16,6 +16,35 @@ test('first launch seeds exactly once and command palette searches', async ({ pa
   await expect(palette).toHaveCount(0);
 });
 
+test('color cards progressively collapse across all density tiers', async ({ page }) => {
+  await page.goto('/');
+  const colorCard = page.locator('.vault-resource-grid .vault-resource-item--color').first();
+  await expect(colorCard).toBeVisible();
+  const gridTrigger = page.getByRole('button', { name: 'Điều chỉnh lưới' });
+  await gridTrigger.click();
+  const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
+
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'full');
+  await expect(colorCard.locator('.vault-card-color')).toContainText(/#[0-9a-f]{6}/i);
+
+  await gridDialog.getByRole('button', { name: '5×5', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'swatch-hex');
+  await expect(colorCard.locator('.vault-card-color')).toContainText(/#[0-9a-f]{6}/i);
+
+  await gridDialog.getByRole('button', { name: '7×7', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'swatch-title');
+  await expect(colorCard.locator('.vault-card-heading')).toBeHidden();
+  await expect(colorCard.locator('.vault-card-color-label')).toBeVisible();
+
+  await gridDialog.getByRole('button', { name: '9×9', exact: true }).click();
+  await expect(colorCard).toHaveAttribute('data-color-mode', 'swatch-only');
+  await expect(colorCard.locator('.vault-card-heading')).toBeHidden();
+  await expect(colorCard.locator('.vault-card-color')).toHaveText('');
+  await expect(colorCard.locator('.vault-card-menu-trigger')).toHaveCount(0);
+  await colorCard.locator('.vault-card-color').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
 test('text resource lifecycle persists after reload', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Mobile navigation is exercised separately');
   await page.goto('/');
