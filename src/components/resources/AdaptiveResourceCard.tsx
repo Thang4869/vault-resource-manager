@@ -246,7 +246,7 @@ export function AdaptiveResourceCard({
           onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
           className="h-3.5 w-3.5 shrink-0 accent-[#76634b]" />}
         <button type="button" title={`${resource.title} — ${pillDetail}`} onClick={() => onEdit(resource)}
-          className="vault-resource-pill paper-button inline-flex h-full min-w-0 max-w-[240px] items-center gap-2 overflow-hidden rounded-full border-0 px-1 text-xs font-medium">
+          className="vault-card-title-open vault-resource-pill paper-button inline-flex h-full min-w-0 max-w-[240px] items-center gap-2 overflow-hidden rounded-full border-0 px-1 text-xs font-medium">
           {resource.type === 'color' && <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: resource.hex }} />}
           <span className="truncate">{resource.title}</span>
         </button>
