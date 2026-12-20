@@ -5,7 +5,8 @@ const MOTION_OPTIONS = [
   { key: 'paperLift', label: 'Paper Lift', description: 'Hiệu ứng nâng nhẹ khi rê chuột lên thẻ.', Icon: MoveUp },
   { key: 'ambientMotion', label: 'Ambient Motion', description: 'Chuyển động chậm của các vùng sáng nền.', Icon: Sun },
   { key: 'staggerReveal', label: 'Stagger Reveal', description: 'Hiệu ứng xuất hiện lần lượt của các thẻ.', Icon: Layers3 },
-  { key: 'morphTransition', label: 'Morph Transition', description: 'Chuyển đổi Board, bộ lọc và cửa sổ chỉnh sửa.', Icon: AppWindow },
+  { key: 'morphTransition', label: 'Morph Transition', description: 'Chuyển đổi bề mặt và trạng thái giao diện.', Icon: AppWindow },
+  { key: 'sharedElementMorph', label: 'Shared Element Morph', description: 'Biến thẻ tài nguyên thành cửa sổ chỉnh sửa và quay lại.', Icon: Layers3 },
   { key: 'toastMotion', label: 'Toast Motion', description: 'Chuyển động thông báo và thanh thời gian.', Icon: Bell },
 ];
 

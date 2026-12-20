@@ -1,48 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link2, FileText, Palette, X, Trash2, Pin } from 'lucide-react';
 
-export default function ResourceEditor({ modalOpen, onClose, editingItem, morphOrigin, form, setForm, onDelete, onSave, mutedSwatches, motionEnabled = true }) {
-  const [rendered, setRendered] = useState(modalOpen);
-  const [phase, setPhase] = useState(modalOpen ? 'entering' : 'exited');
-
-  useEffect(() => {
-    if (modalOpen) {
-      setRendered(true);
-      setPhase('entering');
-      return undefined;
-    }
-
-    if (!rendered) return undefined;
-
-    setPhase('exiting');
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const duration = !motionEnabled || prefersReducedMotion ? 0 : 180;
-    const timeoutId = window.setTimeout(() => {
-      setRendered(false);
-      setPhase('exited');
-    }, duration);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [modalOpen, rendered, motionEnabled]);
-
-  if (!rendered) return null;
-
+export default function ResourceEditor({ modalOpen, onClose, editingItem, form, setForm, onDelete, onSave, mutedSwatches, motionEnabled = true, sharedElementMotionEnabled = true }) {
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm ${motionEnabled ? 'vault-modal-overlay' : ''} is-${phase}`}
-      onClick={onClose}
-      aria-hidden={!modalOpen}
-    >
-      <div
+    <AnimatePresence initial={false}>
+      {modalOpen && (
+        <motion.div
+          key="resource-editor-overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4 backdrop-blur-sm"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          transition={{ duration: motionEnabled ? 0.18 : 0 }}
+          onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+        >
+          <motion.div
+            layoutId={editingItem && motionEnabled && sharedElementMotionEnabled ? `resource-${editingItem.id}` : undefined}
+            initial={editingItem && motionEnabled && sharedElementMotionEnabled ? false : { opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            transition={{
+              layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 },
+              opacity: { duration: motionEnabled ? 0.16 : 0 },
+              scale: { duration: motionEnabled ? 0.22 : 0 },
+              y: { duration: motionEnabled ? 0.22 : 0 },
+            }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-editor-title"
         onClick={(e) => e.stopPropagation()}
-        className={`${motionEnabled ? "vault-modal-panel" : ""} vault-glass-surface-strong flex w-full max-w-md flex-col gap-3 rounded-3xl border p-4`}
+        className="vault-glass-surface-strong flex w-full max-w-md flex-col gap-3 rounded-3xl border p-4"
         style={{
-          '--ox': `${morphOrigin.x}px`,
-          '--oy': `${morphOrigin.y}px`,
-          '--os': `${morphOrigin.scale}`,
           background: 'var(--glass-strong)',
           borderColor: 'var(--border-strong)',
           boxShadow: 'var(--shadow), inset 0 1px 0 var(--rim)',
@@ -154,7 +140,9 @@ export default function ResourceEditor({ modalOpen, onClose, editingItem, morphO
             Lưu lại
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

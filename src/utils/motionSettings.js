@@ -4,6 +4,7 @@ export const DEFAULT_MOTION_SETTINGS = Object.freeze({
   ambientMotion: true,
   staggerReveal: true,
   morphTransition: true,
+  sharedElementMorph: true,
   toastMotion: true,
 });
 
