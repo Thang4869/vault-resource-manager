@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -18,11 +18,16 @@ const TOAST_VARIANTS = {
   error: { Icon: AlertCircle, accent: '#B45B50' },
 };
 
-function ToastItem({ toast, onDismiss, onUndo }) {
+function ToastItem({ toast, onDismiss, onUndo, motionEnabled }) {
   const [remaining, setRemaining] = useState(toast.duration);
   const [exiting, setExiting] = useState(false);
+  const motionEnabledRef = useRef(motionEnabled);
   const variant = TOAST_VARIANTS[toast.type] ?? TOAST_VARIANTS.info;
   const { Icon } = variant;
+
+  useEffect(() => {
+    motionEnabledRef.current = motionEnabled;
+  }, [motionEnabled]);
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -34,6 +39,11 @@ function ToastItem({ toast, onDismiss, onUndo }) {
 
       if (nextRemaining === 0) {
         window.clearInterval(interval);
+        const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        if (!motionEnabledRef.current || prefersReducedMotion) {
+          onDismiss(toast.id);
+          return;
+        }
         setExiting(true);
         exitTimeout = window.setTimeout(() => onDismiss(toast.id), 220);
       }
@@ -99,12 +109,12 @@ function ToastItem({ toast, onDismiss, onUndo }) {
   );
 }
 
-export default function Toast({ toasts, onDismiss, onUndo }) {
+export default function Toast({ toasts, onDismiss, onUndo, motionEnabled = true }) {
   if (!toasts.length) return null;
 
   return (
     <div
-      className="fixed bottom-14 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col-reverse gap-2"
+      className={`fixed bottom-14 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col-reverse gap-2 ${motionEnabled ? 'vault-motion-toast' : ''}`}
       role="region"
       aria-label="Thông báo"
     >
@@ -114,6 +124,7 @@ export default function Toast({ toasts, onDismiss, onUndo }) {
           toast={toast}
           onDismiss={onDismiss}
           onUndo={onUndo}
+          motionEnabled={motionEnabled}
         />
       ))}
     </div>
