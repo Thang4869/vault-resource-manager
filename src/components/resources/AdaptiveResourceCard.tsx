@@ -237,11 +237,16 @@ export function AdaptiveResourceCard({
 
   if (sizing?.asCompactPill) {
     const pillDetail = resource.type === 'color' ? resource.hex : resource.type === 'link' ? resource.url : resource.type === 'text' ? resource.content : resource.title;
-    return <button type="button" title={`${resource.title} — ${pillDetail}`} onClick={() => onEdit(resource)}
-      className={`vault-resource-pill paper-button inline-flex max-w-[240px] h-8 w-fit items-center gap-2 overflow-hidden rounded-full border px-3 text-xs font-medium ${selected ? 'is-selected' : ''}`}>
-      {resource.type === 'color' && <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: resource.hex }} />}
-      <span className="truncate">{resource.title}</span>
-    </button>;
+    return <div className={`vault-resource-pill-wrap inline-flex h-8 max-w-[260px] items-center gap-1 rounded-full border px-2 ${selected ? 'is-selected' : ''}`}>
+      {onSelectionChange && <input type="checkbox" checked={selected} aria-label={`Chọn ${resource.title}`}
+        onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
+        className="h-3.5 w-3.5 shrink-0 accent-[#76634b]" />}
+      <button type="button" title={`${resource.title} — ${pillDetail}`} onClick={() => onEdit(resource)}
+        className="vault-resource-pill paper-button inline-flex h-full min-w-0 max-w-[240px] items-center gap-2 overflow-hidden rounded-full border-0 px-1 text-xs font-medium">
+        {resource.type === 'color' && <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: resource.hex }} />}
+        <span className="truncate">{resource.title}</span>
+      </button>
+    </div>;
   }
 
   return <>
@@ -261,10 +266,16 @@ export function AdaptiveResourceCard({
     title={resource.title}
     className={`vault-resource-item vault-resource-item--${resource.type} paper-card group relative flex h-fit w-full overflow-hidden flex-col rounded-2xl border p-[var(--tile-pad,12px)] transition-[transform,opacity] ${rule.tier === 'micro' && resource.type === 'color' ? 'vault-resource-item--swatch-only' : ''} ${isRemoving ? 'pointer-events-none scale-[.985] opacity-0' : ''} ${isPinned ? 'is-pinned' : ''}`}
     >
-    {rule?.showActionButtons !== 'none' && <button ref={menuTriggerRef} type="button" onClick={showContextMenu}
-      aria-label="Thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
-      className="vault-card-menu-trigger vault-card-actions-trigger paper-button absolute right-1.5 top-1.5 z-20 inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] text-[var(--vault-ink)] shadow-none"
-      title="Thao tác"><MoreHorizontal className="h-4 w-4" /></button>}
+    {rule?.showActionButtons !== 'none' && <div className="vault-card-action-pill absolute right-1.5 top-1.5 z-20 inline-flex items-center gap-0.5 rounded-full border border-[var(--vault-line)] bg-[var(--vault-glass-strong)] p-0.5 shadow-sm">
+      <button type="button" title="Sao chép" aria-label="Sao chép" onClick={() => void handleCopy(resource.type === 'color' ? resource.hex : resource.type === 'link' ? resource.url : resource.type === 'text' ? resource.content : resource.type === 'code' ? resource.code : resource.dataUrl, 'nội dung')}
+        className="paper-button inline-flex h-5 w-5 items-center justify-center rounded-full"><Copy className="h-3 w-3" /></button>
+      <button type="button" title={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} onClick={() => void toggleFavorite()}
+        className="paper-button inline-flex h-5 w-5 items-center justify-center rounded-full"><Heart className={isFavorite ? 'h-3 w-3 fill-current' : 'h-3 w-3'} /></button>
+      <button type="button" title={isPinned ? 'Bỏ ghim' : 'Ghim'} aria-label={isPinned ? 'Bỏ ghim' : 'Ghim'} onClick={() => void togglePin()}
+        className="paper-button inline-flex h-5 w-5 items-center justify-center rounded-full"><Pin className={isPinned ? 'h-3 w-3 fill-current' : 'h-3 w-3'} /></button>
+      <button ref={menuTriggerRef} type="button" onClick={showContextMenu} aria-label="Thêm thao tác" aria-haspopup="menu" aria-expanded={contextMenuOpen}
+        className="vault-card-menu-trigger paper-button inline-flex h-5 w-5 items-center justify-center rounded-full" title="Thêm thao tác"><MoreHorizontal className="h-3 w-3" /></button>
+    </div>}
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="vault-card-heading flex shrink-0 items-start pr-7">
         <h3 className="vault-card-title min-w-0 flex-1 text-[length:var(--tile-title-size,14px)] font-semibold leading-snug">
