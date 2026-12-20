@@ -95,3 +95,128 @@ body { min-width: 320px; }
     animation: none !important;
   }
 }
+
+
+/* Shared Liquid Glass surfaces: restrained blur, saturation and a readable paper tint. */
+:root {
+  --vault-glass-blur: 18px;
+  --vault-glass-saturation: 138%;
+  --vault-glass-control-blur: 12px;
+  --vault-morph-duration: 280ms;
+  --vault-morph-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vault-glass-surface,
+.vault-glass-surface-strong {
+  -webkit-backdrop-filter: blur(var(--vault-glass-blur)) saturate(var(--vault-glass-saturation));
+  backdrop-filter: blur(var(--vault-glass-blur)) saturate(var(--vault-glass-saturation));
+}
+
+.vault-glass-surface {
+  background-color: var(--glass);
+  border-color: var(--border);
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+
+.vault-glass-surface-strong {
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  background-color: var(--glass-strong);
+}
+
+.vault-glass-input {
+  -webkit-backdrop-filter: blur(var(--vault-glass-control-blur)) saturate(125%);
+  backdrop-filter: blur(var(--vault-glass-control-blur)) saturate(125%);
+  transition:
+    background-color var(--vault-motion-base) var(--vault-ease-standard),
+    border-color var(--vault-motion-base) var(--vault-ease-standard),
+    box-shadow var(--vault-motion-base) var(--vault-ease-standard);
+}
+
+.vault-glass-input:focus-visible {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.vault-morph-shell {
+  transition:
+    width var(--vault-morph-duration) var(--vault-morph-ease),
+    height var(--vault-morph-duration) var(--vault-morph-ease),
+    right var(--vault-morph-duration) var(--vault-morph-ease),
+    bottom var(--vault-morph-duration) var(--vault-morph-ease),
+    border-radius var(--vault-morph-duration) var(--vault-morph-ease),
+    background-color var(--vault-morph-duration) var(--vault-morph-ease),
+    box-shadow var(--vault-morph-duration) var(--vault-morph-ease),
+    backdrop-filter var(--vault-morph-duration) var(--vault-morph-ease);
+  will-change: width, height, border-radius;
+}
+
+.vault-morph-indicator {
+  transition:
+    left var(--vault-morph-duration) var(--vault-morph-ease),
+    width var(--vault-morph-duration) var(--vault-morph-ease),
+    background-color var(--vault-morph-duration) var(--vault-morph-ease),
+    border-color var(--vault-motion-base) var(--vault-ease-standard);
+}
+
+.vault-modal-overlay {
+  animation: vault-modal-overlay-in 180ms ease-out both;
+}
+
+.vault-modal-overlay.is-exiting {
+  animation: vault-modal-overlay-out 160ms ease-in both;
+  pointer-events: none;
+}
+
+.vault-modal-panel {
+  transform-origin: center center;
+  animation: vault-modal-morph-in 280ms var(--vault-morph-ease) both;
+}
+
+.vault-modal-overlay.is-exiting .vault-modal-panel {
+  animation: vault-modal-morph-out 160ms ease-in both;
+}
+
+@keyframes vault-modal-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vault-modal-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes vault-modal-morph-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--ox, 0px), var(--oy, 20px)) scale(var(--os, 0.85));
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes vault-modal-morph-out {
+  from { opacity: 1; transform: translate(0, 0) scale(1); }
+  to {
+    opacity: 0;
+    transform: translate(var(--ox, 0px), var(--oy, 20px)) scale(var(--os, 0.85));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-morph-shell,
+  .vault-morph-indicator,
+  .vault-glass-input {
+    transition-duration: 1ms !important;
+    will-change: auto;
+  }
+
+  .vault-modal-overlay,
+  .vault-modal-panel,
+  .vault-modal-overlay.is-exiting .vault-modal-panel {
+    animation: none !important;
+  }
+}
