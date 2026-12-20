@@ -16,8 +16,11 @@ body { min-width: 320px; }
 }
 
 /* Cards reveal in a short stagger without changing document geometry. */
-.vault-glass-card {
+.vault-motion-stagger-reveal .vault-glass-card {
   animation: vault-card-reveal 260ms var(--vault-ease-enter) backwards;
+}
+
+.vault-motion-paper-lift .vault-glass-card {
   transition: translate var(--vault-motion-base) var(--vault-ease-standard);
 }
 
@@ -34,7 +37,7 @@ body { min-width: 320px; }
 .vault-glass-card:nth-child(11) { animation-delay: 350ms; }
 .vault-glass-card:nth-child(12) { animation-delay: 385ms; }
 
-.vault-glass-card:not(:active):not([data-dragging='true']):hover {
+.vault-motion-paper-lift .vault-glass-card:not(:active):not([data-dragging='true']):hover {
   translate: 0 calc(var(--vault-lift-distance) * -1);
 }
 
@@ -43,16 +46,16 @@ body { min-width: 320px; }
   to { opacity: 1; filter: blur(0); }
 }
 
-.vault-toast-item {
+.vault-motion-toast .vault-toast-item {
   animation: vault-toast-enter 220ms var(--vault-ease-enter) both;
 }
 
-.vault-toast-item.is-exiting {
+.vault-motion-toast .vault-toast-item.is-exiting {
   animation: vault-toast-exit 220ms ease-in both;
   pointer-events: none;
 }
 
-.vault-toast-progress {
+.vault-motion-toast .vault-toast-progress {
   transform-origin: left center;
   animation: vault-toast-progress var(--toast-duration) linear forwards;
 }
@@ -138,7 +141,7 @@ body { min-width: 320px; }
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.vault-morph-shell {
+.vault-motion-morph .vault-morph-shell {
   transition:
     width var(--vault-morph-duration) var(--vault-morph-ease),
     height var(--vault-morph-duration) var(--vault-morph-ease),
@@ -151,7 +154,7 @@ body { min-width: 320px; }
   will-change: width, height, border-radius;
 }
 
-.vault-morph-indicator {
+.vault-motion-morph .vault-morph-indicator {
   transition:
     left var(--vault-morph-duration) var(--vault-morph-ease),
     width var(--vault-morph-duration) var(--vault-morph-ease),
@@ -159,21 +162,21 @@ body { min-width: 320px; }
     border-color var(--vault-motion-base) var(--vault-ease-standard);
 }
 
-.vault-modal-overlay {
+.vault-motion-morph .vault-modal-overlay {
   animation: vault-modal-overlay-in 180ms ease-out both;
 }
 
-.vault-modal-overlay.is-exiting {
+.vault-motion-morph .vault-modal-overlay.is-exiting {
   animation: vault-modal-overlay-out 160ms ease-in both;
   pointer-events: none;
 }
 
-.vault-modal-panel {
+.vault-motion-morph .vault-modal-panel {
   transform-origin: center center;
   animation: vault-modal-morph-in 280ms var(--vault-morph-ease) both;
 }
 
-.vault-modal-overlay.is-exiting .vault-modal-panel {
+.vault-motion-morph .vault-modal-overlay.is-exiting .vault-modal-panel {
   animation: vault-modal-morph-out 160ms ease-in both;
 }
 
@@ -218,5 +221,75 @@ body { min-width: 320px; }
   .vault-modal-panel,
   .vault-modal-overlay.is-exiting .vault-modal-panel {
     animation: none !important;
+  }
+}
+
+
+/* User-controlled motion preferences. Interactions remain fully functional when motion is off. */
+.vault-motion-paper-lift .vault-glass-card::after {
+  transition: opacity var(--vault-motion-base) var(--vault-ease-standard);
+}
+
+.vault-motion-off,
+.vault-motion-off *,
+.vault-motion-off *::before,
+.vault-motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.vault-motion-off .vault-morph-shell {
+  will-change: auto;
+}
+
+.vault-motion-stagger-reveal .vault-glass-card {
+  animation: vault-card-reveal 260ms var(--vault-ease-enter) backwards;
+}
+
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(1) { animation-delay: 0ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(2) { animation-delay: 35ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(3) { animation-delay: 70ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(4) { animation-delay: 105ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(5) { animation-delay: 140ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(6) { animation-delay: 175ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(7) { animation-delay: 210ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(8) { animation-delay: 245ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(9) { animation-delay: 280ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(10) { animation-delay: 315ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(11) { animation-delay: 350ms; }
+.vault-motion-stagger-reveal .vault-glass-card:nth-child(12) { animation-delay: 385ms; }
+
+.vault-motion-paper-lift .vault-glass-card:not(:active):not([data-dragging='true']):hover {
+  translate: 0 calc(var(--vault-lift-distance) * -1);
+}
+
+.vault-motion-ambient .vault-orb {
+  animation: orbFloat 20s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-motion-off,
+  .vault-motion-off *,
+  .vault-motion-off *::before,
+  .vault-motion-off *::after,
+  .vault-motion-paper-lift *,
+  .vault-motion-paper-lift *::before,
+  .vault-motion-paper-lift *::after,
+  .vault-motion-stagger-reveal *,
+  .vault-motion-stagger-reveal *::before,
+  .vault-motion-stagger-reveal *::after,
+  .vault-motion-morph *,
+  .vault-motion-morph *::before,
+  .vault-motion-morph *::after,
+  .vault-motion-toast *,
+  .vault-motion-toast *::before,
+  .vault-motion-toast *::after,
+  .vault-motion-ambient *,
+  .vault-motion-ambient *::before,
+  .vault-motion-ambient *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
