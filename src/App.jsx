@@ -421,7 +421,7 @@ export default function App() {
         setItems(cleaned);
         showToast(`Đã nhập ${cleaned.length} mục`);
       } catch {
-        showToast('File JSON không hợp lệ');
+        showToast('File JSON không hợp lệ', { type: 'error' });
       }
       e.target.value = '';
     };
