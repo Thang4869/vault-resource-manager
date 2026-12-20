@@ -10,12 +10,12 @@ import {
 } from 'lucide-react';
 
 const TOAST_VARIANTS = {
-  success: { Icon: CheckCircle2, accent: '#6F8A68', label: 'Thành công' },
-  delete: { Icon: Trash2, accent: '#A65D4D', label: 'Đã xóa' },
-  update: { Icon: Pencil, accent: '#8A765B', label: 'Đã cập nhật' },
-  copy: { Icon: Copy, accent: '#71869A', label: 'Đã sao chép' },
-  info: { Icon: Info, accent: '#71869A', label: 'Thông tin' },
-  error: { Icon: AlertCircle, accent: '#B45B50', label: 'Có lỗi' },
+  success: { Icon: CheckCircle2, accent: '#6F8A68' },
+  delete: { Icon: Trash2, accent: '#A65D4D' },
+  update: { Icon: Pencil, accent: '#8A765B' },
+  copy: { Icon: Copy, accent: '#71869A' },
+  info: { Icon: Info, accent: '#71869A' },
+  error: { Icon: AlertCircle, accent: '#B45B50' },
 };
 
 function ToastItem({ toast, onDismiss, onUndo }) {
@@ -47,7 +47,7 @@ function ToastItem({ toast, onDismiss, onUndo }) {
 
   return (
     <div
-      className={`vault-toast-item ${exiting ? 'is-exiting' : ''} flex items-start gap-3 overflow-hidden rounded-2xl border p-3 shadow-lg backdrop-blur-2xl`}
+      className={`vault-toast-item ${exiting ? 'is-exiting' : ''} relative flex items-start gap-3 overflow-hidden rounded-2xl border p-3 shadow-lg backdrop-blur-2xl`}
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -105,6 +105,7 @@ export default function Toast({ toasts, onDismiss, onUndo }) {
   return (
     <div
       className="fixed bottom-14 right-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col-reverse gap-2"
+      role="region"
       aria-label="Thông báo"
     >
       {toasts.map((toast) => (
