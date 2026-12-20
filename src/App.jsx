@@ -417,10 +417,12 @@ export default function App() {
   };
 
   const handleImportJson = async (event) => {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
     try {
+      if (file.size > 10 * 1024 * 1024) throw new Error('File JSON vượt quá giới hạn 10 MB.');
       const parsed = JSON.parse(await file.text());
       const importedItems = parseBackupItems(parsed);
       const nextItems = importMode === 'replace'
@@ -437,7 +439,7 @@ export default function App() {
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'File JSON không hợp lệ', { type: 'error' });
     } finally {
-      event.target.value = '';
+      input.value = '';
     }
   };
 
@@ -657,7 +659,8 @@ export default function App() {
                   background: snapGrid ? 'var(--glass-strong)' : 'transparent',
                   borderColor: snapGrid ? 'var(--border-strong)' : 'var(--border)',
                 }}
-                title={snapGrid ? 'Đang bật Hít lưới' : 'Tắt Hít lưới'}
+                title={snapGrid ? 'Magnetic Drag: đang bật hít lưới 16px' : 'Magnetic Drag: tắt hít lưới'}
+                aria-pressed={snapGrid}
               >
                 <Magnet className="h-3.5 w-3.5" />
               </button>
