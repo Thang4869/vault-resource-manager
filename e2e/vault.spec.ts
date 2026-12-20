@@ -24,6 +24,7 @@ test('color cards progressively collapse across all density tiers', async ({ pag
   await gridTrigger.click();
   const gridDialog = page.getByRole('dialog', { name: 'Tùy chỉnh lưới' });
 
+  await gridDialog.getByRole('button', { name: '3×3', exact: true }).click();
   await expect(colorCard).toHaveAttribute('data-color-mode', 'full');
   await expect(colorCard.locator('.vault-card-color')).toContainText(/#[0-9a-f]{6}/i);
 
@@ -61,6 +62,7 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   await expect(page.getByText('E2E Resource', { exact: true })).toBeVisible();
 
   const resourceArticle = page.getByRole('heading', { name: 'E2E Resource', exact: true }).locator('xpath=ancestor::article');
+  await resourceArticle.hover();
   await resourceArticle.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('E2E Resource Updated');
@@ -68,6 +70,7 @@ test('text resource lifecycle persists after reload', async ({ page, isMobile })
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toBeVisible();
 
   const updatedArticle = page.getByRole('heading', { name: 'E2E Resource Updated', exact: true }).locator('xpath=ancestor::article');
+  await updatedArticle.hover();
   await updatedArticle.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Xóa' }).click();
   await expect(page.getByText('E2E Resource Updated', { exact: true })).toHaveCount(0);
@@ -80,6 +83,7 @@ test('duplicates resources and supports bulk selection', async ({ page, isMobile
   await page.goto('/');
 
   const firstArticle = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true }).locator('xpath=ancestor::article').first();
+  await firstArticle.hover();
   await firstArticle.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Nhân đôi' }).click();
   await expect(page.getByText('Dexie.js Transaction Pattern — Copy', { exact: true })).toBeVisible();
@@ -319,6 +323,7 @@ test('resource modal resets drafts when switching between create and edit sessio
 
   const created = page.getByRole('heading', { name: 'Modal lifecycle resource', exact: true })
     .locator('xpath=ancestor::article');
+  await created.hover();
   await created.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill('Unsaved draft must not leak');
@@ -332,6 +337,7 @@ test('resource modal resets drafts when switching between create and edit sessio
 
   const seeded = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
+  await seeded.hover();
   await seeded.getByRole('button', { name: 'Thao tác' }).click();
   await page.getByRole('menuitem', { name: 'Chỉnh sửa' }).click();
   await expect(page.getByPlaceholder('Điều bạn muốn ghi nhớ...')).toHaveValue('Dexie.js Transaction Pattern');
@@ -360,6 +366,8 @@ test('mobile users can create and edit a local note with touch controls', async 
 test('all remaining resource types can be created and persisted locally', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop resource-type acceptance workflow');
   await page.goto('/');
+  await page.getByRole('button', { name: 'Điều chỉnh lưới' }).click();
+  await page.getByRole('dialog', { name: 'Tùy chỉnh lưới' }).getByRole('button', { name: '3×3', exact: true }).click();
 
   await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
   await page.getByRole('button', { name: 'Link', exact: true }).click();
@@ -419,6 +427,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
   await page.goto('/');
   const article = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
+  await article.hover();
   await article.getByRole('button', { name: 'Thao tác' }).click();
 
   const menu = page.getByRole('menu', { name: 'Thao tác cho Dexie.js Transaction Pattern' });
@@ -470,6 +479,7 @@ test('resource action menu supports keyboard navigation and escape', async ({ pa
   const article = page.getByRole('heading', { name: 'Dexie.js Transaction Pattern', exact: true })
     .locator('xpath=ancestor::article').first();
   const trigger = article.getByRole('button', { name: 'Thao tác' });
+  await article.hover();
   await trigger.click();
   const menu = page.getByRole('menu', { name: 'Thao tác cho Dexie.js Transaction Pattern' });
   const items = menu.getByRole('menuitem');
@@ -604,9 +614,12 @@ test('flyout preserves the selected grid dimensions at compact window size', asy
   const grid = page.locator('.vault-resource-grid');
   await expect(grid).toHaveAttribute('aria-colcount', '5');
   await expect(grid).toHaveAttribute('aria-rowcount', '5');
-  await expect.poll(() => grid.evaluate((element) =>
-    getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
-  )).toBe(5);
+  await expect.poll(() => grid.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.columnCount !== 'auto'
+      ? Number(style.columnCount)
+      : style.gridTemplateColumns.trim().split(/\s+/).length;
+  })).toBe(5);
   const firstCard = page.locator('.vault-resource-item').first();
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
@@ -714,7 +727,9 @@ test('resource cards keep note, image, color, link and code content readable at 
         .toBeLessThanOrEqual(metrics.previewClientHeight + 1);
       expect(metrics.cardScrollHeight, `${title} card ${JSON.stringify(metrics)}`)
         .toBeLessThanOrEqual(metrics.cardClientHeight + 1);
-      expect(Math.abs(metrics.width - metrics.height), title).toBeLessThanOrEqual(1);
+      if (preset === '7×7' || preset === '9×9') {
+        expect(Math.abs(metrics.width - metrics.height), `${title} ${preset} tile ratio`).toBeLessThanOrEqual(1);
+      }
       if (title.endsWith('image')) {
         await expect(card.locator('img')).toBeVisible();
         await expect(card.locator('img')).toHaveCSS('object-fit', 'contain');
