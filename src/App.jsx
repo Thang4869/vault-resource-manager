@@ -487,10 +487,6 @@ export default function App() {
           from { transform: translate3d(-16px, -12px, 0) scale(1); }
           to { transform: translate3d(22px, 16px, 0) scale(1.08); }
         }
-        @keyframes modalMorphIn {
-          from { opacity: 0; transform: translate(var(--ox, 0px), var(--oy, 20px)) scale(var(--os, 0.85)); }
-          to { opacity: 1; transform: translate(0px, 0px) scale(1); }
-        }
         .vault-glass-card::after {
           content: "";
           position: absolute;
@@ -503,9 +499,6 @@ export default function App() {
         }
         .vault-glass-card:hover::after { opacity: 1; }
         .vault-orb { animation: orbFloat 20s ease-in-out infinite alternate; }
-        .vault-modal-morph {
-          animation: modalMorphIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
       `}</style>
 
       {/* Old paper translucent backdrop */}
@@ -535,7 +528,7 @@ export default function App() {
 
       {/* Main Morphing App Shell: Fullscreen <-> Bottom-right Windows 11 Flyout */}
       <div
-        className="flex flex-col transition-all duration-500"
+        className="vault-morph-shell flex flex-col"
         style={{
           transitionTimingFunction: 'cubic-bezier(0.28, 0.88, 0.24, 1)',
           position: flyout ? 'fixed' : 'relative',
@@ -555,7 +548,7 @@ export default function App() {
       >
         {/* Top Glass Toolbar */}
         <header
-          className="flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border px-2.5 py-2 backdrop-blur-xl"
+          className="vault-glass-surface flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border px-2.5 py-2"
           style={{
             background: 'var(--glass)',
             borderColor: 'var(--border)',
@@ -579,7 +572,7 @@ export default function App() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm link, ghi chú, màu..."
-              className="h-8 w-full rounded-xl border bg-white/25 pl-8 pr-2.5 text-xs outline-none transition focus:bg-white/40"
+              className="vault-glass-input h-8 w-full rounded-xl border bg-white/25 pl-8 pr-2.5 text-xs outline-none transition focus:bg-white/40"
               style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
             />
           </div>
@@ -587,11 +580,11 @@ export default function App() {
           {/* Morphing Type Filter Pill */}
           <div
             ref={filterGroupRef}
-            className="relative inline-flex items-center rounded-xl border p-0.5"
+            className="vault-glass-surface relative inline-flex items-center rounded-xl border p-0.5"
             style={{ borderColor: 'var(--border)', background: 'rgba(110,91,69,0.08)' }}
           >
             <div
-              className="pointer-events-none absolute bottom-0.5 top-0.5 rounded-lg border shadow-sm transition-all duration-300"
+              className="vault-morph-indicator pointer-events-none absolute bottom-0.5 top-0.5 rounded-lg border shadow-sm"
               style={{
                 left: filterPillStyle.left,
                 width: filterPillStyle.width,
@@ -701,7 +694,7 @@ export default function App() {
               onChange={(e) => setQuickInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleQuickAdd()}
               placeholder="Dán link, mã #HEX hoặc ghi chú nhanh rồi nhấn Enter (Ctrl+V tự nhận diện)..."
-              className="h-8 w-full rounded-xl border px-3 text-xs outline-none backdrop-blur-xl transition"
+              className="vault-glass-input h-8 w-full rounded-xl border px-3 text-xs outline-none transition"
               style={{ background: 'var(--glass)', borderColor: 'var(--border)', color: 'var(--ink)' }}
             />
           </div>
@@ -741,7 +734,7 @@ export default function App() {
         </div>
 
         {/* Content Area: Free Board OR Compact Smart Grid */}
-        <main className="mt-2 flex-1 overflow-auto rounded-2xl border backdrop-blur-md" style={{ borderColor: 'var(--border)', background: 'rgba(255,252,245,0.08)' }}>
+        <main className="vault-glass-surface mt-2 flex-1 overflow-auto rounded-2xl border" style={{ borderColor: 'var(--border)', background: 'rgba(255,252,245,0.08)' }}>
           {filteredItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center opacity-70">
               <Sparkles className="h-6 w-6 opacity-60" />
@@ -763,7 +756,7 @@ export default function App() {
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
-                    className={`vault-glass-card group absolute cursor-grab overflow-hidden rounded-2xl border backdrop-blur-xl active:cursor-grabbing ${
+                    className={`vault-glass-card vault-glass-surface group absolute cursor-grab overflow-hidden rounded-2xl border active:cursor-grabbing ${
                       isShort ? 'px-3 py-2' : 'p-2.5'
                     }`}
                     data-dragging={isDragging ? 'true' : 'false'}
@@ -805,7 +798,7 @@ export default function App() {
                       key={item.id}
                       type="button"
                       onClick={(e) => openModal(item, e)}
-                      className="vault-glass-card relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium backdrop-blur-xl transition hover:-translate-y-0.5"
+                      className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition hover:-translate-y-0.5"
                       style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
                     >
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
@@ -837,7 +830,7 @@ export default function App() {
                         e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
                         e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
                       }}
-                      className="vault-glass-card group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 backdrop-blur-xl transition hover:-translate-y-0.5"
+                      className="vault-glass-card vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition hover:-translate-y-0.5"
                       style={{
                         background: 'var(--card)',
                         borderColor: 'var(--border)',
@@ -863,7 +856,7 @@ export default function App() {
 
       {/* Simulated Windows 11 Taskbar Tray Pill (visible in Flyout mode) */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-30 flex h-10 items-center justify-end gap-3 border-t px-4 text-xs backdrop-blur-2xl transition-transform duration-300"
+        className="vault-glass-surface fixed bottom-0 left-0 right-0 z-30 flex h-10 items-center justify-end gap-3 border-t px-4 text-xs transition-transform duration-300"
         style={{
           background: 'var(--glass)',
           borderColor: 'var(--border)',
@@ -886,7 +879,7 @@ export default function App() {
         </button>
       </div>
 
-      <ResourceEditor modalOpen={modalOpen} editingItem={editingItem} morphOrigin={morphOrigin} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} />
+      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} morphOrigin={morphOrigin} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} />
       <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} />
     </div>
   );
