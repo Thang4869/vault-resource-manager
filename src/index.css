@@ -878,3 +878,20 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-pill-wrap .vault-resource-pill{background:transparent!important;color:var(--vault-ink)!important}
 @media(max-width:639px){.vault-resource-grid-cell[style*="span 2"]{grid-column:span 2}.vault-resource-grid-cell{min-width:0}}
 @media(prefers-reduced-motion:reduce){.vault-resource-item .vault-card-action-pill{transition:none}}
+
+
+/* Responsive container sizing: compact grids adapt inside narrow flyouts as well as phones. */
+.vault-resource-grid-viewport{container-type:inline-size;min-width:0;width:100%}
+.vault-resource-item--pill{border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.vault-resource-item--pill .vault-resource-pill-wrap{background:var(--vault-glass-strong);border-color:var(--vault-glass-border);color:var(--vault-ink)}
+.vault-resource-item--pill .vault-card-title-open{font:inherit;letter-spacing:normal}
+.vault-resource-item--swatch-only .vault-card-scroll{display:block!important}
+.vault-resource-item[data-card-tier="micro"]:not(.vault-resource-item--swatch-only){aspect-ratio:1/1;justify-content:center}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-heading{display:none!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-scroll{display:block!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{aspect-ratio:1/1!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image figcaption{display:none!important}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image{border:0;border-radius:var(--tile-radius,8px)}
+.vault-resource-item .vault-card-url{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
+@media(hover:none){.vault-resource-item[data-action-buttons="hover"] .vault-card-action-pill{opacity:1}}
+@container (max-width: 639px){.vault-resource-grid{grid-template-columns:repeat(min(var(--grid-cols),3),minmax(0,1fr))}}
