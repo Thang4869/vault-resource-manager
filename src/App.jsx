@@ -500,7 +500,6 @@ export default function App() {
           motion.morphTransition && 'vault-motion-morph',
           motion.toastMotion && 'vault-motion-toast',
           motion.ambientMotion && 'vault-motion-ambient',
-          motion.microInteractions && 'vault-motion-micro',
         ].filter(Boolean).join(' ')
       }`}
     >
@@ -520,7 +519,7 @@ export default function App() {
           transition: opacity 0.22s ease;
         }
         .vault-glass-card:hover::after { opacity: 1; }
-        .vault-orb { animation: orbFloat 20s ease-in-out infinite alternate; }
+        .vault-motion-ambient .vault-orb { animation: orbFloat 20s ease-in-out infinite alternate; }
       `}</style>
 
       {/* Old paper translucent backdrop */}
