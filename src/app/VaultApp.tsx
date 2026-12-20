@@ -363,8 +363,10 @@ function VaultAppContent() {
  'data-rows':gridPrefs.size.rows,'data-arranging':preferences.arrangeMode}}
  renderCard={(resource,rule,sizing)=>{const index=orderedResourceIndexes.get(resource.id) ?? 0; return <div key={resource.id}
  className={`vault-resource-grid-item ${dropTargetIndex===index?'is-drop-target':''} ${draggedResourceId===resource.id?'is-dragging':''}`}
- role="gridcell" aria-rowindex={Math.floor(index/gridPrefs.size.columns)+1}
- aria-colindex={index%gridPrefs.size.columns+1} data-resource-id={resource.id}
+ role={sizing.asCompactPill?'listitem':'gridcell'}
+ aria-rowindex={sizing.asCompactPill?undefined:Math.floor(index/gridPrefs.size.columns)+1}
+ aria-colindex={sizing.asCompactPill?undefined:index%gridPrefs.size.columns+1} data-resource-id={resource.id}
+ style={sizing.asCompactPill?undefined:{aspectRatio:rule.tier==='micro'?'1 / 1':rule.tier==='compact'&&resource.type==='color'?'4 / 3':rule.tier==='compact'&&resource.type==='image'?'1 / 1':undefined}}
  draggable={preferences.arrangeMode}
  onDragStart={event=>{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',resource.id);setDraggedResourceId(resource.id);}}
  onDragOver={event=>{if(preferences.arrangeMode){event.preventDefault();event.dataTransfer.dropEffect='move';}}}
