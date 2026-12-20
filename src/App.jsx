@@ -27,7 +27,7 @@ export default function App() {
   const [flyout, setFlyout] = useState(saved?.flyout ?? false);
   const [viewMode, setViewMode] = useState(saved?.viewMode ?? 'board'); // 'board' | 'compact'
   const [snapGrid, setSnapGrid] = useState(saved?.snapGrid ?? true);
-  const [motion, setMotion] = useState(() => normalizeMotionSettings(saved?.motion));
+  const [motionSettings, setMotionSettings] = useState(() => normalizeMotionSettings(saved?.motion));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [importMode, setImportMode] = useState('merge');
   const [selectionMode, setSelectionMode] = useState(false);
@@ -81,8 +81,8 @@ export default function App() {
 
   // Persist locally
   useEffect(() => {
-    safeSave({ items, dark, flyout, viewMode, snapGrid, motion });
-  }, [items, dark, flyout, viewMode, snapGrid, motion]);
+    safeSave({ items, dark, flyout, viewMode, snapGrid, motion: motionSettings });
+  }, [items, dark, flyout, viewMode, snapGrid, motionSettings]);
 
   // Measure morphing filter pill
   useEffect(() => {
@@ -549,7 +549,7 @@ export default function App() {
   }, [items, flyout]);
 
   return (
-    <MotionProvider enabled={motion.enabled}>
+    <MotionProvider enabled={motionSettings.enabled}>
     <div
       style={{
         ...themeVars,
@@ -557,12 +557,12 @@ export default function App() {
         fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
       className={`relative min-h-screen w-full overflow-hidden select-none ${
-        !motion.enabled ? 'vault-motion-off' : [
-          motion.paperLift && 'vault-motion-paper-lift',
-          motion.staggerReveal && 'vault-motion-stagger-reveal',
-          motion.morphTransition && 'vault-motion-morph',
-          motion.toastMotion && 'vault-motion-toast',
-          motion.ambientMotion && 'vault-motion-ambient',
+        !motionSettings.enabled ? 'vault-motion-off' : [
+          motionSettings.paperLift && 'vault-motion-paper-lift',
+          motionSettings.staggerReveal && 'vault-motion-stagger-reveal',
+          motionSettings.morphTransition && 'vault-motion-morph',
+          motionSettings.toastMotion && 'vault-motion-toast',
+          motionSettings.ambientMotion && 'vault-motion-ambient',
         ].filter(Boolean).join(' ')
       }`}
     >
@@ -850,7 +850,7 @@ export default function App() {
                 return (
                   <motion.div
                     key={item.id}
-                    layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
+                    layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                     animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0 }}
                     transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, scale: { duration: 0.15 }, rotate: { duration: 0.15 } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
@@ -879,7 +879,7 @@ export default function App() {
                     }}
                   >
                     {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                  </motion.div>
+                  </motionSettings.div>
                 );
               })}
               {marquee && <div className="pointer-events-none absolute z-[1000] rounded-md border" style={{ left: marquee.left, top: marquee.top, width: marquee.width, height: marquee.height, background: 'color-mix(in srgb, var(--accent) 14%, transparent)', borderColor: 'var(--accent)' }} />}
@@ -898,7 +898,7 @@ export default function App() {
                   .map((item) => (
                     <motion.button
                       key={item.id}
-                      layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
+                      layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                       transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
@@ -907,7 +907,7 @@ export default function App() {
                       style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                    </motion.button>
+                    </motionSettings.button>
                   ))}
               </div>
               {/* Adaptive cards */}
@@ -929,7 +929,7 @@ export default function App() {
                   .map((item) => (
                     <motion.div
                       key={item.id}
-                      layoutId={motion.enabled && motion.sharedElementMorph ? `resource-${item.id}` : undefined}
+                      layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                       transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
@@ -947,7 +947,7 @@ export default function App() {
                       }}
                     >
                       {<ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
-                    </motion.div>
+                    </motionSettings.div>
                   ))}
               </div>
             </div>
@@ -988,17 +988,17 @@ export default function App() {
         </button>
       </div>
 
-      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motion.enabled && motion.morphTransition} sharedElementMotionEnabled={motion.sharedElementMorph} />
+      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motionSettings.enabled && motionSettings.morphTransition} sharedElementMotionEnabled={motionSettings.sharedElementMorph} />
       {settingsOpen && (
         <SettingsPanel
-          motion={motion}
-          onMotionChange={setMotion}
+          motion={motionSettings}
+          onMotionChange={setMotionSettings}
           onExportJson={handleExportJson}
           onImportJson={requestImportJson}
           onClose={() => setSettingsOpen(false)}
         />
       )}
-      <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} motionEnabled={motion.enabled && motion.toastMotion} />
+      <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} motionEnabled={motionSettings.enabled && motionSettings.toastMotion} />
     </div>
     </MotionProvider>
   );
