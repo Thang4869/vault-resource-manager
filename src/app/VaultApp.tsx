@@ -156,7 +156,7 @@ function VaultAppContent() {
     }] : [])] : [])
   ];
   const gridStyle = GridConfigUtils.cssVariables(gridPrefs.size);
-  const orderedResourceIndexes = new Map(orderedResources.map((resource, index) => [resource.id, index]));
+  const orderedResourceIndexes = new Map(orderedResources.map((resource, index) => [resource.id, index] as const));
   const updateSelection = (resourceId: string, selected: boolean) => {
     setSelectedResourceIds((current) => {
       const next = new Set(current);
