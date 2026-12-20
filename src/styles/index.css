@@ -16,18 +16,10 @@ body { min-width: 320px; }
 }
 
 /* Cards reveal in a short stagger without changing document geometry. */
-.vault-motion-stagger-reveal .vault-glass-card {
-  animation: vault-card-reveal 260ms var(--vault-ease-enter) backwards;
-}
-
 .vault-motion-paper-lift .vault-glass-card {
   transition: translate var(--vault-motion-base) var(--vault-ease-standard);
 }
 
-
-.vault-motion-paper-lift .vault-glass-card:not(:active):not([data-dragging='true']):hover {
-  translate: 0 calc(var(--vault-lift-distance) * -1);
-}
 
 @keyframes vault-card-reveal {
   from { opacity: 0; filter: blur(2px); }
@@ -214,10 +206,6 @@ body { min-width: 320px; }
 
 
 /* User-controlled motion preferences. Interactions remain fully functional when motion is off. */
-.vault-motion-paper-lift .vault-glass-card::after {
-  transition: opacity var(--vault-motion-base) var(--vault-ease-standard);
-}
-
 .vault-motion-off,
 .vault-motion-off *,
 .vault-motion-off *::before,
