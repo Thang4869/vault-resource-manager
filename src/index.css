@@ -951,3 +951,10 @@ html,body,#root{min-height:100%;background:var(--vault-paper)}body{background:va
 .vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame{min-height:72px;aspect-ratio:1/1}
 .vault-resource-item[data-card-tier="compact"][data-resource-type="image"] .vault-card-image-frame img,
 .vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-frame img{display:block!important;visibility:visible!important;opacity:1!important;height:100%!important;width:100%!important;object-fit:cover!important}
+
+
+/* 9×9 image viewport is a dedicated surface; text-only micro bodies stay collapsed. */
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll{position:absolute;inset:0;display:block!important;height:100%;min-height:0;margin:0!important;overflow:hidden}
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll .vault-card-body,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll .vault-card-image,
+.vault-resource-item[data-card-tier="micro"][data-resource-type="image"] .vault-card-image-scroll .vault-card-image-frame{display:block;height:100%;width:100%;min-height:0}
