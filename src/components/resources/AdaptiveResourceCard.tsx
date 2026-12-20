@@ -237,16 +237,21 @@ export function AdaptiveResourceCard({
 
   if (sizing?.asCompactPill) {
     const pillDetail = resource.type === 'color' ? resource.hex : resource.type === 'link' ? resource.url : resource.type === 'text' ? resource.content : resource.title;
-    return <div className={`vault-resource-pill-wrap inline-flex h-8 max-w-[260px] items-center gap-1 rounded-full border px-2 ${selected ? 'is-selected' : ''}`}>
-      {onSelectionChange && <input type="checkbox" checked={selected} aria-label={`Chọn ${resource.title}`}
-        onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
-        className="h-3.5 w-3.5 shrink-0 accent-[#76634b]" />}
-      <button type="button" title={`${resource.title} — ${pillDetail}`} onClick={() => onEdit(resource)}
-        className="vault-resource-pill paper-button inline-flex h-full min-w-0 max-w-[240px] items-center gap-2 overflow-hidden rounded-full border-0 px-1 text-xs font-medium">
-        {resource.type === 'color' && <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: resource.hex }} />}
-        <span className="truncate">{resource.title}</span>
-      </button>
-    </div>;
+    return <article data-resource-id={resource.id} data-resource-type={resource.type} data-card-tier={rule.tier}
+      data-card-size="xs" data-color-mode={rule.colorMode} title={resource.title}
+      className={`vault-resource-item vault-resource-item--${resource.type} vault-resource-item--pill h-fit w-fit max-w-[260px] overflow-hidden`}>
+      <h3 className="sr-only"><button type="button" onClick={() => onEdit(resource)}>{resource.title}</button></h3>
+      <div className={`vault-resource-pill-wrap inline-flex h-8 max-w-[260px] items-center gap-1 rounded-full border px-2 ${selected ? 'is-selected' : ''}`}>
+        {onSelectionChange && <input type="checkbox" checked={selected} aria-label={`Chọn ${resource.title}`}
+          onChange={(event) => onSelectionChange(resource.id, event.currentTarget.checked)}
+          className="h-3.5 w-3.5 shrink-0 accent-[#76634b]" />}
+        <button type="button" title={`${resource.title} — ${pillDetail}`} onClick={() => onEdit(resource)}
+          className="vault-resource-pill paper-button inline-flex h-full min-w-0 max-w-[240px] items-center gap-2 overflow-hidden rounded-full border-0 px-1 text-xs font-medium">
+          {resource.type === 'color' && <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: resource.hex }} />}
+          <span className="truncate">{resource.title}</span>
+        </button>
+      </div>
+    </article>;
   }
 
   return <>
