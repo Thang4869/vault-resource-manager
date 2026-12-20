@@ -181,7 +181,8 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(gridCounts.cells, `${preset} real resource cells`).toBeGreaterThan(0);
         expect(gridCounts.emptyCells, `${preset} synthetic empty cells`).toBe(0);
         const surfaceStyles = await page.locator('.vault-resource-grid').evaluate((grid) => {
-          const card = grid.querySelector<HTMLElement>('.vault-resource-item');
+          const card = Array.from(grid.querySelectorAll<HTMLElement>('.vault-resource-item'))
+            .find((item) => item.dataset.resourceType !== 'color');
           const cardStyle = card ? getComputedStyle(card) : null;
           return { cardBorderWidth: cardStyle?.borderTopWidth, cardBackground: cardStyle?.backgroundColor };
         });
