@@ -24,8 +24,8 @@ export default function App() {
   const [filterType, setFilterType] = useState('all'); // 'all' | 'link' | 'text' | 'color'
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
-  const [toast, setToast] = useState(null);
-  const [undoStack, setUndoStack] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const toastIdRef = useRef(0);
   const [zOrder, setZOrder] = useState([]);
 
   // Modal state with morph origin
@@ -47,15 +47,24 @@ export default function App() {
   const filterGroupRef = useRef(null);
   const [filterPillStyle, setFilterPillStyle] = useState({ left: 2, width: 52 });
 
-  const showToast = useCallback((message, allowUndo = false) => {
-    setToast({ message, allowUndo, id: Date.now() });
+  const showToast = useCallback((message, options = {}) => {
+    const nextToast = {
+      id: ++toastIdRef.current,
+      message,
+      type: options.type ?? 'success',
+      duration: options.duration ?? (options.undoItem ? 6000 : 3500),
+      undoItem: options.undoItem ?? null,
+      undoBeforeId: options.undoBeforeId ?? null,
+      undoAfterId: options.undoAfterId ?? null,
+      undoIndex: options.undoIndex ?? null,
+    };
+
+    setToasts((current) => [...current.slice(-4), nextToast]);
   }, []);
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), toast.allowUndo ? 4500 : 2200);
-    return () => clearTimeout(t);
-  }, [toast]);
+  const dismissToast = useCallback((toastId) => {
+    setToasts((current) => current.filter((toastItem) => toastItem.id !== toastId));
+  }, []);
 
   // Persist locally
   useEffect(() => {
@@ -149,7 +158,7 @@ export default function App() {
             : it
         )
       );
-      showToast('Đã cập nhật');
+      showToast('Đã cập nhật', { type: 'update' });
     } else {
       const boardW = boardRef.current?.clientWidth || 680;
       const newItem = {
@@ -163,24 +172,60 @@ export default function App() {
         y: 28 + (items.length % 5) * 28,
       };
       setItems((prev) => [newItem, ...prev]);
-      showToast('Đã thêm lên board');
+      showToast('Đã thêm lên board', { type: 'success' });
     }
     setModalOpen(false);
   };
 
-  // Delete with Undo
+  // Delete with an independent, item-scoped Undo action.
   const handleDelete = (id) => {
-    setUndoStack(items);
-    setItems((prev) => prev.filter((it) => it.id !== id));
+    const deletedIndex = items.findIndex((item) => item.id === id);
+    if (deletedIndex < 0) return;
+
+    const deletedItem = items[deletedIndex];
+    const undoBeforeId = items[deletedIndex + 1]?.id ?? null;
+    const undoAfterId = items[deletedIndex - 1]?.id ?? null;
+
+    setItems((prev) => prev.filter((item) => item.id !== id));
     setModalOpen(false);
-    showToast('Đã xóa mục', true);
+    showToast(`Đã xóa "${deletedItem.title}"`, {
+      type: 'delete',
+      undoItem: deletedItem,
+      undoBeforeId,
+      undoAfterId,
+      undoIndex: deletedIndex,
+    });
   };
 
-  const handleUndo = () => {
-    if (!undoStack) return;
-    setItems(undoStack);
-    setUndoStack(null);
-    setToast(null);
+  const handleUndo = (toastId) => {
+    const targetToast = toasts.find((toastItem) => toastItem.id === toastId);
+    if (!targetToast?.undoItem) return;
+
+    const { undoItem, undoBeforeId, undoAfterId, undoIndex } = targetToast;
+    setItems((current) => {
+      if (current.some((item) => item.id === undoItem.id)) return current;
+
+      const beforeIndex = undoBeforeId
+        ? current.findIndex((item) => item.id === undoBeforeId)
+        : -1;
+      const afterIndex = undoAfterId
+        ? current.findIndex((item) => item.id === undoAfterId)
+        : -1;
+      const insertAt = beforeIndex >= 0
+        ? beforeIndex
+        : afterIndex >= 0
+        ? afterIndex + 1
+        : Math.min(undoIndex ?? current.length, current.length);
+
+      return [
+        ...current.slice(0, insertAt),
+        undoItem,
+        ...current.slice(insertAt),
+      ];
+    });
+
+    dismissToast(toastId);
+    showToast(`Đã hoàn tác "${undoItem.title}"`, { type: 'info', duration: 2200 });
   };
 
   // Quick Add / Auto-detect input
@@ -317,7 +362,7 @@ export default function App() {
     const val = item.value || item.title;
     copyText(val);
     setCopiedId(item.id);
-    showToast(`Đã sao chép ${item.type === 'color' ? val.toUpperCase() : ''}`.trim());
+    showToast(`Đã sao chép ${item.type === 'color' ? val.toUpperCase() : ''}`.trim(), { type: 'copy' });
     setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1400);
   };
 
@@ -376,7 +421,7 @@ export default function App() {
         setItems(cleaned);
         showToast(`Đã nhập ${cleaned.length} mục`);
       } catch {
-        showToast('File JSON không hợp lệ');
+        showToast('File JSON không hợp lệ', { type: 'error' });
       }
       e.target.value = '';
     };
@@ -459,7 +504,7 @@ export default function App() {
         .vault-glass-card:hover::after { opacity: 1; }
         .vault-orb { animation: orbFloat 20s ease-in-out infinite alternate; }
         .vault-modal-morph {
-          animation: modalMorphIn 0.34s cubic-bezier(0.22, 1.18, 0.32, 1) both;
+          animation: modalMorphIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
       `}</style>
 
@@ -721,6 +766,7 @@ export default function App() {
                     className={`vault-glass-card group absolute cursor-grab overflow-hidden rounded-2xl border backdrop-blur-xl active:cursor-grabbing ${
                       isShort ? 'px-3 py-2' : 'p-2.5'
                     }`}
+                    data-dragging={isDragging ? 'true' : 'false'}
                     style={{
                       left: item.x ?? 24,
                       top: item.y ?? 24,
@@ -733,7 +779,9 @@ export default function App() {
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
                       transform: isDragging ? 'scale(1.04) rotate(0.6deg)' : 'scale(1)',
-                      transition: isDragging ? 'box-shadow 0.15s ease, transform 0.15s ease' : 'left 0.36s cubic-bezier(0.28,0.88,0.24,1), top 0.36s cubic-bezier(0.28,0.88,0.24,1), transform 0.2s ease, background 0.2s ease',
+                      transition: isDragging
+                        ? 'box-shadow 0.15s ease, transform 0.15s ease, translate 0.15s ease'
+                        : 'left 0.36s cubic-bezier(0.28,0.88,0.24,1), top 0.36s cubic-bezier(0.28,0.88,0.24,1), transform 0.2s ease, translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
                     }}
                   >
                     {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
@@ -839,7 +887,7 @@ export default function App() {
       </div>
 
       <ResourceEditor modalOpen={modalOpen} editingItem={editingItem} morphOrigin={morphOrigin} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} />
-      <Toast toast={toast} undoStack={undoStack} onUndo={handleUndo} />
+      <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} />
     </div>
   );
 }
