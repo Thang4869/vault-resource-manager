@@ -217,8 +217,7 @@ test('paper workspace stays within iPhone, flyout, desktop and wide viewports at
         expect(dimensions.documentWidth, `${theme} ${viewport.width}×${viewport.height} ${preset} page overflow`)
           .toBeLessThanOrEqual(dimensions.viewportWidth + 1);
         expect(dimensions.cardsOutOfBounds, `${theme} ${viewport.width}×${viewport.height} ${preset} card overflow`)
-          .toEqual([]);      }      await page.keyboard.press('Escape');
-      await expect(gridDialog).toHaveCount(0);
+          .toEqual([]);      }      await page.keyboard.press('Escape');      await expect(gridDialog).toHaveCount(0);
     }
   }
 });
@@ -437,8 +436,7 @@ test('resource action menu is opaque and remains inside the viewport', async ({ 
     const channels = color.match(/[0-9.]+/g)?.map(Number) ?? [];
     return {      backgroundColor: color,
       alpha: channels.length >= 4 ? channels[3] : 1,      left: bounds.left,
-      top: bounds.top,
-      right: bounds.right,
+      top: bounds.top,      right: bounds.right,
       bottom: bounds.bottom,
       zIndex: Number(style.zIndex)
     };
@@ -657,8 +655,7 @@ test('arrange mode moves cards by keyboard and persists their positions', async 
 test('resource cards keep note, image, color, link and code content readable at every density', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop card-density acceptance workflow');  await page.goto('/');
 
-  const createResource = async (type: string, title: string, field: string, value: string) => {
-    await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
+  const createResource = async (type: string, title: string, field: string, value: string) => {    await page.getByRole('button', { name: 'Ghi chú mới' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: type, exact: true }).click();
     await page.getByPlaceholder('Điều bạn muốn ghi nhớ...').fill(title);
     await page.getByPlaceholder(field).fill(value);
@@ -711,8 +708,17 @@ test('resource cards keep note, image, color, link and code content readable at 
         const article = body.closest('article');
         const tile = article?.closest('.vault-resource-grid-item');
         const bounds = tile?.getBoundingClientRect();
+        const grid = tile?.parentElement;
+        const viewport = grid?.parentElement;
+        const gridStyle = grid ? getComputedStyle(grid) : null;
+        const viewportStyle = viewport ? getComputedStyle(viewport) : null;
         const style = scroll ? getComputedStyle(scroll) : null;
         return {
+          gridAutoRows: gridStyle?.gridAutoRows,
+          tileSize: gridStyle?.getPropertyValue('--adaptive-tile-size').trim(),
+          gridDisplay: gridStyle?.display,
+          viewportWidth: viewport?.clientWidth ?? 0,
+          containerType: viewportStyle?.containerType,
           overflowY: style?.overflowY,
           previewScrollHeight: scroll?.scrollHeight ?? 0,
           previewClientHeight: scroll?.clientHeight ?? 0,
@@ -728,7 +734,7 @@ test('resource cards keep note, image, color, link and code content readable at 
       expect(metrics.cardScrollHeight, `${title} card ${JSON.stringify(metrics)}`)
         .toBeLessThanOrEqual(metrics.cardClientHeight + 1);
       if (preset === '7×7' || preset === '9×9') {
-        expect(Math.abs(metrics.width - metrics.height), `${title} ${preset} tile ratio`).toBeLessThanOrEqual(1);
+        expect(Math.abs(metrics.width - metrics.height), `${title} ${preset} tile ratio ${JSON.stringify(metrics)}`).toBeLessThanOrEqual(1);
       }
       if (title.endsWith('image')) {
         if (preset === '9×9') {
