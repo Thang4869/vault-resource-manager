@@ -304,7 +304,7 @@ export function AdaptiveResourceCard({
         {isPinned && <Pin className="h-3.5 w-3.5 text-[#8C724D] dark:text-[#CEB388]" aria-label="Đã ghim" />}
         {isFavorite && <Heart className="h-3.5 w-3.5 fill-current text-[#8F6558] dark:text-[#CCA295]" aria-label="Yêu thích" />}
       </div>}
-      <div className="vault-card-scroll mt-1 min-h-0 flex-1">
+      <div className={rule.tier === "micro" && resource.type === "image" ? "vault-card-image-scroll" : "vault-card-scroll mt-1 min-h-0 flex-1"}>
         {rule?.showDescription !== false && resource.description && <p className="vault-card-description mb-2 break-words text-xs leading-relaxed text-[var(--vault-muted)]">{resource.description}</p>}
         <div className={`vault-card-body vault-card-body--${resource.type} min-w-0`}>{renderBody()}</div>
         {rule?.showTags !== false && resource.tags.length > 0 && <div className="vault-card-tags mt-2 flex min-w-0 flex-wrap gap-1.5 border-t border-[var(--vault-line)] pt-2">
