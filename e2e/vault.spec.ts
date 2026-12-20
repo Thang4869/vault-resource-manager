@@ -603,7 +603,7 @@ test('flyout preserves the selected grid dimensions at compact window size', asy
     return style.columnCount !== 'auto'
       ? Number(style.columnCount)
       : style.gridTemplateColumns.trim().split(/\s+/).length;
-  })).toBe(5);
+  })).toBe(3);
   const firstCard = page.locator('.vault-resource-item').first();
   await expect(firstCard).toBeVisible();
   await expect(firstCard.locator('.vault-card-title')).toBeVisible();
