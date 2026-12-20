@@ -15,14 +15,14 @@ export default function ResourceEditor({ modalOpen, onClose, editingItem, morphO
     if (!rendered) return undefined;
 
     setPhase('exiting');
-    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1 : 180;
+    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 1 : 180;
     const timeoutId = window.setTimeout(() => {
       setRendered(false);
       setPhase('exited');
     }, duration);
 
     return () => window.clearTimeout(timeoutId);
-  }, [modalOpen]);
+  }, [modalOpen, rendered]);
 
   if (!rendered) return null;
 
