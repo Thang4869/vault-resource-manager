@@ -89,7 +89,7 @@ body { min-width: 320px; }
   }
 
   .vault-glass-card,
-  .vault-toast-enter,
+  .vault-toast-item,
   .vault-orb,
   .vault-modal-morph {
     animation: none !important;
