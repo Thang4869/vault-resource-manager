@@ -12,7 +12,7 @@ export function AdaptiveCardGrid<T extends {id:string}>({items,cols,renderCard,g
   {display:'grid',gridTemplateColumns:'repeat('+cols+', minmax(0, 1fr))',gap:rule.gapPx+'px'}),
   '--tile-pad':rule.padPx+'px','--tile-radius':rule.radiusPx+'px','--tile-title-size':rule.titleSizePx+'px',
   '--tile-title-lines':rule.titleLines,'--tile-body-lines':rule.bodyLines,'--tile-code-lines':rule.codeLines,
-  '--adaptive-grid-gap':rule.gapPx+'px','--grid-cols':cols,'--adaptive-image-aspect':rule.imageAspect};
+  '--adaptive-grid-gap':rule.gapPx+'px','--adaptive-tile-size':'calc((100cqi - '+(rule.gapPx*(cols-1))+'px) / '+cols+')','--adaptive-image-aspect':rule.imageAspect};
  return <div {...gridProps} ref={gridRef}
   className={'vault-resource-grid vault-resource-grid--'+rule.layoutMode+' '+(gridProps?.className??'')}
   style={{...layoutStyle,...gridProps?.style} as CSSProperties} data-layout-mode={rule.layoutMode} data-grid-preset={rule.preset}>
