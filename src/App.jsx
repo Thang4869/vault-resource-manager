@@ -942,7 +942,7 @@ export default function App() {
                       layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                       initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      animate={{ scale: 1, y: 0 }}
                       exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
                       transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.18 }, y: { duration: 0.18 } }}
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
