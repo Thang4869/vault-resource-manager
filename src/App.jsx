@@ -43,7 +43,6 @@ export default function App() {
   toastsRef.current = toasts;
   const [pendingDeleteIds, setPendingDeleteIds] = useState([]);
   const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
-  const deleteMorphTimeoutRef = useRef(null);
   const toastIdRef = useRef(0);
   const [zOrder, setZOrder] = useState([]);
 
@@ -76,7 +75,7 @@ export default function App() {
       undoItems: options.undoItems ?? null,
     };
 
-    setToasts((current) => [...current.slice(-4), nextToast]);
+    setToasts((current) => [...current, nextToast]);
   }, []);
 
   const dismissToast = useCallback((toastId) => {
@@ -206,9 +205,8 @@ export default function App() {
     const undoBeforeId = items[deletedIndex + 1]?.id ?? null;
     const undoAfterId = items[deletedIndex - 1]?.id ?? null;
 
-    window.clearTimeout(deleteMorphTimeoutRef.current);
     setModalOpen(false);
-    deleteMorphTimeoutRef.current = window.setTimeout(() => {
+    window.setTimeout(() => {
       setPendingDeleteIds((current) => current.includes(id) ? current : [...current, id]);
       showToast(`Đã xóa "${deletedItem.title}"`, {
         type: 'delete',
