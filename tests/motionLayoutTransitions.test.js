@@ -6,6 +6,7 @@ const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8
 const settingsSource = readFileSync(new URL('../src/components/SettingsPanel.jsx', import.meta.url), 'utf8');
 const motionSource = readFileSync(new URL('../src/utils/motionSettings.js', import.meta.url), 'utf8');
 const cssSource = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8');
+const providerSource = readFileSync(new URL('../src/motion/MotionProvider.jsx', import.meta.url), 'utf8');
 
 test('wraps Board and Compact resources in AnimatePresence for enter and exit morphs', () => {
   assert.ok(appSource.includes("import { AnimatePresence, motion } from 'motion/react';"));
@@ -19,6 +20,12 @@ test('wraps Board and Compact resources in AnimatePresence for enter and exit mo
   assert.ok(appSource.includes("layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}"));
   assert.ok(!appSource.includes('filterPillStyle'));
   assert.ok(cssSource.includes('.vault-filter-morph-pill'));
+});
+
+test('respects operating-system reduced motion and the global motion switch', () => {
+  assert.ok(providerSource.includes("reducedMotion={enabled ? 'user' : 'always'}"));
+  assert.ok(cssSource.includes('@media (prefers-reduced-motion: reduce)'));
+  assert.ok(cssSource.includes('.vault-motion-off'));
 });
 
 test('exposes Layout and Filter Morph as a persisted motion preference', () => {
