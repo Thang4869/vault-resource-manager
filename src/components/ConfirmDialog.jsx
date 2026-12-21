@@ -12,6 +12,8 @@ export default function ConfirmDialog({
 }) {
   const cancelButtonRef = useRef(null);
   const confirmButtonRef = useRef(null);
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -22,7 +24,7 @@ export default function ConfirmDialog({
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCancel();
+        onCancelRef.current();
         return;
       }
 
@@ -43,7 +45,7 @@ export default function ConfirmDialog({
       window.removeEventListener('keydown', handleKeyDown);
       previouslyFocused?.focus?.();
     };
-  }, [open, onCancel]);
+  }, [open]);
 
   return (
     <AnimatePresence>
