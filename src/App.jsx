@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import MotionProvider from './motion/MotionProvider.jsx';
+import ThemeProvider from './themes/ThemeProvider.jsx';
+import { normalizeTheme } from './themes/themeTokens.js';
 import MotionResourceCard from './motion/MotionResourceCard.jsx';
 import {
   Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
@@ -30,6 +32,7 @@ export default function App() {
   const resourceService = useMemo(() => new ResourceService(), []);
   const saved = useMemo(() => repository.load(), [repository]);
   const [dark, setDark] = useState(saved?.dark ?? false);
+  const [theme, setTheme] = useState(() => normalizeTheme(saved?.theme));
   const [flyout, setFlyout] = useState(saved?.flyout ?? false);
   const [viewMode, setViewMode] = useState(saved?.viewMode ?? 'board'); // 'board' | 'compact'
   const [snapGrid, setSnapGrid] = useState(saved?.snapGrid ?? true);
@@ -48,7 +51,7 @@ export default function App() {
     query,
     repository,
     service: resourceService,
-    preferences: { dark, flyout, viewMode, snapGrid, motion: motionSettings },
+    preferences: { dark, flyout, viewMode, snapGrid, motion: motionSettings, theme },
   });
   const [copiedId, setCopiedId] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -588,44 +591,6 @@ export default function App() {
   };
 
   // Theme tokens
-  const themeVars = dark
-    ? {
-        '--bg-a': '#1C1814',
-        '--bg-b': '#14110E',
-        '--glass': 'rgba(38, 33, 27, 0.56)',
-        '--glass-strong': 'rgba(46, 39, 32, 0.80)',
-        '--card': 'rgba(48, 41, 33, 0.52)',
-        '--card-hover': 'rgba(62, 53, 43, 0.72)',
-        '--ink': '#ECE2D2',
-        '--ink-2': '#BFB19B',
-        '--ink-3': '#8D7F6B',
-        '--accent': '#C7B293',
-        '--accent-ink': '#1A1612',
-        '--border': 'rgba(232, 216, 188, 0.16)',
-        '--border-strong': 'rgba(232, 216, 188, 0.30)',
-        '--rim': 'rgba(255, 240, 216, 0.18)',
-        '--spec': 'rgba(255, 238, 206, 0.20)',
-        '--shadow': '0 14px 36px rgba(0, 0, 0, 0.42)',
-      }
-    : {
-        '--bg-a': '#EAE0CE',
-        '--bg-b': '#DFD1B8',
-        '--glass': 'rgba(250, 244, 233, 0.50)',
-        '--glass-strong': 'rgba(253, 249, 240, 0.78)',
-        '--card': 'rgba(253, 248, 239, 0.48)',
-        '--card-hover': 'rgba(255, 252, 245, 0.76)',
-        '--ink': '#382E23',
-        '--ink-2': '#625444',
-        '--ink-3': '#8B7B67',
-        '--accent': '#6E5B45',
-        '--accent-ink': '#F9F3E7',
-        '--border': 'rgba(104, 86, 62, 0.18)',
-        '--border-strong': 'rgba(104, 86, 62, 0.34)',
-        '--rim': 'rgba(255, 253, 247, 0.80)',
-        '--spec': 'rgba(255, 254, 249, 0.68)',
-        '--shadow': '0 14px 38px rgba(68, 52, 34, 0.12)',
-      };
-
   // Board max height for smooth scrolling
   const boardHeight = useMemo(() => {
     const bottom = items.reduce((max, it) => Math.max(max, (it.y || 0) + 150), 480);
@@ -634,9 +599,10 @@ export default function App() {
 
   return (
     <MotionProvider enabled={motionSettings.enabled}>
-    <div
+    <ThemeProvider
+      theme={theme}
+      dark={dark}
       style={{
-        ...themeVars,
         color: 'var(--ink)',
         fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
@@ -675,13 +641,7 @@ export default function App() {
       {/* Old paper translucent backdrop */}
       <div
         className="fixed inset-0 -z-10 transition-all duration-500"
-        style={{
-          background: `radial-gradient(640px 420px at 14% 18%, rgba(160,130,112,0.28), transparent 66%),
-                       radial-gradient(560px 420px at 84% 20%, rgba(127,132,114,0.24), transparent 66%),
-                       radial-gradient(rgba(104,86,62,0.11) 1px, transparent 1px),
-                       linear-gradient(145deg, var(--bg-a), var(--bg-b))`,
-          backgroundSize: '100% 100%, 100% 100%, 24px 24px, 100% 100%',
-        }}
+        style={{ background: 'var(--vault-backdrop)' }}
       />
       <div className="vault-orb fixed left-[10%] top-[18%] -z-10 h-72 w-72 rounded-full opacity-45 blur-3xl" style={{ background: '#C5B195' }} />
       <div className="vault-orb fixed right-[10%] bottom-[16%] -z-10 h-72 w-72 rounded-full opacity-35 blur-3xl" style={{ background: '#A7AD98', animationDelay: '-9s' }} />
@@ -1097,15 +1057,20 @@ export default function App() {
       </div>
 
       <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motionSettings.enabled && motionSettings.morphTransition} sharedElementMotionEnabled={motionSettings.sharedElementMorph} />
-      {settingsOpen && (
-        <SettingsPanel
-          motion={motionSettings}
-          onMotionChange={setMotionSettings}
-          onExportJson={handleExportJson}
-          onImportJson={requestImportJson}
-          onClose={() => setSettingsOpen(false)}
-        />
-      )}
+      <AnimatePresence initial={false}>
+        {settingsOpen && (
+          <SettingsPanel
+            theme={theme}
+            onThemeChange={setTheme}
+            motion={motionSettings}
+            onMotionChange={setMotionSettings}
+            onExportJson={handleExportJson}
+            onImportJson={requestImportJson}
+            onClose={() => setSettingsOpen(false)}
+            motionEnabled={motionSettings.enabled}
+          />
+        )}
+      </AnimatePresence>
       <Toast toasts={toasts} onDismiss={handleToastDismiss} onUndo={handleUndo} motionEnabled={motionSettings.enabled && motionSettings.toastMotion} />
       <ConfirmDialog
         open={bulkDeleteDialogOpen}
@@ -1115,7 +1080,7 @@ export default function App() {
         onCancel={() => setBulkDeleteDialogOpen(false)}
         onConfirm={handleConfirmDeleteSelected}
       />
-    </div>
+    </ThemeProvider>
     </MotionProvider>
   );
 }
