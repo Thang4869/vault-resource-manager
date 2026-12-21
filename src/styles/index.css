@@ -22,8 +22,8 @@ body { min-width: 320px; }
 
 
 @keyframes vault-card-reveal {
-  from { opacity: 0; filter: blur(2px); }
-  to { opacity: 1; filter: blur(0); }
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 .vault-motion-toast .vault-toast-item {
@@ -220,53 +220,47 @@ body { min-width: 320px; }
 
 
 
-/* PowerPoint-inspired transitions, optimized for transform and opacity. */
-.vault-motion-zoom .vault-content-stage { transform-origin: center center; }
-@keyframes vault-zoom-enter-a {
-  from { opacity: 0.72; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes vault-zoom-enter-b {
-  from { opacity: 0.78; transform: scale(1.045); }
-  to { opacity: 1; transform: scale(1); }
-}
-.vault-liquid-layer {
-  position: absolute; z-index: 5; inset: 0; overflow: hidden;
-  border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse at center, transparent 0 34%, rgba(255,255,255,0.30) 35% 35.6%, transparent 36.5% 53%, rgba(183,158,123,0.22) 54% 54.6%, transparent 55.5% 100%);
-  transform: scale(0.72); transform-origin: center;
-}
-.vault-liquid-layer.is-active { animation: vault-liquid-ripple 760ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes vault-liquid-ripple {
-  0% { opacity: 0.48; transform: scale(0.72); }
-  72% { opacity: 0.22; }
-  100% { opacity: 0; transform: scale(1.42); }
-}
+/* Motion card layers keep cascade transforms separate from pointer-driven depth. */
 .vault-motion-card-shell { position: relative; width: 100%; transform-style: preserve-3d; }
 .vault-motion-card-content { position: relative; width: 100%; }
 .vault-depth-layer {
+  position: relative;
   isolation: isolate;
-  transform: perspective(1050px) rotateX(var(--vault-tilt-y, 0deg)) rotateY(var(--vault-tilt-x, 0deg));
+  transform: perspective(900px) rotateX(var(--vault-tilt-y, 0deg)) rotateY(var(--vault-tilt-x, 0deg));
   transform-style: preserve-3d;
   transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .vault-depth-layer::after {
   position: absolute; z-index: 2; inset: 0; border-radius: inherit;
-  content: ""; pointer-events: none; opacity: 0.18;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.62), transparent 72%);
+  content: "";
+  pointer-events: none;
+  opacity: 0.3;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.78), transparent 72%);
 }
-.vault-depth-layer .vault-motion-card-content { transform: translateZ(9px); }
+.vault-depth-layer .vault-motion-card-content { transform: translateZ(14px); }
 .vault-motion-depth .vault-depth-layer:hover { transition-duration: 90ms; }
-.vault-motion-magnetic .vault-resource-card[data-magnetic-snap='true'] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), 0 18px 34px rgba(40,30,18,0.2);
+.vault-motion-magnetic .vault-resource-card[data-magnetic-snap='true']::before {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  inset: 2px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 0 0 1px var(--rim);
+  pointer-events: none;
+  animation: vault-magnetic-lock 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vault-magnetic-lock {
+  from { opacity: 0.35; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
 }
 .vault-cascade-item { transform-origin: center; }
 .vault-resource-card[data-dragging='true'] { translate: var(--vault-drag-x, 0px) var(--vault-drag-y, 0px); }
 @media (prefers-reduced-motion: reduce) {
-  .vault-motion-zoom .vault-content-stage, .vault-liquid-layer,
-  .vault-depth-layer, .vault-cascade-item {
-    animation: none !important; transition: none !important;
+  .vault-depth-layer, .vault-cascade-item,
+  .vault-resource-card[data-magnetic-snap='true']::before {
+    animation: none !important;
+    transition: none !important;
   }
   .vault-depth-layer { transform: none !important; }
   .vault-depth-layer .vault-motion-card-content { transform: none !important; }
