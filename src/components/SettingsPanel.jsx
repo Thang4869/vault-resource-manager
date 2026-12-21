@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow, Bell, Sun, ChevronDown, Magnet } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow,
+  Bell, Sun, ChevronDown, Magnet, Check,
+} from 'lucide-react';
+import { THEME_OPTIONS } from '../themes/themeTokens.js';
 
 const MOTION_OPTIONS = [
   { key: 'paperLift', label: 'Paper Lift', description: 'Hiệu ứng nâng nhẹ khi rê chuột lên thẻ.', Icon: MoveUp },
@@ -31,15 +36,42 @@ function Toggle({ checked, onChange, label, description, disabled = false }) {
   );
 }
 
-export default function SettingsPanel({ motion, onMotionChange, onExportJson, onImportJson, onClose }) {
+export default function SettingsPanel({
+  theme,
+  onThemeChange,
+  motion,
+  onMotionChange,
+  onExportJson,
+  onImportJson,
+  onClose,
+  motionEnabled = true,
+}) {
   const [motionExpanded, setMotionExpanded] = useState(false);
+  const transitionDuration = motionEnabled ? 0.24 : 0;
 
   return (
-    <div className="fixed inset-0 z-[60]" onClick={onClose}>
-      <section
+    <motion.div
+      className="fixed inset-0 z-[60]"
+      initial={motionEnabled ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }}
+      onClick={onClose}
+    >
+      <motion.section
         role="dialog"
-        aria-modal="false"
+        aria-modal="true"
         aria-labelledby="vault-settings-title"
+        initial={motionEnabled ? { opacity: 0, x: 24, scale: 0.975 } : false}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        exit={motionEnabled ? { opacity: 0, x: 16, scale: 0.985 } : { opacity: 0 }}
+        transition={{
+          type: 'spring',
+          stiffness: 380,
+          damping: 34,
+          mass: 0.82,
+          opacity: { duration: transitionDuration },
+        }}
         className="vault-glass-surface-strong absolute right-4 top-14 w-[min(420px,calc(100vw-2rem))] rounded-3xl border p-4 shadow-2xl"
         style={{ borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
         onClick={(event) => event.stopPropagation()}
@@ -47,7 +79,7 @@ export default function SettingsPanel({ motion, onMotionChange, onExportJson, on
         <header className="mb-4 flex items-center justify-between">
           <div>
             <h2 id="vault-settings-title" className="text-sm font-bold">Cài đặt VAULT</h2>
-            <p className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-2)' }}>Tùy chỉnh từng nhóm chức năng.</p>
+            <p className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-2)' }}>Tùy chỉnh giao diện và chuyển động.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Đóng cài đặt" className="grid h-8 w-8 place-items-center rounded-xl border" style={{ borderColor: 'var(--border)' }}>
             <X className="h-4 w-4" />
@@ -55,6 +87,43 @@ export default function SettingsPanel({ motion, onMotionChange, onExportJson, on
         </header>
 
         <div className="max-h-[min(70vh,620px)] space-y-3 overflow-y-auto pr-1">
+          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--glass)' }}>
+            <div className="mb-2 flex items-center gap-2">
+              <Sparkles className="h-4 w-4" />
+              <h3 className="text-xs font-bold">Phong cách giao diện</h3>
+            </div>
+            <div className="grid grid-cols-1 gap-2">
+              {THEME_OPTIONS.map((option) => {
+                const selected = theme === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => onThemeChange(option.id)}
+                    className="flex items-center gap-3 rounded-xl border p-2.5 text-left transition-colors"
+                    style={{
+                      borderColor: selected ? 'var(--accent)' : 'var(--border)',
+                      background: selected ? 'var(--glass-strong)' : 'transparent',
+                      boxShadow: selected ? 'inset 0 0 0 1px var(--accent)' : 'none',
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-10 w-12 shrink-0 rounded-lg border ${option.id === 'handcrafted-paper' ? 'vault-theme-swatch-paper' : option.id === 'liquid-glass' ? 'vault-theme-swatch-glass' : 'vault-theme-swatch-minimal'}`}
+                      style={{ borderColor: 'var(--border-strong)' }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold">{option.label}</span>
+                      <span className="mt-0.5 block text-[11px] leading-4" style={{ color: 'var(--ink-2)' }}>{option.description}</span>
+                    </span>
+                    {selected && <Check className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--glass)' }}>
             <div className="mb-2 flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
@@ -76,24 +145,34 @@ export default function SettingsPanel({ motion, onMotionChange, onExportJson, on
               <span>Các hiệu ứng riêng lẻ</span>
               <ChevronDown className={`h-4 w-4 transition-transform ${motionExpanded ? 'rotate-180' : ''}`} />
             </button>
-            {motionExpanded && (
-              <div id="vault-motion-options" className="mt-1 space-y-2 border-l pl-3" style={{ borderColor: 'var(--border)' }}>
-                {MOTION_OPTIONS.map(({ key, label, description, Icon }) => (
-                  <div key={key} className="flex items-center gap-2">
-                    <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--ink-2)' }} />
-                    <div className="min-w-0 flex-1">
-                      <Toggle
-                        checked={motion[key]}
-                        onChange={(enabled) => onMotionChange({ ...motion, [key]: enabled })}
-                        label={label}
-                        description={description}
-                        disabled={!motion.enabled}
-                      />
+            <AnimatePresence initial={false}>
+              {motionExpanded && (
+                <motion.div
+                  id="vault-motion-options"
+                  initial={motionEnabled ? { height: 0, opacity: 0 } : false}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-1 space-y-2 overflow-hidden border-l pl-3"
+                  style={{ borderColor: 'var(--border)' }}
+                >
+                  {MOTION_OPTIONS.map(({ key, label, description, Icon }) => (
+                    <div key={key} className="flex items-center gap-2">
+                      <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--ink-2)' }} />
+                      <div className="min-w-0 flex-1">
+                        <Toggle
+                          checked={motion[key]}
+                          onChange={(enabled) => onMotionChange({ ...motion, [key]: enabled })}
+                          label={label}
+                          description={description}
+                          disabled={!motion.enabled}
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
             <p className="mt-2 text-[10px] leading-4" style={{ color: 'var(--ink-3)' }}>Thiết lập Reduced Motion của hệ điều hành luôn được tôn trọng.</p>
           </section>
 
@@ -116,7 +195,7 @@ export default function SettingsPanel({ motion, onMotionChange, onExportJson, on
             </button>
           </section>
         </div>
-      </section>
-    </div>
+      </motion.section>
+    </motion.div>
   );
 }
