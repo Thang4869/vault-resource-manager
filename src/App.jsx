@@ -55,9 +55,7 @@ export default function App() {
   const dragRef = useRef(null);
   const [draggingId, setDraggingId] = useState(null);
 
-  // Morphing tab pill indicator refs
-  const filterGroupRef = useRef(null);
-  const [filterPillStyle, setFilterPillStyle] = useState({ left: 2, width: 52 });
+  // Filter selection is animated with a shared layout element.
 
   const showToast = useCallback((message, options = {}) => {
     const nextToast = {
@@ -83,16 +81,6 @@ export default function App() {
   useEffect(() => {
     safeSave({ items, dark, flyout, viewMode, snapGrid, motion: motionSettings });
   }, [items, dark, flyout, viewMode, snapGrid, motionSettings]);
-
-  // Measure morphing filter pill
-  useEffect(() => {
-    const group = filterGroupRef.current;
-    if (!group) return;
-    const activeBtn = group.querySelector(`[data-filter="${filterType}"]`);
-    if (activeBtn) {
-      setFilterPillStyle({ left: activeBtn.offsetLeft, width: activeBtn.offsetWidth });
-    }
-  }, [filterType, flyout]);
 
   // Filtered items
   const filteredItems = useMemo(() => {
@@ -661,22 +649,11 @@ export default function App() {
             />
           </div>
 
-          {/* Morphing Type Filter Pill */}
+          {/* Elastic shared-element filter morph */}
           <div
-            ref={filterGroupRef}
             className="vault-glass-surface relative inline-flex items-center rounded-xl border p-0.5"
             style={{ borderColor: 'var(--border)', background: 'rgba(110,91,69,0.08)' }}
           >
-            <div
-              className="vault-morph-indicator pointer-events-none absolute bottom-0.5 top-0.5 rounded-lg border shadow-sm"
-              style={{
-                left: filterPillStyle.left,
-                width: filterPillStyle.width,
-                background: 'var(--glass-strong)',
-                borderColor: 'var(--border)',
-                transitionTimingFunction: 'cubic-bezier(0.22, 1.3, 0.36, 1)',
-              }}
-            />
             {[
               { id: 'all', label: `Tất cả` },
               { id: 'link', label: `Link` },
@@ -688,10 +665,17 @@ export default function App() {
                 data-filter={tab.id}
                 type="button"
                 onClick={() => setFilterType(tab.id)}
-                className="relative z-10 rounded-lg px-2.5 py-1 text-[11.5px] font-medium transition-colors"
+                className="relative isolate rounded-lg px-2.5 py-1 text-[11.5px] font-medium transition-colors"
                 style={{ color: filterType === tab.id ? 'var(--ink)' : 'var(--ink-2)' }}
               >
-                {tab.label}
+                {filterType === tab.id && motionSettings.enabled && motionSettings.morphTransition && (
+                  <motion.span
+                    layoutId="vault-filter-active-pill"
+                    className="vault-filter-morph-pill"
+                    transition={{ type: 'spring', stiffness: 260, damping: 24, mass: 0.9 }}
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             ))}
           </div>
@@ -853,10 +837,10 @@ export default function App() {
                     key={item.id}
                     layout={motionSettings.enabled && motionSettings.morphTransition && !isDragging ? 'position' : false}
                     layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                    initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
+                    initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.88, y: 18 } : false}
                     animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0, y: 0 }}
-                    exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
-                    transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.15 }, rotate: { duration: 0.15 }, y: { duration: 0.18 } }}
+                    exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } : undefined}
+                    transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: 0.42, ease: 'easeOut' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, rotate: { duration: 0.15 }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
@@ -904,10 +888,10 @@ export default function App() {
                       key={item.id}
                       layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                      initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.94, y: 6 } : false}
+                      initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.86, y: 14 } : false}
                       animate={{ scale: 1, y: 0 }}
-                      exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.9, y: 4, transition: { duration: 0.14 } } : undefined}
-                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.16 }, scale: { duration: 0.16 }, y: { duration: 0.16 } }}
+                      exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.9, y: 4, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } : undefined}
+                      transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: 0.42, ease: 'easeOut' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
@@ -941,10 +925,10 @@ export default function App() {
                       key={item.id}
                       layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                      initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
+                      initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.88, y: 18 } : false}
                       animate={{ scale: 1, y: 0 }}
-                      exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
-                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.18 }, y: { duration: 0.18 } }}
+                      exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } : undefined}
+                      transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: 0.42, ease: 'easeOut' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       onPointerMove={(e) => {
