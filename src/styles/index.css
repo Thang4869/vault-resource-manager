@@ -221,10 +221,16 @@ body { min-width: 320px; }
 
 
 /* Motion card layers keep cascade transforms separate from pointer-driven depth. */
-.vault-motion-card-shell { position: relative; width: 100%; transform-style: preserve-3d; }
+.vault-motion-card-shell {
+  position: relative;
+  width: 100%;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+}
 .vault-motion-card-content { position: relative; width: 100%; }
 .vault-depth-layer {
   position: relative;
+  border-radius: inherit;
   isolation: isolate;
   transform: perspective(900px) rotateX(var(--vault-tilt-y, 0deg)) rotateY(var(--vault-tilt-x, 0deg));
   transform-style: preserve-3d;

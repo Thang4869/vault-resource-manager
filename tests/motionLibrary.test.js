@@ -42,6 +42,13 @@ test('keeps pointer-driven depth transforms on a nested layer separate from casc
   assert.ok(cssSource.includes('.vault-depth-layer::after'));
 });
 
+test('clips the depth highlight to the rounded resource-card shape', () => {
+  assert.ok(cssSource.includes('.vault-motion-card-shell {\n  position: relative;\n  width: 100%;\n  border-radius: inherit;'));
+  assert.ok(cssSource.includes('.vault-depth-layer {\n  position: relative;\n  border-radius: inherit;'));
+  assert.ok(cssSource.includes('.vault-depth-layer::after {\n  position: absolute; z-index: 2; inset: 0; border-radius: inherit;'));
+  assert.ok(appSource.includes('vault-resource-card vault-glass-card vault-glass-surface group absolute overflow-hidden rounded-2xl border'));
+});
+
 test('renders a visible magnetic alignment frame', () => {
   assert.ok(cssSource.includes(".vault-resource-card[data-magnetic-snap='true']::before"));
   assert.ok(cssSource.includes('vault-magnetic-lock'));
