@@ -31,4 +31,6 @@ test('respects operating-system reduced motion and the global motion switch', ()
 test('exposes Layout and Filter Morph as a persisted motion preference', () => {
   assert.ok(settingsSource.includes("key: 'morphTransition', label: 'Layout & Filter Morph'"));
   assert.ok(motionSource.includes('morphTransition: true'));
+  assert.doesNotMatch(settingsSource, /Zoom Morph|Liquid Distortion/);
+  assert.doesNotMatch(motionSource, /zoomMorph|liquidDistortion/);
 });
