@@ -127,8 +127,6 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 255, 255, 0.40)',
       '--shadow': '0 8px 24px rgba(31, 41, 55, 0.07)',
       '--vault-backdrop': 'linear-gradient(145deg, var(--bg-a), var(--bg-b))',
-      '--vault-orb-a': '#454E5B',
-      '--vault-orb-b': '#343B46',
       '--vault-orb-a': '#C5CBD3',
       '--vault-orb-b': '#AEB8C4',
     },
@@ -150,6 +148,8 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 255, 255, 0.12)',
       '--shadow': '0 8px 24px rgba(0, 0, 0, 0.28)',
       '--vault-backdrop': 'linear-gradient(145deg, var(--bg-a), var(--bg-b))',
+      '--vault-orb-a': '#454E5B',
+      '--vault-orb-b': '#343B46',
     },
   },
 });
