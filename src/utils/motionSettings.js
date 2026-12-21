@@ -8,7 +8,6 @@ export const DEFAULT_MOTION_SETTINGS = Object.freeze({
   toastMotion: true,
   zoomMorph: true,
   liquidDistortion: true,
-  cardFlip: true,
   depthParallax: true,
   magneticSnap: true,
   cascadeTransition: true,

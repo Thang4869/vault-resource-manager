@@ -3,35 +3,61 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_MOTION_SETTINGS, normalizeMotionSettings } from '../src/utils/motionSettings.js';
 
-const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-const settingsSource = readFileSync(new URL('../src/components/SettingsPanel.jsx', import.meta.url), 'utf8');
-const cardSource = readFileSync(new URL('../src/motion/MotionResourceCard.jsx', import.meta.url), 'utf8');
-const cssSource = readFileSync(new URL('../src/styles/index.css', import.meta.url), 'utf8');
-const effects = ['zoomMorph','liquidDistortion','cardFlip','depthParallax','magneticSnap','cascadeTransition'];
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const appSource = read('../src/App.jsx');
+const settingsSource = read('../src/components/SettingsPanel.jsx');
+const cardSource = read('../src/motion/MotionResourceCard.jsx');
+const cssSource = read('../src/styles/index.css');
+const motionEffectsCss = cssSource.slice(cssSource.indexOf('/* PowerPoint-inspired transitions'));
 
-test('persists all six new motion preferences with enabled defaults', () => {
-  for (const effect of effects) {
+test('keeps Zoom Morph and Liquid Distortion as independent preferences', () => {
+  for (const effect of ['zoomMorph', 'liquidDistortion']) {
     assert.equal(DEFAULT_MOTION_SETTINGS[effect], true);
     assert.ok(settingsSource.includes(`key: '${effect}'`));
+    assert.ok(appSource.includes(`motionSettings.${effect}`));
   }
-  const normalized = normalizeMotionSettings({ zoomMorph: false, cardFlip: false });
-  assert.equal(normalized.zoomMorph, false);
-  assert.equal(normalized.cardFlip, false);
-  assert.equal(normalized.liquidDistortion, true);
+  assert.equal(normalizeMotionSettings({ zoomMorph: false }).zoomMorph, false);
 });
 
-test('connects all six effects to the application motion lifecycle', () => {
-  for (const effect of effects) assert.ok(appSource.includes(`motionSettings.${effect}`), `Missing ${effect}`);
+test('removes the unused 3D card flip feature completely', () => {
+  for (const source of [appSource, settingsSource, cardSource, cssSource]) {
+    assert.doesNotMatch(source, /cardFlip|flippedIds|vault-card-flip/);
+  }
+  assert.equal(Object.hasOwn(DEFAULT_MOTION_SETTINGS, 'cardFlip'), false);
 });
 
-test('provides reversible 3D card faces with complete detail content', () => {
-  assert.ok(cardSource.includes('animate={{ rotateY: isFlipped ? 180 : 0 }}'));
-  assert.ok(cardSource.includes('item.value ||'));
-  assert.ok(cardSource.includes('aria-pressed={isFlipped}'));
+test('uses a lightweight ripple without clip-path or filter animation', () => {
+  assert.ok(cssSource.includes('@keyframes vault-liquid-ripple'));
+  assert.ok(cssSource.includes('radial-gradient(ellipse at center'));
+  assert.doesNotMatch(motionEffectsCss, /clip-path|filter:\s*blur/);
 });
 
-test('defines transient motion and reduced-motion safeguards', () => {
-  for (const name of ['vault-zoom-enter-a','vault-liquid-wave-a','vault-cascade-enter-a']) assert.ok(cssSource.includes(`@keyframes ${name}`));
-  assert.ok(cssSource.includes('@media (prefers-reduced-motion: reduce)'));
-  assert.ok(cssSource.includes('.vault-motion-magnetic .vault-resource-card'));
+test('uses per-card cascade delays without blur filters', () => {
+  assert.ok(cardSource.includes('Math.floor(cascadeIndex / 3) * 0.1'));
+  assert.ok(cardSource.includes('opacity: 0, y: 12, scale: 0.985'));
+  assert.doesNotMatch(motionEffectsCss, /vault-cascade-enter|filter:\s*blur/);
+});
+
+test('makes depth response visible with bounded pointer tilt and layered highlight', () => {
+  assert.ok(appSource.includes('(horizontal - 0.5) * 14'));
+  assert.ok(cssSource.includes('perspective(1050px)'));
+  assert.ok(cssSource.includes('.vault-depth-layer::after'));
+  assert.ok(cssSource.includes('translateZ(9px)'));
+});
+
+test('does not update the full resource list during pointer movement', () => {
+  const start = appSource.indexOf('  const handlePointerMove =');
+  const end = appSource.indexOf('  const handlePointerUp =', start);
+  assert.ok(start >= 0 && end > start);
+  const pointerMove = appSource.slice(start, end);
+  assert.doesNotMatch(pointerMove, /setItems\s*\(/);
+  assert.ok(pointerMove.includes('drag.nextX = nextX'));
+  assert.ok(pointerMove.includes('--vault-drag-x'));
+});
+
+test('commits drag coordinates once on pointer release', () => {
+  const start = appSource.indexOf('  const handlePointerUp =');
+  const end = appSource.indexOf('  const handleAutoArrange =', start);
+  assert.ok(start >= 0 && end > start);
+  assert.match(appSource.slice(start, end), /if \(drag\.moved\)\s*\{\s*setItems/);
 });
