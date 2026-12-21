@@ -643,8 +643,8 @@ export default function App() {
         className="fixed inset-0 -z-10 transition-all duration-500"
         style={{ background: 'var(--vault-backdrop)' }}
       />
-      <div className="vault-orb fixed left-[10%] top-[18%] -z-10 h-72 w-72 rounded-full opacity-45 blur-3xl" style={{ background: '#C5B195' }} />
-      <div className="vault-orb fixed right-[10%] bottom-[16%] -z-10 h-72 w-72 rounded-full opacity-35 blur-3xl" style={{ background: '#A7AD98', animationDelay: '-9s' }} />
+      <div className="vault-orb fixed left-[10%] top-[18%] -z-10 h-72 w-72 rounded-full opacity-45 blur-3xl" style={{ background: 'var(--vault-orb-a)' }} />
+      <div className="vault-orb fixed right-[10%] bottom-[16%] -z-10 h-72 w-72 rounded-full opacity-35 blur-3xl" style={{ background: 'var(--vault-orb-b)', animationDelay: '-9s' }} />
 
       {/* Desktop hint when Flyout mode is active */}
       {flyout && (
