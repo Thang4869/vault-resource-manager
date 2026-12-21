@@ -21,9 +21,11 @@ npm run preview
 - `src/motion/MotionProvider.jsx` — shared Motion configuration and layout group.
 - `src/motion/MotionResourceCard.jsx` — lightweight depth layer and per-card cascade transitions.
 - `src/utils/magneticSnap.js` — pure edge/center magnetic alignment calculation.
-- Optional effects: Zoom Morph, Liquid Distortion, Depth & Parallax, Magnetic Snap, and Cascade Transition. Preferences are stored locally and respect global/system reduced-motion controls.
-- Dragging updates the card visually through CSS transforms and commits resource coordinates once on pointer release, avoiding a full React list update for every pointer event.
-- Liquid Distortion uses a radial ripple overlay; Cascade animates small groups of cards with transform/opacity rather than blur filters.
+- Optional effects: Depth & Parallax, Magnetic Snap, and Cascade Transition. Preferences are stored locally and respect global/system reduced-motion controls.
+- Depth transforms run on a nested visual layer, separate from Motion's cascade transform, so pointer tilt and reveal animation no longer overwrite each other.
+- Magnetic Snap displays a high-contrast alignment frame while a card is magnetically aligned.
+- Cascade uses a per-card delay and a stronger transform/opacity reveal; it does not animate blur filters.
+- Zoom Morph and the previous radial-ripple placeholder were removed because they did not deliver the intended transition quality.
 
 ## Source layout
 
