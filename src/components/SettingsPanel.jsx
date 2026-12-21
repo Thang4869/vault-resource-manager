@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow, Bell, Sun, ChevronDown } from 'lucide-react';
+import { Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow, Bell, Sun, ChevronDown, Magnet } from 'lucide-react';
 
 const MOTION_OPTIONS = [
   { key: 'paperLift', label: 'Paper Lift', description: 'Hiệu ứng nâng nhẹ khi rê chuột lên thẻ.', Icon: MoveUp },
@@ -8,6 +8,12 @@ const MOTION_OPTIONS = [
   { key: 'morphTransition', label: 'Layout & Filter Morph', description: 'Thẻ tự chuyển vị trí, kích thước khi lọc, sắp xếp hoặc thêm/xóa.', Icon: AppWindow },
   { key: 'sharedElementMorph', label: 'Shared Element Morph', description: 'Biến thẻ tài nguyên thành cửa sổ chỉnh sửa và quay lại.', Icon: Layers3 },
   { key: 'toastMotion', label: 'Toast Motion', description: 'Chuyển động thông báo và thanh thời gian.', Icon: Bell },
+  { key: 'zoomMorph', label: 'Zoom Morph', description: 'Phóng/thu có chiều sâu khi chuyển Board, Lưới và Editor.', Icon: AppWindow },
+  { key: 'liquidDistortion', label: 'Liquid Distortion', description: 'Lớp gợn lỏng ngắn khi đổi chế độ và bộ lọc.', Icon: Sparkles },
+  { key: 'cardFlip', label: '3D Card Flip', description: 'Lật thẻ để xem đầy đủ nội dung và ghi chú.', Icon: Layers3 },
+  { key: 'depthParallax', label: 'Depth & Parallax', description: 'Nghiêng nhẹ theo con trỏ, tách lớp chiều sâu.', Icon: MoveUp },
+  { key: 'magneticSnap', label: 'Magnetic Snap', description: 'Hít cạnh và căn lề với thẻ gần đó khi kéo.', Icon: Magnet },
+  { key: 'cascadeTransition', label: 'Cascade Transition', description: 'Làn sóng xuất hiện theo thứ tự khi lọc hoặc đổi chế độ.', Icon: Bell },
 ];
 
 function Toggle({ checked, onChange, label, description, disabled = false }) {

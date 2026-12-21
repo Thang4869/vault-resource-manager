@@ -6,6 +6,12 @@ export const DEFAULT_MOTION_SETTINGS = Object.freeze({
   morphTransition: true,
   sharedElementMorph: true,
   toastMotion: true,
+  zoomMorph: true,
+  liquidDistortion: true,
+  cardFlip: true,
+  depthParallax: true,
+  magneticSnap: true,
+  cascadeTransition: true,
 });
 
 const MOTION_KEYS = Object.keys(DEFAULT_MOTION_SETTINGS);
