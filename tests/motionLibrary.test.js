@@ -8,6 +8,7 @@ const appSource = read('../src/App.jsx');
 const settingsSource = read('../src/components/SettingsPanel.jsx');
 const cardSource = read('../src/motion/MotionResourceCard.jsx');
 const cssSource = read('../src/styles/index.css');
+const motionEffectsCss = cssSource.slice(cssSource.indexOf('/* PowerPoint-inspired transitions'));
 
 test('keeps Zoom Morph and Liquid Distortion as independent preferences', () => {
   for (const effect of ['zoomMorph', 'liquidDistortion']) {
