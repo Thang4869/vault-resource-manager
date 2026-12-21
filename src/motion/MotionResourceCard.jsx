@@ -11,19 +11,20 @@ export default function MotionResourceCard({
     <motion.div
       className={[
         'vault-motion-card-shell',
-        depthEnabled ? 'vault-depth-layer' : '',
         shouldCascade ? 'vault-cascade-item' : '',
         inline ? 'vault-motion-card-inline' : '',
       ].filter(Boolean).join(' ')}
-      initial={shouldCascade ? { opacity: 0, y: 12, scale: 0.985 } : false}
-      animate={shouldCascade ? { opacity: 1, y: 0, scale: 1 } : undefined}
+      initial={shouldCascade ? { opacity: 0, y: 22, scale: 0.94, rotate: -0.6 } : false}
+      animate={shouldCascade ? { opacity: 1, y: 0, scale: 1, rotate: 0 } : undefined}
       transition={shouldCascade ? {
-        duration: 0.38,
+        duration: 0.48,
         ease: [0.22, 1, 0.36, 1],
-        delay: Math.min(Math.floor(cascadeIndex / 3) * 0.1, 1.2),
+        delay: Math.min(cascadeIndex * 0.085, 1.7),
       } : undefined}
     >
-      <div className="vault-motion-card-content">{children}</div>
+      <div className={depthEnabled ? 'vault-depth-layer' : undefined}>
+        <div className="vault-motion-card-content">{children}</div>
+      </div>
     </motion.div>
   );
 }

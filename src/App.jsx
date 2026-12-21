@@ -5,7 +5,7 @@ import MotionResourceCard from './motion/MotionResourceCard.jsx';
 import {
   Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
   Sun, Moon, LayoutGrid, Move, X, Wifi, Volume2, BatteryCharging,
-  Sparkles, Magnet, Undo2, PanelBottomClose, Maximize2, Settings,
+  Sparkles, Magnet, RotateCcw, Undo2, PanelBottomClose, Maximize2, Settings,
 } from 'lucide-react';
 import { INITIAL_ITEMS, MUTED_SWATCHES } from './constants/board.js';
 import {
@@ -73,20 +73,10 @@ export default function App() {
   const dragRef = useRef(null);
   const [draggingId, setDraggingId] = useState(null);
   const [cascadeEpoch, setCascadeEpoch] = useState(0);
-  const [liquidEpoch, setLiquidEpoch] = useState(0);
-  const [zoomEpoch, setZoomEpoch] = useState(0);
 
   useEffect(() => {
     setCascadeEpoch((epoch) => epoch + 1);
   }, [filterType, query, viewMode]);
-
-  useEffect(() => {
-    setLiquidEpoch((epoch) => epoch + 1);
-  }, [filterType, viewMode]);
-
-  useEffect(() => {
-    setZoomEpoch((epoch) => epoch + 1);
-  }, [viewMode]);
 
   // Filter selection is animated with a shared layout element.
 
@@ -657,8 +647,6 @@ export default function App() {
           motionSettings.morphTransition && 'vault-motion-morph',
           motionSettings.toastMotion && 'vault-motion-toast',
           motionSettings.ambientMotion && 'vault-motion-ambient',
-          motionSettings.zoomMorph && 'vault-motion-zoom',
-          motionSettings.liquidDistortion && 'vault-motion-liquid',
           motionSettings.depthParallax && 'vault-motion-depth',
           motionSettings.magneticSnap && 'vault-motion-magnetic',
           motionSettings.cascadeTransition && 'vault-motion-cascade',
@@ -923,18 +911,8 @@ export default function App() {
           style={{
             borderColor: 'var(--border)',
             background: 'rgba(255,252,245,0.08)',
-            animationName: motionSettings.enabled && motionSettings.zoomMorph
-              ? (zoomEpoch % 2 ? 'vault-zoom-enter-a' : 'vault-zoom-enter-b')
-              : 'none',
-            animationDuration: '420ms',
-            animationTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
-          <div
-            key={liquidEpoch}
-            className={`vault-liquid-layer ${motionSettings.enabled && motionSettings.liquidDistortion ? 'is-active' : ''}`}
-            aria-hidden="true"
-          />
           {filteredItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center opacity-70">
               <Sparkles className="h-6 w-6 opacity-60" />
@@ -1118,7 +1096,7 @@ export default function App() {
         </button>
       </div>
 
-      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motionSettings.enabled && (motionSettings.morphTransition || motionSettings.zoomMorph)} sharedElementMotionEnabled={motionSettings.sharedElementMorph} />
+      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motionSettings.enabled && motionSettings.morphTransition} sharedElementMotionEnabled={motionSettings.sharedElementMorph} />
       {settingsOpen && (
         <SettingsPanel
           motion={motionSettings}
