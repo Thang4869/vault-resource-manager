@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import MotionProvider from './motion/MotionProvider.jsx';
 import {
   Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
@@ -840,6 +840,7 @@ export default function App() {
               onPointerUp={handleBoardPointerUp}
               onPointerCancel={handleBoardPointerUp}
             >
+              <AnimatePresence initial={false}>
               {filteredItems.map((item) => {
                 const isDragging = draggingId === item.id;
                 const zIdx = 10 + Math.max(0, zOrder.indexOf(item.id));
@@ -850,9 +851,12 @@ export default function App() {
                 return (
                   <motion.div
                     key={item.id}
+                    layout={motionSettings.enabled && motionSettings.morphTransition && !isDragging ? 'position' : false}
                     layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                    animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0 }}
-                    transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, scale: { duration: 0.15 }, rotate: { duration: 0.15 } }}
+                    initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
+                    animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0, y: 0 }}
+                    exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
+                    transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.15 }, rotate: { duration: 0.15 }, y: { duration: 0.18 } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
@@ -873,15 +877,14 @@ export default function App() {
                       boxShadow: isDragging
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
-                      transition: isDragging
-                        ? 'box-shadow 0.15s ease, translate 0.15s ease'
-                        : 'left 0.36s cubic-bezier(0.28,0.88,0.24,1), top 0.36s cubic-bezier(0.28,0.88,0.24,1), translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
+                      transition: isDragging ? 'box-shadow 0.15s ease, translate 0.15s ease, background 0.2s ease' : 'translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
                     }}
                   >
                     {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
                   </motion.div>
                 );
               })}
+              </AnimatePresence>
               {marquee && <div className="pointer-events-none absolute z-[1000] rounded-md border" style={{ left: marquee.left, top: marquee.top, width: marquee.width, height: marquee.height, background: 'color-mix(in srgb, var(--accent) 14%, transparent)', borderColor: 'var(--accent)' }} />}
             </div>
           ) : (
@@ -889,6 +892,7 @@ export default function App() {
             <div className="flex flex-col gap-3 p-3">
               {/* Tiny pills strip */}
               <div className="flex flex-wrap items-center gap-1.5">
+                <AnimatePresence initial={false}>
                 {filteredItems
                   .filter(
                     (it) =>
@@ -898,8 +902,12 @@ export default function App() {
                   .map((item) => (
                     <motion.button
                       key={item.id}
+                      layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
+                      initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.94, y: 6 } : false}
+                      animate={{ scale: 1, y: 0 }}
+                      exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.9, y: 4, transition: { duration: 0.14 } } : undefined}
+                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.16 }, scale: { duration: 0.16 }, y: { duration: 0.16 } }}
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
@@ -909,6 +917,7 @@ export default function App() {
                       {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
                     </motion.button>
                   ))}
+                </AnimatePresence>
               </div>
               {/* Adaptive cards */}
               <div
@@ -918,6 +927,7 @@ export default function App() {
                   gridAutoFlow: 'dense',
                 }}
               >
+                <AnimatePresence initial={false}>
                 {filteredItems
                   .filter(
                     (it) =>
@@ -929,8 +939,12 @@ export default function App() {
                   .map((item) => (
                     <motion.div
                       key={item.id}
+                      layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 } }}
+                      initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
+                      animate={{ scale: 1, y: 0 }}
+                      exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
+                      transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.18 }, y: { duration: 0.18 } }}
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       onPointerMove={(e) => {
@@ -949,6 +963,7 @@ export default function App() {
                       {<ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
                     </motion.div>
                   ))}
+                </AnimatePresence>
               </div>
             </div>
           )}
