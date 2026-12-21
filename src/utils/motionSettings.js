@@ -6,8 +6,6 @@ export const DEFAULT_MOTION_SETTINGS = Object.freeze({
   morphTransition: true,
   sharedElementMorph: true,
   toastMotion: true,
-  zoomMorph: true,
-  liquidDistortion: true,
   depthParallax: true,
   magneticSnap: true,
   cascadeTransition: true,
