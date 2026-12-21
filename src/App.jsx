@@ -16,6 +16,7 @@ import ResourceCardContent from './components/ResourceCardContent.jsx';
 import Toast from './components/Toast.jsx';
 import ResourceEditor from './components/ResourceEditor.jsx';
 import SettingsPanel from './components/SettingsPanel.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
 import { normalizeMotionSettings } from './utils/motionSettings.js';
 import { mergeBackupItems, parseBackupItems } from './utils/backup.js';
 
@@ -38,6 +39,9 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [pendingDeleteIds, setPendingDeleteIds] = useState([]);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const deleteMorphTimeoutRef = useRef(null);
   const toastIdRef = useRef(0);
   const [zOrder, setZOrder] = useState([]);
 
@@ -76,6 +80,19 @@ export default function App() {
   const dismissToast = useCallback((toastId) => {
     setToasts((current) => current.filter((toastItem) => toastItem.id !== toastId));
   }, []);
+
+  const handleToastDismiss = useCallback((toastId) => {
+    const expiredToast = toasts.find((toastItem) => toastItem.id === toastId);
+    const deletedIds = expiredToast?.undoItems?.map(({ item }) => item.id)
+      ?? (expiredToast?.undoItem ? [expiredToast.undoItem.id] : []);
+
+    if (deletedIds.length) {
+      const deletedIdSet = new Set(deletedIds);
+      setItems((current) => current.filter((item) => !deletedIdSet.has(item.id)));
+      setPendingDeleteIds((current) => current.filter((id) => !deletedIdSet.has(id)));
+    }
+    dismissToast(toastId);
+  }, [toasts, dismissToast]);
 
   // Persist locally
   useEffect(() => {
@@ -171,12 +188,14 @@ export default function App() {
         y: 28 + (items.length % 5) * 28,
       };
       setItems((prev) => [newItem, ...prev]);
+      // Keep a newly created resource visible even when its type differs from the active filter.
+      setFilterType(form.type);
       showToast('Đã thêm lên board', { type: 'success' });
     }
     setModalOpen(false);
   };
 
-  // Delete with an independent, item-scoped Undo action.
+  // Close the editor first so the shared card can return to its board geometry.
   const handleDelete = (id) => {
     const deletedIndex = items.findIndex((item) => item.id === id);
     if (deletedIndex < 0) return;
@@ -185,15 +204,19 @@ export default function App() {
     const undoBeforeId = items[deletedIndex + 1]?.id ?? null;
     const undoAfterId = items[deletedIndex - 1]?.id ?? null;
 
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    window.clearTimeout(deleteMorphTimeoutRef.current);
     setModalOpen(false);
-    showToast(`Đã xóa "${deletedItem.title}"`, {
-      type: 'delete',
-      undoItem: deletedItem,
-      undoBeforeId,
-      undoAfterId,
-      undoIndex: deletedIndex,
-    });
+    deleteMorphTimeoutRef.current = window.setTimeout(() => {
+      setPendingDeleteIds((current) => current.includes(id) ? current : [...current, id]);
+      showToast(`Đã xóa "${deletedItem.title}"`, {
+        type: 'delete',
+        undoItem: deletedItem,
+        undoBeforeId,
+        undoAfterId,
+        undoIndex: deletedIndex,
+        duration: 6000,
+      });
+    }, motionSettings.enabled && motionSettings.sharedElementMorph ? 380 : 0);
   };
 
   const handleUndo = (toastId) => {
@@ -201,6 +224,8 @@ export default function App() {
     if (!targetToast?.undoItem && !targetToast?.undoItems?.length) return;
 
     if (targetToast.undoItems?.length) {
+      const restoredIds = targetToast.undoItems.map(({ item }) => item.id);
+      setPendingDeleteIds((current) => current.filter((id) => !restoredIds.includes(id)));
       setItems((current) => restoreDeletedResources(current, targetToast.undoItems));
       dismissToast(toastId);
       showToast(`Đã khôi phục ${targetToast.undoItems.length} mục`, { type: 'info', duration: 2200 });
@@ -208,6 +233,7 @@ export default function App() {
     }
 
     const { undoItem, undoBeforeId, undoAfterId, undoIndex } = targetToast;
+    setPendingDeleteIds((current) => current.filter((id) => id !== undoItem.id));
     setItems((current) => {
       if (current.some((item) => item.id === undoItem.id)) return current;
       const beforeIndex = undoBeforeId ? current.findIndex((item) => item.id === undoBeforeId) : -1;
@@ -262,6 +288,7 @@ export default function App() {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (modalOpen) setModalOpen(false);
+        if (bulkDeleteDialogOpen) setBulkDeleteDialogOpen(false);
         if (settingsOpen) setSettingsOpen(false);
         if (selectionMode) {
           setSelectionMode(false);
@@ -425,17 +452,28 @@ export default function App() {
   };
 
   const handleDeleteSelected = () => {
+    if (selectedIds.length) setBulkDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDeleteSelected = () => {
     const deletedEntries = items.reduce((entries, item, index) => {
       if (selectedIdSet.has(item.id)) entries.push({ item, index });
       return entries;
     }, []);
-    if (!deletedEntries.length || !window.confirm(`Xóa ${deletedEntries.length} tài nguyên đã chọn?`)) return;
-    setItems((current) => current.filter((item) => !selectedIdSet.has(item.id)));
+    if (!deletedEntries.length) return;
+
+    const deletedIds = deletedEntries.map(({ item }) => item.id);
+    setPendingDeleteIds((current) => [...new Set([...current, ...deletedIds])]);
     setSelectedIds([]);
     setSelectionMode(false);
     setMarquee(null);
     marqueeRef.current = null;
-    showToast(`Đã xóa ${deletedEntries.length} mục`, { type: 'delete', undoItems: deletedEntries });
+    setBulkDeleteDialogOpen(false);
+    showToast(`Đã xóa ${deletedEntries.length} mục`, {
+      type: 'delete',
+      undoItems: deletedEntries,
+      duration: 6000,
+    });
   };
 
   // Export JSON
@@ -838,9 +876,9 @@ export default function App() {
                     layout={motionSettings.enabled && motionSettings.morphTransition && !isDragging ? 'position' : false}
                     layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                     initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.88, y: 18 } : false}
-                    animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0, y: 0 }}
+                    animate={{ opacity: pendingDeleteIds.includes(item.id) ? 0 : 1, scale: pendingDeleteIds.includes(item.id) ? 0.94 : isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0, y: pendingDeleteIds.includes(item.id) ? 6 : 0 }}
                     exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } : undefined}
-                    transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: 0.42, ease: 'easeOut' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, rotate: { duration: 0.15 }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
+                    transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: pendingDeleteIds.includes(item.id) ? 6 : 0.42, ease: 'linear' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, rotate: { duration: 0.15 }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
@@ -889,9 +927,9 @@ export default function App() {
                       layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                       initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.86, y: 14 } : false}
-                      animate={{ scale: 1, y: 0 }}
+                      animate={{ opacity: pendingDeleteIds.includes(item.id) ? 0 : 1, scale: pendingDeleteIds.includes(item.id) ? 0.94 : 1, y: pendingDeleteIds.includes(item.id) ? 6 : 0 }}
                       exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.9, y: 4, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } : undefined}
-                      transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: 0.42, ease: 'easeOut' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
+                      transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: pendingDeleteIds.includes(item.id) ? 6 : 0.42, ease: 'linear' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
@@ -926,9 +964,9 @@ export default function App() {
                       layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
                       initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.88, y: 18 } : false}
-                      animate={{ scale: 1, y: 0 }}
+                      animate={{ opacity: pendingDeleteIds.includes(item.id) ? 0 : 1, scale: pendingDeleteIds.includes(item.id) ? 0.94 : 1, y: pendingDeleteIds.includes(item.id) ? 6 : 0 }}
                       exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } : undefined}
-                      transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: 0.42, ease: 'easeOut' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
+                      transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: pendingDeleteIds.includes(item.id) ? 6 : 0.42, ease: 'linear' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       onPointerMove={(e) => {
@@ -997,7 +1035,15 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
         />
       )}
-      <Toast toasts={toasts} onDismiss={dismissToast} onUndo={handleUndo} motionEnabled={motionSettings.enabled && motionSettings.toastMotion} />
+      <Toast toasts={toasts} onDismiss={handleToastDismiss} onUndo={handleUndo} motionEnabled={motionSettings.enabled && motionSettings.toastMotion} />
+      <ConfirmDialog
+        open={bulkDeleteDialogOpen}
+        title="Xóa nhiều tài nguyên?"
+        description={`Bạn sắp xóa ${selectedIds.length} tài nguyên đã chọn. Bạn có thể hoàn tác trong 6 giây.`}
+        confirmLabel={`Xóa ${selectedIds.length} mục`}
+        onCancel={() => setBulkDeleteDialogOpen(false)}
+        onConfirm={handleConfirmDeleteSelected}
+      />
     </div>
     </MotionProvider>
   );
