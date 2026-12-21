@@ -8,7 +8,9 @@ const appSource = read('../src/App.jsx');
 const settingsSource = read('../src/components/SettingsPanel.jsx');
 const cardSource = read('../src/motion/MotionResourceCard.jsx');
 const cssSource = read('../src/styles/index.css');
-const motionEffectsCss = cssSource.slice(cssSource.indexOf('/* Motion card layers'));
+const motionEffectsStart = cssSource.indexOf('/* Motion card layers');
+const themeStylesStart = cssSource.indexOf('/* Theme-specific materials');
+const motionEffectsCss = cssSource.slice(motionEffectsStart, themeStylesStart > motionEffectsStart ? themeStylesStart : undefined);
 
 test('removes Zoom Morph and the placeholder Liquid Distortion implementation', () => {
   for (const source of [appSource, settingsSource, cardSource, cssSource]) {
