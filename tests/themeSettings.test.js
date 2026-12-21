@@ -24,7 +24,7 @@ test('provides complete light and dark design tokens for every theme', () => {
   for (const theme of THEME_OPTIONS) {
     for (const dark of [false, true]) {
       const tokens = getThemeTokens(theme.id, dark);
-      for (const key of ['--bg-a', '--bg-b', '--glass', '--glass-strong', '--card', '--ink', '--accent', '--border', '--shadow', '--vault-backdrop']) {
+      for (const key of ['--bg-a', '--bg-b', '--glass', '--glass-strong', '--card', '--ink', '--accent', '--border', '--shadow', '--vault-backdrop', '--vault-orb-a', '--vault-orb-b']) {
         assert.equal(typeof tokens[key], 'string', `${theme.id} is missing ${key}`);
       }
     }
