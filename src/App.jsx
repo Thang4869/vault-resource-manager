@@ -712,7 +712,7 @@ export default function App() {
                   <motion.span
                     layoutId="vault-filter-active-pill"
                     className="vault-filter-morph-pill"
-                    transition={{ type: 'spring', stiffness: 260, damping: 24, mass: 0.9 }}
+                    transition={{ layout: { type: 'spring', stiffness: 145, damping: 18, mass: 0.95 }, default: { duration: 0.34, ease: [0.22, 1, 0.36, 1] } }}
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
