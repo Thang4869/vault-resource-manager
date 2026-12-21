@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import MotionProvider from './motion/MotionProvider.jsx';
+import MotionResourceCard from './motion/MotionResourceCard.jsx';
 import {
   Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
   Sun, Moon, LayoutGrid, Move, X, Wifi, Volume2, BatteryCharging,
@@ -19,6 +20,7 @@ import SettingsPanel from './components/SettingsPanel.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 import { normalizeMotionSettings } from './utils/motionSettings.js';
 import { mergeBackupItems, parseBackupItems } from './utils/backup.js';
+import { getMagneticSnap } from './utils/magneticSnap.js';
 
 
 export default function App() {
@@ -59,6 +61,19 @@ export default function App() {
   const fileInputRef = useRef(null);
   const dragRef = useRef(null);
   const [draggingId, setDraggingId] = useState(null);
+  const [flippedIds, setFlippedIds] = useState([]);
+  const [cascadeEpoch, setCascadeEpoch] = useState(0);
+  const [liquidEpoch, setLiquidEpoch] = useState(0);
+  const [zoomEpoch, setZoomEpoch] = useState(0);
+
+  useEffect(() => {
+    setCascadeEpoch((epoch) => epoch + 1);
+    setLiquidEpoch((epoch) => epoch + 1);
+  }, [filterType, query, viewMode]);
+
+  useEffect(() => {
+    setZoomEpoch((epoch) => epoch + 1);
+  }, [viewMode]);
 
   // Filter selection is animated with a shared layout element.
 
@@ -139,6 +154,7 @@ export default function App() {
 
   // Open the editor; Motion measures and interpolates the shared element.
   const openModal = useCallback((item = null) => {
+    if (item) setFlippedIds((current) => current.filter((id) => id !== item.id));
     if (item) {
       setEditingItem(item);
       setForm({
@@ -392,28 +408,73 @@ export default function App() {
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
-  const handlePointerMove = (e, item) => {
-    // Update mouse-following specular highlight
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  const updateCardPointerEffects = (element, event, isDragging = false) => {
+    const rect = element.getBoundingClientRect();
+    const localX = event.clientX - rect.left;
+    const localY = event.clientY - rect.top;
+    element.style.setProperty('--mx', `${localX}px`);
+    element.style.setProperty('--my', `${localY}px`);
 
+    if (motionSettings.enabled && motionSettings.depthParallax && !isDragging) {
+      const horizontal = Math.max(0, Math.min(1, localX / Math.max(rect.width, 1)));
+      const vertical = Math.max(0, Math.min(1, localY / Math.max(rect.height, 1)));
+      element.style.setProperty('--vault-tilt-x', `${((horizontal - 0.5) * 4).toFixed(2)}deg`);
+      element.style.setProperty('--vault-tilt-y', `${((0.5 - vertical) * 4).toFixed(2)}deg`);
+    } else {
+      element.style.setProperty('--vault-tilt-x', '0deg');
+      element.style.setProperty('--vault-tilt-y', '0deg');
+    }
+  };
+
+  const resetCardPointerEffects = (element) => {
+    element.style.setProperty('--vault-tilt-x', '0deg');
+    element.style.setProperty('--vault-tilt-y', '0deg');
+  };
+
+  const handlePointerMove = (e, item) => {
     const drag = dragRef.current;
-    if (!drag || drag.id !== item.id) return;
+    const isDragging = Boolean(drag && drag.id === item.id);
+    updateCardPointerEffects(e.currentTarget, e, isDragging);
+    if (!isDragging) return;
+
     const dx = e.clientX - drag.startX;
     const dy = e.clientY - drag.startY;
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) drag.moved = true;
 
     const boardRect = boardRef.current?.getBoundingClientRect();
     const maxX = boardRect ? Math.max(20, boardRect.width - drag.width - 10) : 900;
-    let nx = Math.max(10, Math.min(maxX, drag.origX + dx));
-    let ny = Math.max(10, drag.origY + dy);
-    if (snapGrid) {
-      nx = Math.round(nx / 16) * 16;
-      ny = Math.round(ny / 16) * 16;
+    const nx = Math.max(10, Math.min(maxX, drag.origX + dx));
+    const ny = Math.max(10, drag.origY + dy);
+    const canMagnetize = motionSettings.enabled && motionSettings.magneticSnap;
+    const canGridSnap = snapGrid;
+    let nextX = nx;
+    let nextY = ny;
+
+    if (canMagnetize || canGridSnap) {
+      const targets = canMagnetize
+        ? [...(boardRef.current?.querySelectorAll('[data-resource-id]') ?? [])]
+            .filter((element) => element.getAttribute('data-resource-id') !== item.id)
+            .map((element) => ({
+              left: element.offsetLeft,
+              top: element.offsetTop,
+              width: element.offsetWidth,
+              height: element.offsetHeight,
+            }))
+        : [];
+      const snapped = getMagneticSnap({
+        x: nx, y: ny, width: drag.width, height: drag.height,
+        targets, gridSize: canGridSnap ? 16 : 0,
+      });
+      nextX = snapped.x;
+      nextY = snapped.y;
+      e.currentTarget.dataset.magneticSnap = String(snapped.snappedX || snapped.snappedY);
+    } else {
+      delete e.currentTarget.dataset.magneticSnap;
     }
 
-    setItems((prev) => prev.map((it) => (it.id === item.id ? { ...it, x: nx, y: ny } : it)));
+    setItems((prev) => prev.map((it) => (
+      it.id === item.id ? { ...it, x: nextX, y: nextY } : it
+    )));
   };
 
   const handlePointerUp = (e, item) => {
@@ -423,6 +484,8 @@ export default function App() {
       const wasClick = !drag.moved;
       dragRef.current = null;
       setDraggingId(null);
+      delete e.currentTarget.dataset.magneticSnap;
+      resetCardPointerEffects(e.currentTarget);
       if (wasClick && !e.target.closest('button') && !e.target.closest('a')) {
         openModal(item, e);
       }
@@ -594,6 +657,12 @@ export default function App() {
           motionSettings.morphTransition && 'vault-motion-morph',
           motionSettings.toastMotion && 'vault-motion-toast',
           motionSettings.ambientMotion && 'vault-motion-ambient',
+          motionSettings.zoomMorph && 'vault-motion-zoom',
+          motionSettings.liquidDistortion && 'vault-motion-liquid',
+          motionSettings.cardFlip && 'vault-motion-flip',
+          motionSettings.depthParallax && 'vault-motion-depth',
+          motionSettings.magneticSnap && 'vault-motion-magnetic',
+          motionSettings.cascadeTransition && 'vault-motion-cascade',
         ].filter(Boolean).join(' ')
       }`}
     >
@@ -850,7 +919,27 @@ export default function App() {
           </div>
         )}
 
-        <main className="vault-glass-surface mt-2 flex-1 overflow-auto rounded-2xl border" style={{ borderColor: 'var(--border)', background: 'rgba(255,252,245,0.08)' }}>
+        <main
+          className="vault-content-stage vault-glass-surface relative mt-2 flex-1 overflow-auto rounded-2xl border"
+          style={{
+            borderColor: 'var(--border)',
+            background: 'rgba(255,252,245,0.08)',
+            animationName: motionSettings.enabled && motionSettings.zoomMorph
+              ? (zoomEpoch % 2 ? 'vault-zoom-enter-a' : 'vault-zoom-enter-b')
+              : 'none',
+            animationDuration: '420ms',
+            animationTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <div
+            className="vault-liquid-layer"
+            aria-hidden="true"
+            style={{
+              animationName: motionSettings.enabled && motionSettings.liquidDistortion
+                ? (liquidEpoch % 2 ? 'vault-liquid-wave-a' : 'vault-liquid-wave-b')
+                : 'none',
+            }}
+          />
           {filteredItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center opacity-70">
               <Sparkles className="h-6 w-6 opacity-60" />
@@ -868,7 +957,7 @@ export default function App() {
               onPointerCancel={handleBoardPointerUp}
             >
               <AnimatePresence initial={false}>
-              {filteredItems.map((item) => {
+              {filteredItems.map((item, index) => {
                 const isDragging = draggingId === item.id;
                 const zIdx = 10 + Math.max(0, zOrder.indexOf(item.id));
                 const isShort =
@@ -887,7 +976,8 @@ export default function App() {
                     onPointerDown={(e) => handlePointerDown(e, item)}
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
-                    className={`vault-resource-card vault-glass-card vault-glass-surface group absolute overflow-hidden rounded-2xl border ${selectionMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isShort ? 'px-3 py-2' : 'p-2.5'}`}
+                    onPointerLeave={(e) => resetCardPointerEffects(e.currentTarget)}
+                    className={`vault-resource-card vault-cascade-item vault-glass-card vault-glass-surface group absolute overflow-hidden rounded-2xl border ${selectionMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isShort ? 'px-3 py-2' : 'p-2.5'}`}
                     data-resource-id={item.id}
                     data-selected={selectedIdSet.has(item.id) ? 'true' : 'false'}
                     data-dragging={isDragging ? 'true' : 'false'}
@@ -905,9 +995,15 @@ export default function App() {
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
                       transition: isDragging ? 'box-shadow 0.15s ease, translate 0.15s ease, background 0.2s ease' : 'translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
+                      animationName: motionSettings.enabled && motionSettings.cascadeTransition ? (cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b') : 'none',
+                      animationDuration: '380ms',
+                      animationDelay: `${Math.min(index * 24, 280)}ms`,
+                      animationFillMode: 'both',
                     }}
                   >
-                    {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
+                    <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip && Boolean(item.value || item.note)} depthEnabled={motionSettings.enabled && motionSettings.depthParallax}>
+                      <ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
+                    </MotionResourceCard>
                   </motion.div>
                 );
               })}
@@ -926,7 +1022,7 @@ export default function App() {
                       (it.type === 'text' && !it.value && it.title.length <= 22) ||
                       (it.type === 'color' && !it.note && it.title.length <= 16)
                   )
-                  .map((item) => (
+                  .map((item, index) => (
                     <motion.button
                       key={item.id}
                       layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}
@@ -938,10 +1034,12 @@ export default function App() {
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
-                      className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition-colors"
-                      style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
+                      className="vault-glass-card vault-cascade-item vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition-colors"
+                      style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none', animationName: motionSettings.enabled && motionSettings.cascadeTransition ? (cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b') : 'none', animationDuration: '380ms', animationDelay: `${Math.min(index * 24, 280)}ms`, animationFillMode: 'both' }}
                     >
-                      {<ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
+                      <MotionResourceCard item={item} flipped={false} flipEnabled={false} depthEnabled={false}>
+                        <ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
+                      </MotionResourceCard>
                     </motion.button>
                   ))}
                 </AnimatePresence>
@@ -963,7 +1061,7 @@ export default function App() {
                         (it.type === 'color' && !it.note && it.title.length <= 16)
                       )
                   )
-                  .map((item) => (
+                  .map((item, index) => (
                     <motion.div
                       key={item.id}
                       layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}
@@ -974,20 +1072,23 @@ export default function App() {
                       transition={{ layout: { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }, opacity: { duration: pendingDeleteIds.includes(item.id) ? 6 : 0.42, ease: 'linear' }, scale: { duration: 0.46, ease: [0.22, 1, 0.36, 1] }, y: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
-                      onPointerMove={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-                        e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-                      }}
-                      className="vault-glass-card vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition-colors"
+                      onPointerMove={(e) => updateCardPointerEffects(e.currentTarget, e)}
+                      onPointerLeave={(e) => resetCardPointerEffects(e.currentTarget)}
+                      className="vault-glass-card vault-cascade-item vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition-colors"
                       style={{
                         background: 'var(--card)',
                         borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)',
                         outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none',
                         boxShadow: 'inset 0 1px 0 var(--rim)',
+                        animationName: motionSettings.enabled && motionSettings.cascadeTransition ? (cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b') : 'none',
+                        animationDuration: '380ms',
+                        animationDelay: `${Math.min(index * 24, 280)}ms`,
+                        animationFillMode: 'both',
                       }}
                     >
-                      {<ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />}
+                      <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip} depthEnabled={motionSettings.enabled && motionSettings.depthParallax}>
+                        <ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
+                      </MotionResourceCard>
                     </motion.div>
                   ))}
                 </AnimatePresence>
@@ -1030,7 +1131,7 @@ export default function App() {
         </button>
       </div>
 
-      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motionSettings.enabled && motionSettings.morphTransition} sharedElementMotionEnabled={motionSettings.sharedElementMorph} />
+      <ResourceEditor modalOpen={modalOpen} onClose={() => setModalOpen(false)} editingItem={editingItem} form={form} setForm={setForm} onDelete={handleDelete} onSave={handleSave} mutedSwatches={MUTED_SWATCHES} motionEnabled={motionSettings.enabled && (motionSettings.morphTransition || motionSettings.zoomMorph)} sharedElementMotionEnabled={motionSettings.sharedElementMorph} />
       {settingsOpen && (
         <SettingsPanel
           motion={motionSettings}
