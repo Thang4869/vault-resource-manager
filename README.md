@@ -27,7 +27,11 @@ npm run preview
 
 ## Source layout
 
-- `src/App.jsx` — application state and board composition.
+- `src/App.jsx` — application composition and interaction orchestration.
+- `src/domain/resource/ResourceValidator.js` — resource input invariants.
+- `src/domain/resource/ResourceService.js` — resource creation, update, filtering and counts.
+- `src/infrastructure/storage/LocalResourceRepository.js` — isolated localStorage persistence.
+- `src/app/hooks/useResourceCollection.js` — collection state, derived views and persistence lifecycle.
 - `src/components/ResourceCardContent.jsx` — resource card rendering.
 - `src/components/Toast.jsx` — toast and undo feedback.
 - `src/constants/board.js` — initial board data and swatches.
