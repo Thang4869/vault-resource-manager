@@ -5,7 +5,7 @@ import MotionResourceCard from './motion/MotionResourceCard.jsx';
 import {
   Link2, FileText, Plus, Search, Copy, Check, Pin, Trash2, ExternalLink,
   Sun, Moon, LayoutGrid, Move, X, Wifi, Volume2, BatteryCharging,
-  Sparkles, Magnet, RotateCcw, Undo2, PanelBottomClose, Maximize2, Settings,
+  Sparkles, Magnet, Undo2, PanelBottomClose, Maximize2, Settings,
 } from 'lucide-react';
 import { INITIAL_ITEMS, MUTED_SWATCHES } from './constants/board.js';
 import {
@@ -61,7 +61,6 @@ export default function App() {
   const fileInputRef = useRef(null);
   const dragRef = useRef(null);
   const [draggingId, setDraggingId] = useState(null);
-  const [flippedIds, setFlippedIds] = useState([]);
   const [cascadeEpoch, setCascadeEpoch] = useState(0);
   const [liquidEpoch, setLiquidEpoch] = useState(0);
   const [zoomEpoch, setZoomEpoch] = useState(0);
@@ -157,7 +156,6 @@ export default function App() {
 
   // Open the editor; Motion measures and interpolates the shared element.
   const openModal = useCallback((item = null) => {
-    if (item) setFlippedIds((current) => current.filter((id) => id !== item.id));
     if (item) {
       setEditingItem(item);
       setForm({
@@ -414,6 +412,8 @@ export default function App() {
       origX: item.x ?? 24,
       origY: item.y ?? 24,
       moved: false,
+      nextX: item.x ?? 24,
+      nextY: item.y ?? 24,
       width: rect.width,
       height: rect.height,
       targets: magneticTargets,
@@ -432,8 +432,8 @@ export default function App() {
     if (motionSettings.enabled && motionSettings.depthParallax && !isDragging) {
       const horizontal = Math.max(0, Math.min(1, localX / Math.max(rect.width, 1)));
       const vertical = Math.max(0, Math.min(1, localY / Math.max(rect.height, 1)));
-      element.style.setProperty('--vault-tilt-x', `${((horizontal - 0.5) * 4).toFixed(2)}deg`);
-      element.style.setProperty('--vault-tilt-y', `${((0.5 - vertical) * 4).toFixed(2)}deg`);
+      element.style.setProperty('--vault-tilt-x', `${((horizontal - 0.5) * 14).toFixed(2)}deg`);
+      element.style.setProperty('--vault-tilt-y', `${((0.5 - vertical) * 14).toFixed(2)}deg`);
     } else {
       element.style.setProperty('--vault-tilt-x', '0deg');
       element.style.setProperty('--vault-tilt-y', '0deg');
@@ -448,7 +448,8 @@ export default function App() {
   const handlePointerMove = (e, item) => {
     const drag = dragRef.current;
     const isDragging = Boolean(drag && drag.id === item.id);
-    updateCardPointerEffects(e.currentTarget, e, isDragging);
+    if (isDragging) resetCardPointerEffects(e.currentTarget);
+    else updateCardPointerEffects(e.currentTarget, e);
     if (!isDragging) return;
 
     const dx = e.clientX - drag.startX;
@@ -477,9 +478,10 @@ export default function App() {
       delete e.currentTarget.dataset.magneticSnap;
     }
 
-    setItems((prev) => prev.map((it) => (
-      it.id === item.id ? { ...it, x: nextX, y: nextY } : it
-    )));
+    drag.nextX = nextX;
+    drag.nextY = nextY;
+    e.currentTarget.style.setProperty('--vault-drag-x', `${nextX - drag.origX}px`);
+    e.currentTarget.style.setProperty('--vault-drag-y', `${nextY - drag.origY}px`);
   };
 
   const handlePointerUp = (e, item) => {
@@ -487,9 +489,18 @@ export default function App() {
     const drag = dragRef.current;
     if (drag && drag.id === item.id) {
       const wasClick = !drag.moved;
+      if (drag.moved) {
+        setItems((current) => current.map((resource) => (
+          resource.id === item.id
+            ? { ...resource, x: drag.nextX, y: drag.nextY }
+            : resource
+        )));
+      }
       dragRef.current = null;
       setDraggingId(null);
       delete e.currentTarget.dataset.magneticSnap;
+      e.currentTarget.style.setProperty('--vault-drag-x', '0px');
+      e.currentTarget.style.setProperty('--vault-drag-y', '0px');
       resetCardPointerEffects(e.currentTarget);
       if (wasClick && !e.target.closest('button') && !e.target.closest('a')) {
         openModal(item, e);
@@ -664,7 +675,6 @@ export default function App() {
           motionSettings.ambientMotion && 'vault-motion-ambient',
           motionSettings.zoomMorph && 'vault-motion-zoom',
           motionSettings.liquidDistortion && 'vault-motion-liquid',
-          motionSettings.cardFlip && 'vault-motion-flip',
           motionSettings.depthParallax && 'vault-motion-depth',
           motionSettings.magneticSnap && 'vault-motion-magnetic',
           motionSettings.cascadeTransition && 'vault-motion-cascade',
@@ -937,13 +947,9 @@ export default function App() {
           }}
         >
           <div
-            className="vault-liquid-layer"
+            key={liquidEpoch}
+            className={`vault-liquid-layer ${motionSettings.enabled && motionSettings.liquidDistortion ? 'is-active' : ''}`}
             aria-hidden="true"
-            style={{
-              animationName: motionSettings.enabled && motionSettings.liquidDistortion
-                ? (liquidEpoch % 2 ? 'vault-liquid-wave-a' : 'vault-liquid-wave-b')
-                : 'none',
-            }}
           />
           {filteredItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center opacity-70">
@@ -999,10 +1005,10 @@ export default function App() {
                       boxShadow: isDragging
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
-                      transition: isDragging ? 'box-shadow 0.15s ease, translate 0.15s ease, background 0.2s ease' : 'translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
+                      transition: isDragging ? 'box-shadow 0.15s ease, background 0.2s ease' : 'translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
                     }}
                   >
-                    <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip && Boolean(item.value || item.note)} depthEnabled={motionSettings.enabled && motionSettings.depthParallax} cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeEpoch={cascadeEpoch} cascadeIndex={index}>
+                    <MotionResourceCard key={motionSettings.enabled && motionSettings.cascadeTransition ? `${item.id}-${cascadeEpoch}` : item.id} depthEnabled={motionSettings.enabled && motionSettings.depthParallax} cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeIndex={index}>
                       <ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
                     </MotionResourceCard>
                   </motion.div>
@@ -1038,7 +1044,7 @@ export default function App() {
                       className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition-colors"
                       style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
-                      <MotionResourceCard item={item} flipped={false} flipEnabled={false} depthEnabled={false} inline cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeEpoch={cascadeEpoch} cascadeIndex={index}>
+                      <MotionResourceCard key={motionSettings.enabled && motionSettings.cascadeTransition ? `${item.id}-${cascadeEpoch}` : item.id} depthEnabled={false} inline cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeIndex={index}>
                         <ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
                       </MotionResourceCard>
                     </motion.button>
@@ -1083,7 +1089,7 @@ export default function App() {
                         boxShadow: 'inset 0 1px 0 var(--rim)',
                       }}
                     >
-                      <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip} depthEnabled={motionSettings.enabled && motionSettings.depthParallax} cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeEpoch={cascadeEpoch} cascadeIndex={index}>
+                      <MotionResourceCard key={motionSettings.enabled && motionSettings.cascadeTransition ? `${item.id}-${cascadeEpoch}` : item.id} depthEnabled={motionSettings.enabled && motionSettings.depthParallax} cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeIndex={index}>
                         <ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
                       </MotionResourceCard>
                     </motion.div>
