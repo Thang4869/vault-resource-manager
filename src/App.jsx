@@ -396,6 +396,16 @@ export default function App() {
     if (viewMode !== 'board') return;
     if (e.target.closest('button') || e.target.closest('a')) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    const magneticTargets = motionSettings.enabled && motionSettings.magneticSnap
+      ? [...(boardRef.current?.querySelectorAll('[data-resource-id]') ?? [])]
+          .filter((element) => element.getAttribute('data-resource-id') !== item.id)
+          .map((element) => ({
+            left: element.offsetLeft,
+            top: element.offsetTop,
+            width: element.offsetWidth,
+            height: element.offsetHeight,
+          }))
+      : [];
     bringToFront(item.id);
     dragRef.current = {
       id: item.id,
@@ -406,6 +416,7 @@ export default function App() {
       moved: false,
       width: rect.width,
       height: rect.height,
+      targets: magneticTargets,
     };
     setDraggingId(item.id);
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -454,19 +465,10 @@ export default function App() {
     let nextY = ny;
 
     if (canMagnetize || canGridSnap) {
-      const targets = canMagnetize
-        ? [...(boardRef.current?.querySelectorAll('[data-resource-id]') ?? [])]
-            .filter((element) => element.getAttribute('data-resource-id') !== item.id)
-            .map((element) => ({
-              left: element.offsetLeft,
-              top: element.offsetTop,
-              width: element.offsetWidth,
-              height: element.offsetHeight,
-            }))
-        : [];
       const snapped = getMagneticSnap({
         x: nx, y: ny, width: drag.width, height: drag.height,
-        targets, gridSize: canGridSnap ? 16 : 0,
+        targets: canMagnetize ? drag.targets : [],
+        gridSize: canGridSnap ? 16 : 0,
       });
       nextX = snapped.x;
       nextY = snapped.y;

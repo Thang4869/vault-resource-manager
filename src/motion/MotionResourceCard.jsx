@@ -17,6 +17,7 @@ export default function MotionResourceCard({
         cascadeEnabled ? 'vault-cascade-item' : '',
         inline ? 'vault-motion-card-inline' : '',
       ].filter(Boolean).join(' ')}
+      data-flipped={isFlipped}
       style={cascadeEnabled ? {
         animationName: cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b',
         animationDelay: `${Math.min(cascadeIndex * 24, 280)}ms`,
@@ -28,10 +29,10 @@ export default function MotionResourceCard({
         transition={{ type: 'spring', stiffness: 230, damping: 25, mass: 0.9 }}
         style={{ transformStyle: 'preserve-3d' }}
       >
-        <div className="vault-card-face vault-card-face-front" aria-hidden={isFlipped}>
+        <div className="vault-card-face vault-card-face-front" aria-hidden={isFlipped} inert={isFlipped}>
           {children}
         </div>
-        <div className="vault-card-face vault-card-face-back" aria-hidden={!isFlipped}>
+        <div className="vault-card-face vault-card-face-back" aria-hidden={!isFlipped} inert={!isFlipped}>
           <span className="text-[9px] font-bold tracking-[0.16em] opacity-55">{typeLabel}</span>
           <h3 className="mt-1 text-xs font-bold leading-snug">{item.title || 'Không có tiêu đề'}</h3>
           <div className="mt-2 min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words text-[11px] leading-relaxed opacity-80">

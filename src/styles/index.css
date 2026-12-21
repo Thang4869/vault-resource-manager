@@ -296,3 +296,11 @@ body { min-width: 320px; }
 
 .vault-motion-card-inline { display: inline-block; width: auto; }
 .vault-motion-card-inline .vault-card-flip-inner { width: auto; }
+
+.vault-card-face-front, .vault-card-face-back {
+  -webkit-backface-visibility: hidden;
+}
+.vault-motion-card-shell[data-flipped='true'] .vault-card-face-front,
+.vault-motion-card-shell[data-flipped='false'] .vault-card-face-back {
+  pointer-events: none;
+}
