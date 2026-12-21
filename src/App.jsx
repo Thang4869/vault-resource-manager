@@ -9,9 +9,11 @@ import {
 } from 'lucide-react';
 import { INITIAL_ITEMS, MUTED_SWATCHES } from './constants/board.js';
 import {
-  normalizeUrl, getDomain, detectTypeFromText, safeLoad, safeSave, copyText,
-  computeAutoPositions,
+  normalizeUrl, getDomain, detectTypeFromText, copyText, computeAutoPositions,
 } from './utils/boardUtils.js';
+import LocalResourceRepository from './infrastructure/storage/LocalResourceRepository.js';
+import ResourceService from './domain/resource/ResourceService.js';
+import { useResourceCollection } from './app/hooks/useResourceCollection.js';
 import { toggleSelectedIds, restoreDeletedResources } from './utils/selection.js';
 import ResourceCardContent from './components/ResourceCardContent.jsx';
 import Toast from './components/Toast.jsx';
@@ -24,8 +26,9 @@ import { getMagneticSnap } from './utils/magneticSnap.js';
 
 
 export default function App() {
-  const saved = useMemo(() => safeLoad(), []);
-  const [items, setItems] = useState(saved?.items ?? INITIAL_ITEMS);
+  const repository = useMemo(() => new LocalResourceRepository(), []);
+  const resourceService = useMemo(() => new ResourceService(), []);
+  const saved = useMemo(() => repository.load(), [repository]);
   const [dark, setDark] = useState(saved?.dark ?? false);
   const [flyout, setFlyout] = useState(saved?.flyout ?? false);
   const [viewMode, setViewMode] = useState(saved?.viewMode ?? 'board'); // 'board' | 'compact'
@@ -39,6 +42,14 @@ export default function App() {
   const marqueeRef = useRef(null);
   const [filterType, setFilterType] = useState('all'); // 'all' | 'link' | 'text' | 'color'
   const [query, setQuery] = useState('');
+  const { items, setItems, filteredItems, counts } = useResourceCollection({
+    initialItems: saved?.items ?? INITIAL_ITEMS,
+    filterType,
+    query,
+    repository,
+    service: resourceService,
+    preferences: { dark, flyout, viewMode, snapGrid, motion: motionSettings },
+  });
   const [copiedId, setCopiedId] = useState(null);
   const [toasts, setToasts] = useState([]);
   const toastsRef = useRef(toasts);
@@ -116,32 +127,7 @@ export default function App() {
     dismissToast(toastId);
   }, [dismissToast]);
 
-  // Persist locally
-  useEffect(() => {
-    safeSave({ items, dark, flyout, viewMode, snapGrid, motion: motionSettings });
-  }, [items, dark, flyout, viewMode, snapGrid, motionSettings]);
 
-  // Filtered items
-  const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items
-      .filter((it) => {
-        if (filterType !== 'all' && it.type !== filterType) return false;
-        if (!q) return true;
-        return `${it.title} ${it.value} ${it.note || ''}`.toLowerCase().includes(q);
-      })
-      .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
-  }, [items, filterType, query]);
-
-  const counts = useMemo(
-    () => ({
-      all: items.length,
-      link: items.filter((i) => i.type === 'link').length,
-      text: items.filter((i) => i.type === 'text').length,
-      color: items.filter((i) => i.type === 'color').length,
-    }),
-    [items]
-  );
 
   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
@@ -188,27 +174,25 @@ export default function App() {
         ? form.value.trim() || '#8C775D'
         : form.value.trim();
 
+    const resourceDraft = resourceService.normalizeDraft({
+      type: form.type,
+      title: cleanTitle,
+      value: cleanValue,
+      note: form.note.trim(),
+      pinned: form.pinned,
+    });
+
     if (editingItem) {
-      setItems((prev) =>
-        prev.map((it) =>
-          it.id === editingItem.id
-            ? { ...it, type: form.type, title: cleanTitle, value: cleanValue, note: form.note.trim(), pinned: form.pinned }
-            : it
-        )
-      );
+      setItems((prev) => resourceService.update(prev, editingItem.id, resourceDraft));
       showToast('Đã cập nhật', { type: 'update' });
     } else {
       const boardW = boardRef.current?.clientWidth || 680;
-      const newItem = {
+      const newItem = resourceService.create({
+        ...resourceDraft,
         id: `it_${Date.now()}`,
-        type: form.type,
-        title: cleanTitle,
-        value: cleanValue,
-        note: form.note.trim(),
-        pinned: form.pinned,
         x: Math.max(20, Math.min(boardW - 220, 40 + (items.length % 4) * 32)),
         y: 28 + (items.length % 5) * 28,
-      };
+      });
       setItems((prev) => [newItem, ...prev]);
       // Keep a newly created resource visible even when the current filters would hide it.
       setFilterType(form.type);
@@ -290,7 +274,7 @@ export default function App() {
         : '';
 
     const boardW = boardRef.current?.clientWidth || 680;
-    const newItem = {
+    const newItem = resourceService.create({
       id: `q_${Date.now()}`,
       type,
       title,
@@ -299,7 +283,7 @@ export default function App() {
       pinned: false,
       x: Math.max(18, Math.round(Math.random() * Math.max(60, boardW - 230))),
       y: Math.max(18, 24 + (items.length % 4) * 34),
-    };
+    });
     setItems((prev) => [newItem, ...prev]);
     setQuickInput('');
     showToast(`Đã nhận diện: ${type === 'link' ? 'Link' : type === 'color' ? 'Mã màu' : 'Văn bản'}`);
@@ -525,7 +509,7 @@ export default function App() {
 
   const handleTogglePin = (id, e) => {
     e?.stopPropagation();
-    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, pinned: !it.pinned } : it)));
+    setItems((prev) => resourceService.togglePin(prev, id));
   };
 
   const handleCopySelected = () => {

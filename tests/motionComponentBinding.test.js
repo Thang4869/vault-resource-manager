@@ -16,7 +16,8 @@ test('keeps Motion components separate from persisted motion settings', () => {
 });
 
 test('persists motion preferences under the existing storage key', () => {
-  assert.ok(appSource.includes('motion: motionSettings'));
+  const persistenceSource = readFileSync(new URL('../src/app/hooks/useResourceCollection.js', import.meta.url), 'utf8');
+  assert.ok(persistenceSource.includes('...preferences, items'));
   assert.ok(appSource.includes('motion={motionSettings}'));
   assert.ok(appSource.includes('onMotionChange={setMotionSettings}'));
 });
