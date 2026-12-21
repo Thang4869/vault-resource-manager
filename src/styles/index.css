@@ -206,3 +206,10 @@ body { min-width: 320px; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Morph expansion: keep card movement on compositor-friendly transforms. */
+.vault-motion-morph .vault-glass-card {
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
