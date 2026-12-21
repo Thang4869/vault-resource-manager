@@ -65,6 +65,12 @@ test('repository safely loads and saves the existing local storage format', () =
   assert.deepEqual(repository.load(), state);
 });
 
+test('repository tolerates unavailable browser storage', () => {
+  const repository = new LocalResourceRepository(null);
+  assert.equal(repository.load(), null);
+  assert.equal(repository.save({ items: [] }), false);
+});
+
 test('repository treats corrupt JSON and storage failures as recoverable', () => {
   const corruptStorage = { getItem: () => '{broken', setItem: () => { throw new Error('quota'); } };
   const repository = new LocalResourceRepository(corruptStorage);

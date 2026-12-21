@@ -1,8 +1,17 @@
 import { STORAGE_KEY } from '../../constants/board.js';
 
 export default class LocalResourceRepository {
-  constructor(storage = globalThis.localStorage) {
-    this.storage = storage;
+  constructor(storage) {
+    if (storage !== undefined) {
+      this.storage = storage;
+      return;
+    }
+
+    try {
+      this.storage = globalThis.localStorage;
+    } catch {
+      this.storage = null;
+    }
   }
 
   load() {
