@@ -11,7 +11,8 @@ function nearestCandidate(value, candidates, threshold) {
       nearestDistance = distance;
     }
   }
-  return { value: nearest, snapped: nearestDistance <= threshold };
+  const snapped = nearestDistance <= threshold;
+  return { value: snapped ? nearest : value, snapped };
 }
 
 export function getMagneticSnap({
