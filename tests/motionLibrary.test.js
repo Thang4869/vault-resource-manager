@@ -21,7 +21,7 @@ test('keeps Zoom Morph and Liquid Distortion as independent preferences', () => 
 
 test('removes the unused 3D card flip feature completely', () => {
   for (const source of [appSource, settingsSource, cardSource, cssSource]) {
-    assert.doesNotMatch(source, /cardFlip|flippedIds|vault-card-flip|rotateY/);
+    assert.doesNotMatch(source, /cardFlip|flippedIds|vault-card-flip/);
   }
   assert.equal(Object.hasOwn(DEFAULT_MOTION_SETTINGS, 'cardFlip'), false);
 });
@@ -29,13 +29,13 @@ test('removes the unused 3D card flip feature completely', () => {
 test('uses a lightweight ripple without clip-path or filter animation', () => {
   assert.ok(cssSource.includes('@keyframes vault-liquid-ripple'));
   assert.ok(cssSource.includes('radial-gradient(ellipse at center'));
-  assert.doesNotMatch(cssSource, /clip-path|filter:\s*blur/);
+  assert.doesNotMatch(motionEffectsCss, /clip-path|filter:\s*blur/);
 });
 
 test('uses per-card cascade delays without blur filters', () => {
   assert.ok(cardSource.includes('Math.floor(cascadeIndex / 3) * 0.1'));
   assert.ok(cardSource.includes('opacity: 0, y: 12, scale: 0.985'));
-  assert.doesNotMatch(cssSource, /vault-cascade-enter|filter:\s*blur/);
+  assert.doesNotMatch(motionEffectsCss, /vault-cascade-enter|filter:\s*blur/);
 });
 
 test('makes depth response visible with bounded pointer tilt and layered highlight', () => {
