@@ -21,6 +21,12 @@ test('preserves valid individual preferences and repairs invalid values', () => 
     morphTransition: true,
     sharedElementMorph: false,
     toastMotion: true,
+    zoomMorph: true,
+    liquidDistortion: true,
+    cardFlip: true,
+    depthParallax: true,
+    magneticSnap: true,
+    cascadeTransition: true,
   });
 });
 

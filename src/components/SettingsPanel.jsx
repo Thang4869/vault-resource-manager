@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow, Bell, Sun, ChevronDown } from 'lucide-react';
+import { Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow, Bell, Sun, ChevronDown, Magnet } from 'lucide-react';
 
 const MOTION_OPTIONS = [
   { key: 'paperLift', label: 'Paper Lift', description: 'Hiệu ứng nâng nhẹ khi rê chuột lên thẻ.', Icon: MoveUp },
