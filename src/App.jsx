@@ -189,8 +189,9 @@ export default function App() {
         y: 28 + (items.length % 5) * 28,
       };
       setItems((prev) => [newItem, ...prev]);
-      // Keep a newly created resource visible even when its type differs from the active filter.
+      // Keep a newly created resource visible even when the current filters would hide it.
       setFilterType(form.type);
+      setQuery('');
       showToast('Đã thêm lên board', { type: 'success' });
     }
     setModalOpen(false);
