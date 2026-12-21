@@ -10,7 +10,8 @@ test('wraps Board and Compact resources in AnimatePresence for enter and exit mo
   assert.ok(appSource.includes("import { AnimatePresence, motion } from 'motion/react';"));
   assert.ok(appSource.includes('<AnimatePresence initial={false}>'));
   assert.ok(appSource.includes('exit={motionSettings.enabled && motionSettings.morphTransition'));
-  assert.ok(appSource.includes("layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}"));
+  assert.ok(appSource.includes("layout={motionSettings.enabled && motionSettings.morphTransition && !isDragging ? 'position' : false}"));
+  assert.ok(appSource.includes("layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}"));
 });
 
 test('exposes Layout and Filter Morph as a persisted motion preference', () => {
