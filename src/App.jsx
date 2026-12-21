@@ -851,10 +851,10 @@ export default function App() {
                 return (
                   <motion.div
                     key={item.id}
-                    layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}
+                    layout={motionSettings.enabled && motionSettings.morphTransition && !isDragging ? 'position' : false}
                     layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                    initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.96, y: 8 } : false}
-                    animate={{ opacity: 1, scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0, y: 0 }}
+                    initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
+                    animate={{ scale: isDragging ? 1.04 : 1, rotate: isDragging ? 0.6 : 0, y: 0 }}
                     exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
                     transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.15 }, rotate: { duration: 0.15 }, y: { duration: 0.18 } }}
                     onPointerDown={(e) => handlePointerDown(e, item)}
@@ -904,8 +904,8 @@ export default function App() {
                       key={item.id}
                       layout={motionSettings.enabled && motionSettings.morphTransition ? 'position' : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                      initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.94, y: 6 } : false}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.94, y: 6 } : false}
+                      animate={{ scale: 1, y: 0 }}
                       exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.9, y: 4, transition: { duration: 0.14 } } : undefined}
                       transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.16 }, scale: { duration: 0.16 }, y: { duration: 0.16 } }}
                       type="button"
@@ -941,7 +941,7 @@ export default function App() {
                       key={item.id}
                       layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}
                       layoutId={motionSettings.enabled && motionSettings.sharedElementMorph ? `resource-${item.id}` : undefined}
-                      initial={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.96, y: 8 } : false}
+                      initial={motionSettings.enabled && motionSettings.morphTransition ? { scale: 0.96, y: 8 } : false}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={motionSettings.enabled && motionSettings.morphTransition ? { opacity: 0, scale: 0.92, y: 6, transition: { duration: 0.16 } } : undefined}
                       transition={{ layout: { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }, opacity: { duration: 0.18 }, scale: { duration: 0.18 }, y: { duration: 0.18 } }}
