@@ -39,6 +39,8 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 254, 249, 0.68)',
       '--shadow': '0 14px 38px rgba(68, 52, 34, 0.12)',
       '--vault-backdrop': 'radial-gradient(640px 420px at 14% 18%, rgba(160,130,112,0.28), transparent 66%), radial-gradient(560px 420px at 84% 20%, rgba(127,132,114,0.24), transparent 66%), repeating-linear-gradient(0deg, rgba(104,86,62,0.025) 0 1px, transparent 1px 4px), linear-gradient(145deg, var(--bg-a), var(--bg-b))',
+      '--vault-orb-a': '#C5B195',
+      '--vault-orb-b': '#A7AD98',
     },
     dark: {
       '--bg-a': '#1C1814',
@@ -58,6 +60,8 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 238, 206, 0.20)',
       '--shadow': '0 14px 36px rgba(0, 0, 0, 0.42)',
       '--vault-backdrop': 'radial-gradient(640px 420px at 14% 18%, rgba(160,130,112,0.13), transparent 66%), radial-gradient(560px 420px at 84% 20%, rgba(127,132,114,0.12), transparent 66%), repeating-linear-gradient(0deg, rgba(255,240,216,0.018) 0 1px, transparent 1px 4px), linear-gradient(145deg, var(--bg-a), var(--bg-b))',
+      '--vault-orb-a': '#806B54',
+      '--vault-orb-b': '#5F6C5D',
     },
   },
   'liquid-glass': {
@@ -79,6 +83,8 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 255, 255, 0.78)',
       '--shadow': '0 18px 46px rgba(48, 78, 110, 0.18)',
       '--vault-backdrop': 'radial-gradient(600px 420px at 15% 15%, rgba(255,255,255,0.70), transparent 68%), radial-gradient(620px 460px at 85% 80%, rgba(116,166,211,0.34), transparent 70%), linear-gradient(145deg, var(--bg-a), var(--bg-b))',
+      '--vault-orb-a': '#FFFFFF',
+      '--vault-orb-b': '#82B6E2',
     },
     dark: {
       '--bg-a': '#172638',
@@ -98,6 +104,8 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 255, 255, 0.24)',
       '--shadow': '0 18px 46px rgba(0, 0, 0, 0.38)',
       '--vault-backdrop': 'radial-gradient(600px 420px at 15% 15%, rgba(142,190,232,0.18), transparent 68%), radial-gradient(620px 460px at 85% 80%, rgba(58,112,164,0.24), transparent 70%), linear-gradient(145deg, var(--bg-a), var(--bg-b))',
+      '--vault-orb-a': '#648CB0',
+      '--vault-orb-b': '#385B7A',
     },
   },
   'soft-minimal': {
@@ -119,6 +127,10 @@ const THEME_TOKENS = Object.freeze({
       '--spec': 'rgba(255, 255, 255, 0.40)',
       '--shadow': '0 8px 24px rgba(31, 41, 55, 0.07)',
       '--vault-backdrop': 'linear-gradient(145deg, var(--bg-a), var(--bg-b))',
+      '--vault-orb-a': '#454E5B',
+      '--vault-orb-b': '#343B46',
+      '--vault-orb-a': '#C5CBD3',
+      '--vault-orb-b': '#AEB8C4',
     },
     dark: {
       '--bg-a': '#1D2025',
@@ -143,7 +155,7 @@ const THEME_TOKENS = Object.freeze({
 });
 
 export function normalizeTheme(value) {
-  return Object.hasOwn(THEME_TOKENS, value) ? value : 'handcrafted-paper';
+  return Object.prototype.hasOwnProperty.call(THEME_TOKENS, value) ? value : 'handcrafted-paper';
 }
 
 export function getThemeTokens(theme, dark = false) {
