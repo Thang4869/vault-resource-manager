@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 
 test('keeps Motion components separate from persisted motion settings', () => {
-  assert.ok(appSource.includes("import { motion } from 'motion/react';"));
+  assert.match(appSource, /import\s*\{[^}]*\bmotion\b[^}]*\}\s*from\s*['"]motion\/react['"]/);
   assert.ok(appSource.includes('const [motionSettings, setMotionSettings] ='));
   assert.ok(!appSource.includes('const [motion, setMotion] ='));
   assert.ok(appSource.includes('<motion.div'));
