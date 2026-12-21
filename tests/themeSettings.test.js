@@ -41,7 +41,7 @@ test('exposes theme selection and applies it through the theme provider', () => 
   assert.ok(settingsSource.includes('THEME_OPTIONS.map'));
   assert.ok(settingsSource.includes('onThemeChange(option.id)'));
   assert.ok(providerSource.includes('data-vault-theme={selectedTheme}'));
-  assert.ok(appSource.includes('<ThemeProvider theme={theme} dark={dark}'));
+  assert.ok(appSource.includes('<ThemeProvider\n      theme={theme}\n      dark={dark}'));
 });
 
 test('settings panel has enter, exit, and expandable motion transitions', () => {
