@@ -39,6 +39,8 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const toastsRef = useRef(toasts);
+  toastsRef.current = toasts;
   const [pendingDeleteIds, setPendingDeleteIds] = useState([]);
   const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const deleteMorphTimeoutRef = useRef(null);
@@ -82,7 +84,7 @@ export default function App() {
   }, []);
 
   const handleToastDismiss = useCallback((toastId) => {
-    const expiredToast = toasts.find((toastItem) => toastItem.id === toastId);
+    const expiredToast = toastsRef.current.find((toastItem) => toastItem.id === toastId);
     const deletedIds = expiredToast?.undoItems?.map(({ item }) => item.id)
       ?? (expiredToast?.undoItem ? [expiredToast.undoItem.id] : []);
 
@@ -92,7 +94,7 @@ export default function App() {
       setPendingDeleteIds((current) => current.filter((id) => !deletedIdSet.has(id)));
     }
     dismissToast(toastId);
-  }, [toasts, dismissToast]);
+  }, [dismissToast]);
 
   // Persist locally
   useEffect(() => {
