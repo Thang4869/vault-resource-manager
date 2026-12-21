@@ -25,6 +25,7 @@ export function useResourceCollection({
     preferences.viewMode,
     preferences.snapGrid,
     preferences.motion,
+    preferences.theme,
     repository,
   ]);
 
