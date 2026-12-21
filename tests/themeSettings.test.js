@@ -29,6 +29,14 @@ test('provides complete light and dark design tokens for every theme', () => {
       }
     }
   }
+
+  for (const theme of THEME_OPTIONS) {
+    assert.notEqual(
+      getThemeTokens(theme.id, false)['--vault-orb-a'],
+      getThemeTokens(theme.id, true)['--vault-orb-a'],
+      `${theme.id} should use theme-matched light and dark accents`
+    );
+  }
 });
 
 test('persists the selected theme with existing local preferences', () => {
