@@ -30,7 +30,7 @@ test('uses a visible per-card cascade without blur filters', () => {
   assert.ok(cardSource.includes('cascadeIndex * 0.085'));
   assert.ok(cardSource.includes('opacity: 0, y: 22, scale: 0.94'));
   assert.ok(motionEffectsCss.includes('vault-cascade-item'));
-  assert.doesNotMatch(motionEffectsCss, /filter:\\s*blur/);
+  assert.doesNotMatch(motionEffectsCss, /filter:\s*blur/);
 });
 
 test('keeps pointer-driven depth transforms on a nested layer separate from cascade transforms', () => {
@@ -53,7 +53,7 @@ test('does not update the full resource list during pointer movement', () => {
   const end = appSource.indexOf('  const handlePointerUp =', start);
   assert.ok(start >= 0 && end > start);
   const pointerMove = appSource.slice(start, end);
-  assert.doesNotMatch(pointerMove, /setItems\\s*\\(/);
+  assert.doesNotMatch(pointerMove, /setItems\s*\(/);
   assert.ok(pointerMove.includes('drag.nextX = nextX'));
   assert.ok(pointerMove.includes('--vault-drag-x'));
 });
@@ -62,5 +62,5 @@ test('commits drag coordinates once on pointer release', () => {
   const start = appSource.indexOf('  const handlePointerUp =');
   const end = appSource.indexOf('  const handleAutoArrange =', start);
   assert.ok(start >= 0 && end > start);
-  assert.match(appSource.slice(start, end), /if \\(drag\\.moved\\)\\s*\\{\\s*setItems/);
+  assert.match(appSource.slice(start, end), /if \(drag\.moved\)\s*\{\s*setItems/);
 });
