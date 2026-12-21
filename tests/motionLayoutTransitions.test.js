@@ -15,7 +15,7 @@ test('wraps Board and Compact resources in AnimatePresence for enter and exit mo
   assert.ok(appSource.includes('duration: 0.42'));
   assert.ok(appSource.includes('scale: 0.88'));
   assert.ok(appSource.includes('layoutId="vault-filter-active-pill"'));
-  assert.ok(appSource.includes('stiffness: 260, damping: 24, mass: 0.9'));
+  assert.ok(appSource.includes('stiffness: 145, damping: 18, mass: 0.95'));
   assert.ok(appSource.includes("layout={motionSettings.enabled && motionSettings.morphTransition && !isDragging ? 'position' : false}"));
   assert.ok(appSource.includes("layout={motionSettings.enabled && motionSettings.morphTransition ? true : false}"));
   assert.ok(!appSource.includes('filterPillStyle'));
