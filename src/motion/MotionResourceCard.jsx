@@ -4,12 +4,24 @@ import { RotateCcw } from 'lucide-react';
 
 export default function MotionResourceCard({
   item, children, flipped = false, onFlip, flipEnabled = false, depthEnabled = false,
+  cascadeEnabled = false, cascadeEpoch = 0, cascadeIndex = 0, inline = false,
 }) {
   const isFlipped = Boolean(flipEnabled && flipped);
   const typeLabel = item.type === 'link' ? 'LINK' : item.type === 'color' ? 'MÀU SẮC' : 'GHI CHÚ';
 
   return (
-    <div className={`vault-motion-card-shell ${depthEnabled ? 'vault-depth-layer' : ''}`}>
+    <div
+      className={[
+        'vault-motion-card-shell',
+        depthEnabled ? 'vault-depth-layer' : '',
+        cascadeEnabled ? 'vault-cascade-item' : '',
+        inline ? 'vault-motion-card-inline' : '',
+      ].filter(Boolean).join(' ')}
+      style={cascadeEnabled ? {
+        animationName: cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b',
+        animationDelay: `${Math.min(cascadeIndex * 24, 280)}ms`,
+      } : undefined}
+    >
       <motion.div
         className="vault-card-flip-inner"
         animate={{ rotateY: isFlipped ? 180 : 0 }}

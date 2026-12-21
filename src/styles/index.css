@@ -293,3 +293,6 @@ body { min-width: 320px; }
   .vault-depth-layer { transform: none !important; }
 }
 @media (hover: none) { .vault-card-flip-control { opacity: 1; } }
+
+.vault-motion-card-inline { display: inline-block; width: auto; }
+.vault-motion-card-inline .vault-card-flip-inner { width: auto; }

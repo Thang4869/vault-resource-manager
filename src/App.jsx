@@ -68,8 +68,11 @@ export default function App() {
 
   useEffect(() => {
     setCascadeEpoch((epoch) => epoch + 1);
-    setLiquidEpoch((epoch) => epoch + 1);
   }, [filterType, query, viewMode]);
+
+  useEffect(() => {
+    setLiquidEpoch((epoch) => epoch + 1);
+  }, [filterType, viewMode]);
 
   useEffect(() => {
     setZoomEpoch((epoch) => epoch + 1);
@@ -977,7 +980,7 @@ export default function App() {
                     onPointerMove={(e) => handlePointerMove(e, item)}
                     onPointerUp={(e) => handlePointerUp(e, item)}
                     onPointerLeave={(e) => resetCardPointerEffects(e.currentTarget)}
-                    className={`vault-resource-card vault-cascade-item vault-glass-card vault-glass-surface group absolute overflow-hidden rounded-2xl border ${selectionMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isShort ? 'px-3 py-2' : 'p-2.5'}`}
+                    className={`vault-resource-card vault-glass-card vault-glass-surface group absolute overflow-hidden rounded-2xl border ${selectionMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} ${isShort ? 'px-3 py-2' : 'p-2.5'}`}
                     data-resource-id={item.id}
                     data-selected={selectedIdSet.has(item.id) ? 'true' : 'false'}
                     data-dragging={isDragging ? 'true' : 'false'}
@@ -995,13 +998,9 @@ export default function App() {
                         ? '0 22px 48px rgba(40,30,18,0.24), inset 0 1px 0 var(--rim)'
                         : '0 8px 24px rgba(58,44,28,0.10), inset 0 1px 0 var(--rim)',
                       transition: isDragging ? 'box-shadow 0.15s ease, translate 0.15s ease, background 0.2s ease' : 'translate 0.2s cubic-bezier(0.2,0.7,0.2,1), background 0.2s ease',
-                      animationName: motionSettings.enabled && motionSettings.cascadeTransition ? (cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b') : 'none',
-                      animationDuration: '380ms',
-                      animationDelay: `${Math.min(index * 24, 280)}ms`,
-                      animationFillMode: 'both',
                     }}
                   >
-                    <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip && Boolean(item.value || item.note)} depthEnabled={motionSettings.enabled && motionSettings.depthParallax}>
+                    <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip && Boolean(item.value || item.note)} depthEnabled={motionSettings.enabled && motionSettings.depthParallax} cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeEpoch={cascadeEpoch} cascadeIndex={index}>
                       <ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
                     </MotionResourceCard>
                   </motion.div>
@@ -1034,10 +1033,10 @@ export default function App() {
                       type="button"
                       onClick={() => selectionMode ? toggleSelectedItem(item.id) : openModal(item)}
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
-                      className="vault-glass-card vault-cascade-item vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition-colors"
-                      style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none', animationName: motionSettings.enabled && motionSettings.cascadeTransition ? (cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b') : 'none', animationDuration: '380ms', animationDelay: `${Math.min(index * 24, 280)}ms`, animationFillMode: 'both' }}
+                      className="vault-glass-card vault-glass-surface relative inline-flex h-8 w-fit max-w-[220px] items-center gap-1.5 overflow-hidden rounded-full border px-3 text-xs font-medium transition-colors"
+                      style={{ background: 'var(--card)', borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)', outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none' }}
                     >
-                      <MotionResourceCard item={item} flipped={false} flipEnabled={false} depthEnabled={false}>
+                      <MotionResourceCard item={item} flipped={false} flipEnabled={false} depthEnabled={false} inline cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeEpoch={cascadeEpoch} cascadeIndex={index}>
                         <ResourceCardContent item={item} compact copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
                       </MotionResourceCard>
                     </motion.button>
@@ -1074,19 +1073,15 @@ export default function App() {
                       aria-pressed={selectionMode ? selectedIdSet.has(item.id) : undefined}
                       onPointerMove={(e) => updateCardPointerEffects(e.currentTarget, e)}
                       onPointerLeave={(e) => resetCardPointerEffects(e.currentTarget)}
-                      className="vault-glass-card vault-cascade-item vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition-colors"
+                      className="vault-glass-card vault-glass-surface group relative cursor-pointer overflow-hidden rounded-2xl border p-2.5 transition-colors"
                       style={{
                         background: 'var(--card)',
                         borderColor: selectedIdSet.has(item.id) ? 'var(--accent)' : 'var(--border)',
                         outline: selectedIdSet.has(item.id) ? '2px solid var(--accent)' : 'none',
                         boxShadow: 'inset 0 1px 0 var(--rim)',
-                        animationName: motionSettings.enabled && motionSettings.cascadeTransition ? (cascadeEpoch % 2 ? 'vault-cascade-enter-a' : 'vault-cascade-enter-b') : 'none',
-                        animationDuration: '380ms',
-                        animationDelay: `${Math.min(index * 24, 280)}ms`,
-                        animationFillMode: 'both',
                       }}
                     >
-                      <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip} depthEnabled={motionSettings.enabled && motionSettings.depthParallax}>
+                      <MotionResourceCard item={item} flipped={flippedIds.includes(item.id)} onFlip={() => setFlippedIds((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])} flipEnabled={motionSettings.enabled && motionSettings.cardFlip} depthEnabled={motionSettings.enabled && motionSettings.depthParallax} cascadeEnabled={motionSettings.enabled && motionSettings.cascadeTransition} cascadeEpoch={cascadeEpoch} cascadeIndex={index}>
                         <ResourceCardContent item={item} copiedId={copiedId} onCopy={handleCopy} onTogglePin={handleTogglePin} />
                       </MotionResourceCard>
                     </motion.div>

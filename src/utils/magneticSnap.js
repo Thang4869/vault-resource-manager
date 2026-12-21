@@ -3,7 +3,7 @@ const DEFAULT_GAP = 12;
 
 function nearestCandidate(value, candidates, threshold) {
   let nearest = value;
-  let nearestDistance = threshold + Number.EPSILON;
+  let nearestDistance = Number.POSITIVE_INFINITY;
   for (const candidate of candidates) {
     const distance = Math.abs(candidate - value);
     if (distance <= nearestDistance) {
