@@ -75,7 +75,11 @@ export default function App() {
       undoItems: options.undoItems ?? null,
     };
 
-    setToasts((current) => [...current, nextToast]);
+    setToasts((current) => {
+      const undoable = current.filter((toastItem) => toastItem.undoItem || toastItem.undoItems?.length);
+      const recent = current.filter((toastItem) => !toastItem.undoItem && !toastItem.undoItems?.length).slice(-3);
+      return [...undoable, ...recent, nextToast];
+    });
   }, []);
 
   const dismissToast = useCallback((toastId) => {
