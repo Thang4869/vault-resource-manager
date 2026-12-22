@@ -7,6 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const appSource = read('../src/App.jsx');
 const settingsSource = read('../src/components/SettingsPanel.jsx');
 const providerSource = read('../src/themes/ThemeProvider.jsx');
+const liquidGlassSource = read('../src/themes/liquidGlass.css');
 const collectionSource = read('../src/app/hooks/useResourceCollection.js');
 const cssSource = read('../src/styles/index.css');
 
@@ -91,11 +92,14 @@ test('removes the extra translucent backing from Settings inner sections', () =>
   assert.equal((settingsSource.match(/vault-settings-panel/g) || []).length, 1);
 });
 
-test('provides an SVG displacement refraction filter with a CSS glass fallback', () => {
-  assert.ok(providerSource.includes('id="vault-liquid-refraction"'));
-  assert.ok(providerSource.includes('<feTurbulence'));
-  assert.ok(providerSource.includes('<feDisplacementMap'));
-  assert.ok(cssSource.includes('url("#vault-liquid-refraction")'));
-  assert.ok(cssSource.includes('backdrop-filter: blur(18px) saturate(185%)'));
-  assert.ok(cssSource.includes('.vault-settings-panel::before'));
+test('uses a dedicated, progressive Liquid Glass surface system without unsupported backdrop SVG filters', () => {
+  assert.ok(providerSource.includes("import './liquidGlass.css'"));
+  assert.ok(!providerSource.includes('feDisplacementMap'));
+  assert.ok(!cssSource.includes('backdrop-filter: url('));
+  assert.ok(liquidGlassSource.includes('backdrop-filter: blur('));
+  assert.ok(liquidGlassSource.includes('.vault-resource-card::before'));
+  assert.ok(liquidGlassSource.includes('.vault-resource-card::after'));
+  assert.ok(liquidGlassSource.includes('color-mix'));
+  assert.ok(liquidGlassSource.includes('prefers-reduced-motion'));
+  assert.ok(liquidGlassSource.includes('data-vault-theme="liquid-glass"'));
 });
