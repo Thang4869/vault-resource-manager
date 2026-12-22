@@ -170,7 +170,7 @@ export default function SettingsPanel({
                       </div>
                     </div>
                   ))}
-                </motion.div>
+                </motionElement.div>
               )}
             </AnimatePresence>
             <p className="mt-2 text-[10px] leading-4" style={{ color: 'var(--ink-3)' }}>Thiết lập Reduced Motion của hệ điều hành luôn được tôn trọng.</p>
@@ -195,7 +195,7 @@ export default function SettingsPanel({
             </button>
           </section>
         </div>
-      </motion.section>
-    </motion.div>
+      </motionElement.section>
+    </motionElement.div>
   );
 }
