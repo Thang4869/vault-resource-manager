@@ -64,3 +64,10 @@ test('provides distinct visual surface treatments for the three themes', () => {
   assert.ok(cssSource.includes('[data-vault-theme="liquid-glass"]'));
   assert.ok(cssSource.includes('[data-vault-theme="soft-minimal"]'));
 });
+
+test('keeps the Motion component namespace separate from the motion settings prop', () => {
+  assert.match(settingsSource, /import \\{ AnimatePresence, motion as motionElement \\} from 'motion\\/react';/);
+  assert.match(settingsSource, /<motionElement\\.div/);
+  assert.match(settingsSource, /<motionElement\\.section/);
+  assert.doesNotMatch(settingsSource, /<motion\\.(?:div|section)/);
+});
