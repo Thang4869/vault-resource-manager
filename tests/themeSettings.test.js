@@ -82,7 +82,7 @@ test('keeps Settings scrolling available without displaying a scrollbar', () => 
   assert.ok(cssSource.includes('scrollbar-width: none'));
   assert.ok(cssSource.includes('-ms-overflow-style: none'));
   assert.match(cssSource, /\.vault-settings-scroll::-webkit-scrollbar\s*\{[^}]*display:\s*none/s);
-  assert.ok(cssSource.includes('overflow-y-auto'));
+  assert.ok(settingsSource.includes('overflow-y-auto'));
   assert.ok(cssSource.includes('overscroll-behavior: contain'));
 });
 
