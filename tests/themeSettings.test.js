@@ -69,6 +69,10 @@ test('keeps the Motion component namespace separate from the motion settings pro
   assert.ok(settingsSource.includes("import { AnimatePresence, motion as motionElement } from 'motion/react';"));
   assert.ok(settingsSource.includes('<motionElement.div'));
   assert.ok(settingsSource.includes('<motionElement.section'));
+  assert.ok(settingsSource.includes('</motionElement.div>'));
+  assert.ok(settingsSource.includes('</motionElement.section>'));
   assert.ok(!settingsSource.includes('<motion.div'));
   assert.ok(!settingsSource.includes('<motion.section'));
+  assert.ok(!settingsSource.includes('</motion.div>'));
+  assert.ok(!settingsSource.includes('</motion.section>'));
 });
