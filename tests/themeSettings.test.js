@@ -66,8 +66,9 @@ test('provides distinct visual surface treatments for the three themes', () => {
 });
 
 test('keeps the Motion component namespace separate from the motion settings prop', () => {
-  assert.match(settingsSource, /import \\{ AnimatePresence, motion as motionElement \\} from 'motion\\/react';/);
-  assert.match(settingsSource, /<motionElement\\.div/);
-  assert.match(settingsSource, /<motionElement\\.section/);
-  assert.doesNotMatch(settingsSource, /<motion\\.(?:div|section)/);
+  assert.ok(settingsSource.includes("import { AnimatePresence, motion as motionElement } from 'motion/react';"));
+  assert.ok(settingsSource.includes('<motionElement.div'));
+  assert.ok(settingsSource.includes('<motionElement.section'));
+  assert.ok(!settingsSource.includes('<motion.div'));
+  assert.ok(!settingsSource.includes('<motion.section'));
 });
