@@ -62,7 +62,7 @@ test('settings panel has enter, exit, and expandable motion transitions', () => 
 
 test('provides distinct visual surface treatments for the three themes', () => {
   assert.ok(cssSource.includes('[data-vault-theme="handcrafted-paper"]'));
-  assert.ok(cssSource.includes('[data-vault-theme="liquid-glass"]'));
+  assert.ok(liquidGlassSource.includes('[data-vault-theme="liquid-glass"]'));
   assert.ok(cssSource.includes('[data-vault-theme="soft-minimal"]'));
 });
 
