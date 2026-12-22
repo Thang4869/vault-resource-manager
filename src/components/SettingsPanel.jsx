@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion as motionElement } from 'motion/react';
 import {
   Download, Upload, X, Sparkles, Layers3, MoveUp, AppWindow,
   Bell, Sun, ChevronDown, Magnet, Check,
@@ -50,7 +50,7 @@ export default function SettingsPanel({
   const transitionDuration = motionEnabled ? 0.24 : 0;
 
   return (
-    <motion.div
+    <motionElement.div
       className="fixed inset-0 z-[60]"
       initial={motionEnabled ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
@@ -58,7 +58,7 @@ export default function SettingsPanel({
       transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }}
       onClick={onClose}
     >
-      <motion.section
+      <motionElement.section
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-settings-title"
@@ -147,7 +147,7 @@ export default function SettingsPanel({
             </button>
             <AnimatePresence initial={false}>
               {motionExpanded && (
-                <motion.div
+                <motionElement.div
                   id="vault-motion-options"
                   initial={motionEnabled ? { height: 0, opacity: 0 } : false}
                   animate={{ height: 'auto', opacity: 1 }}
