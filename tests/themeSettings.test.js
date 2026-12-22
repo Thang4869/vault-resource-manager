@@ -76,3 +76,26 @@ test('keeps the Motion component namespace separate from the motion settings pro
   assert.ok(!settingsSource.includes('</motion.div>'));
   assert.ok(!settingsSource.includes('</motion.section>'));
 });
+
+test('keeps Settings scrolling available without displaying a scrollbar', () => {
+  assert.ok(settingsSource.includes('vault-settings-scroll'));
+  assert.ok(cssSource.includes('scrollbar-width: none'));
+  assert.ok(cssSource.includes('-ms-overflow-style: none'));
+  assert.match(cssSource, /\.vault-settings-scroll::-webkit-scrollbar\s*\{[^}]*display:\s*none/s);
+  assert.ok(settingsSource.includes('overflow-y-auto'));
+  assert.ok(cssSource.includes('overscroll-behavior: contain'));
+});
+
+test('removes the extra translucent backing from Settings inner sections', () => {
+  assert.equal((settingsSource.match(/background: 'var\(--glass\)'/g) || []).length, 0);
+  assert.equal((settingsSource.match(/vault-settings-panel/g) || []).length, 1);
+});
+
+test('provides an SVG displacement refraction filter with a CSS glass fallback', () => {
+  assert.ok(providerSource.includes('id="vault-liquid-refraction"'));
+  assert.ok(providerSource.includes('<feTurbulence'));
+  assert.ok(providerSource.includes('<feDisplacementMap'));
+  assert.ok(cssSource.includes('url("#vault-liquid-refraction")'));
+  assert.ok(cssSource.includes('backdrop-filter: blur(18px) saturate(185%)'));
+  assert.ok(cssSource.includes('.vault-settings-panel::before'));
+});
