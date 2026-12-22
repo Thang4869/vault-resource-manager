@@ -72,7 +72,7 @@ export default function SettingsPanel({
           mass: 0.82,
           opacity: { duration: transitionDuration },
         }}
-        className="vault-glass-surface-strong absolute right-4 top-14 w-[min(420px,calc(100vw-2rem))] rounded-3xl border p-4 shadow-2xl"
+        className="vault-glass-surface-strong vault-settings-panel absolute right-4 top-14 w-[min(420px,calc(100vw-2rem))] rounded-3xl border p-4 shadow-2xl"
         style={{ borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
         onClick={(event) => event.stopPropagation()}
       >
@@ -86,8 +86,8 @@ export default function SettingsPanel({
           </button>
         </header>
 
-        <div className="max-h-[min(70vh,620px)] space-y-3 overflow-y-auto pr-1">
-          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--glass)' }}>
+        <div className="vault-settings-scroll max-h-[min(70vh,620px)] space-y-3 overflow-y-auto pr-1">
+          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)' }}>
             <div className="mb-2 flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
               <h3 className="text-xs font-bold">Phong cách giao diện</h3>
@@ -124,7 +124,7 @@ export default function SettingsPanel({
             </div>
           </section>
 
-          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--glass)' }}>
+          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)' }}>
             <div className="mb-2 flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
               <h3 className="text-xs font-bold">Motion</h3>
@@ -176,7 +176,7 @@ export default function SettingsPanel({
             <p className="mt-2 text-[10px] leading-4" style={{ color: 'var(--ink-3)' }}>Thiết lập Reduced Motion của hệ điều hành luôn được tôn trọng.</p>
           </section>
 
-          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--glass)' }}>
+          <section className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)' }}>
             <div className="mb-2 flex items-center gap-2">
               <Download className="h-4 w-4" />
               <h3 className="text-xs font-bold">Sao lưu dữ liệu</h3>
