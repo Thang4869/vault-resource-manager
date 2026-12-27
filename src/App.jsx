@@ -646,17 +646,6 @@ export default function App() {
       <div className="vault-orb fixed left-[10%] top-[18%] -z-10 h-72 w-72 rounded-full opacity-45 blur-3xl" style={{ background: 'var(--vault-orb-a)' }} />
       <div className="vault-orb fixed right-[10%] bottom-[16%] -z-10 h-72 w-72 rounded-full opacity-35 blur-3xl" style={{ background: 'var(--vault-orb-b)', animationDelay: '-9s' }} />
 
-      {/* Desktop hint when Flyout mode is active */}
-      {flyout && (
-        <div className="pointer-events-none fixed left-6 top-6 flex flex-col gap-3 opacity-60">
-          <div className="flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs backdrop-blur-xl" style={{ background: 'var(--glass)', borderColor: 'var(--border)' }}>
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Chế độ <strong>Dynamic Flyout</strong> (gắn góc phải như thanh Wifi / Loa / Pin)</span>
-          </div>
-          <div className="text-[11px] opacity-75">Nhấn <strong>Alt+V</strong> hoặc biểu tượng dưới khay taskbar để thu gọn / mở lại.</div>
-        </div>
-      )}
-
       {/* Main Morphing App Shell: Fullscreen <-> Bottom-right Windows 11 Flyout */}
       <div
         className="vault-morph-shell flex flex-col"
