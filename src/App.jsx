@@ -668,7 +668,7 @@ export default function App() {
       >
         {/* Top Glass Toolbar */}
         <header
-          className="vault-glass-surface flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border px-2.5 py-2"
+          className={`vault-glass-surface flex shrink-0 flex-wrap items-center rounded-2xl border px-2.5 py-2 ${flyout ? "justify-between gap-1.5" : "gap-2"}`}
           style={{
             background: 'var(--glass)',
             borderColor: 'var(--border)',
@@ -728,7 +728,7 @@ export default function App() {
             ))}
           </div>
 
-          <div className="flex-1" />
+          <div className={flyout ? "hidden" : "flex-1"} />
 
           {/* Mode Toggle: Free Board vs Compact Smart Grid */}
           <button
